@@ -2,20 +2,22 @@
 
 `linux-server/identity/service.py` is a local-only HTTPS experiment for the IPA
 v14 request shape documented in `README.md`: `GET /loginproxy/auth.php?action=...&user=...&pass=...`
-and a JSON response with `status` and `msg`. It is a separate identity
-database, stored in SQLite, and uses PBKDF2-HMAC-SHA256 with a random 16-byte
-salt and 310,000 iterations. Registration creates an account in this service;
-login checks that account and its password.
+and a JSON response with `status` and `msg`. The `sqlite-test` backend has its
+own SQLite identity database and PBKDF2-HMAC-SHA256 passwords. The
+`legacy-mysql-test` backend checks a legacy account through
+`P_LOGINSERVER_CHECKACCOUNT2`; registration is deliberately disabled for that
+backend.
 
-This gives a synthetic request a real authentication decision for users
-registered with this service. It does not authenticate accounts restored from the game's
-MySQL database, provision game rows, or establish that the game accepts the
-new account. The extracted legacy procedure compares a supplied MD5-like
-password value, but the IPA's missing `auth.php` password transformation and
-full client failure semantics remain unverified. In particular, only status
-zero is established as the IPA success branch; nonzero values are this
-service's defined failures and need client validation before claiming exact
-compatibility.
+The MySQL backend uses MD5 of the raw UTF-8 request password as an explicit
+compatibility hypothesis. The IPA's missing `auth.php` password transformation
+is not known, so success through that backend does not establish IPA
+interoperability. It only shows that this bridge's chosen transformation
+matches the restored database procedure for the test account. A returned row
+is accepted only when the observed procedure result shape is exact, expiry and
+lock fields are null, phone lock is off, and the account has no device ID. This
+is a conservative synthetic-account gate; it is not a complete interpretation
+of legacy account policy. Status zero is the only response value established
+as the IPA success branch. Nonzero statuses and message text are unverified.
 
 ## Run
 
@@ -27,6 +29,24 @@ python3 -m identity.service --database /var/lib/ipa-identity/users.sqlite3 \
   --host 127.0.0.1 --port 8443
 ```
 
+The opt-in MySQL backend requires PyMySQL and a mode-600 MySQL client option
+file. Use only the isolated restored database and synthetic rows:
+
+```sh
+python3 -m pip install -r identity/requirements.txt
+python3 -m identity.service --backend legacy-mysql-test \
+  --mysql-options /secure/path/mysql-client.cnf \
+  --cert /etc/ssl/certs/ipa-identity.pem --key /etc/ssl/private/ipa-identity.key
+```
+
+The configured DB user needs `SELECT` on `hp_account_head.t_mall_account` and
+`EXECUTE` on `hp_game_head.P_LOGINSERVER_CHECKACCOUNT2`. The bridge never calls
+`P_CREATE_ACCOUNT`; the procedure's duplicate/race result is not reliable
+enough for safe registration. For a fuller check, invoke the login procedure
+with a disposable synthetic account and remove that account after the test.
+Use a local Unix socket or configure authenticated TLS for the database
+connection in the client option file.
+
 Use a certificate trusted by the iOS client for the hostname in its auth URL.
 Restrict the private key and database to the service account. TLS 1.2 or newer
 is required. Put the service behind a proxy only if the proxy also uses TLS to
@@ -36,14 +56,14 @@ The service itself suppresses HTTP request logging and sends `no-store`
 headers. Do not expose it over plain HTTP.
 
 The service defaults to loopback. Do not change its bind address or point a
-real client at it: it is not backed by game accounts, so it rejects existing
-users and accepts only accounts in its private SQLite file. Do not deploy this
-as the IPA auth service.
+real client at it. Neither backend is validated end-to-end against the IPA:
+the SQLite backend has a separate account namespace, and the MySQL backend's
+password rule and failure contract are unverified. Do not deploy this as the
+IPA auth service.
 
-There is no password reset, account deletion, rate limiting, or integration
-with game-account provisioning yet. The service is suitable for controlled
-synthetic-account validation, not a claim of production readiness or legacy
-account interoperability.
+There is no password reset, account deletion, rate limiting, or game-account
+provisioning. These backends are for controlled synthetic-account validation,
+not production readiness or a claim of legacy account interoperability.
 
 ## Safe synthetic check
 

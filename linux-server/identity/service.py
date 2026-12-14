@@ -1,7 +1,7 @@
-"""Standalone HTTPS identity endpoint using a private SQLite account store.
+"""Experimental HTTPS endpoint for IPA-shaped identity requests.
 
-This deliberately does not claim compatibility with the recovered game's
-legacy password hashes or account table.
+The SQLite and legacy-MySQL backends have separate limits documented alongside
+their implementations; neither establishes full IPA compatibility.
 """
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ class IdentityStore:
         return hmac.compare_digest(expected, row[1])
 
 
-def dispatch(store: IdentityStore, query: str) -> tuple[int, str]:
+def dispatch(store, query: str) -> tuple[int, str]:
     """Return status/message for the observed {status,msg} callback shape.
 
     Status zero is the statically observed IPA success branch. Nonzero status
@@ -84,7 +84,10 @@ def dispatch(store: IdentityStore, query: str) -> tuple[int, str]:
     except ValueError:
         return 2, 'Invalid request'
     if request.action == 'register':
-        if store.register(request.username, request.password):
+        registered = store.register(request.username, request.password)
+        if registered is None:
+            return 5, 'Registration unavailable'
+        if registered:
             return 0, 'Registration successful'
         return 3, 'Account already exists'
     if store.verify(request.username, request.password):
@@ -99,8 +102,11 @@ class _QuietHTTPServer(ThreadingHTTPServer):
 
 def create_server(database: str, cert_file: str, key_file: str,
                   host: str = '127.0.0.1', port: int = 8443) -> ThreadingHTTPServer:
-    store = IdentityStore(database)
+    return create_server_for_store(IdentityStore(database), cert_file, key_file, host, port)
 
+
+def create_server_for_store(store, cert_file: str, key_file: str,
+                            host: str = '127.0.0.1', port: int = 8443) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
         server_version = 'IdentityService'
         sys_version = ''
@@ -110,7 +116,12 @@ def create_server(database: str, cert_file: str, key_file: str,
             if target.path != '/loginproxy/auth.php':
                 self._send(404, 'Not found')
                 return
-            status, message = dispatch(store, target.query)
+            try:
+                status, message = dispatch(store, target.query)
+            except Exception:
+                # Database exceptions can include SQL or driver context. Do
+                # not print them; request targets contain the plaintext pass.
+                status, message = 4, 'Authentication service unavailable'
             self._send(status, message)
 
         def do_POST(self):
@@ -142,13 +153,40 @@ def create_server(database: str, cert_file: str, key_file: str,
 def main():
     import argparse
     parser = argparse.ArgumentParser(description='IPA-shaped standalone HTTPS identity service')
-    parser.add_argument('--database', required=True)
+    parser.add_argument('--backend', choices=('sqlite-test', 'legacy-mysql-test'),
+                        default='sqlite-test')
+    parser.add_argument('--database')
+    parser.add_argument('--mysql-options')
     parser.add_argument('--cert', required=True)
     parser.add_argument('--key', required=True)
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8443)
     args = parser.parse_args()
-    server = create_server(args.database, args.cert, args.key, args.host, args.port)
+    if args.backend == 'sqlite-test':
+        if not args.database:
+            parser.error('--database is required for sqlite-test')
+        store = IdentityStore(args.database)
+    else:
+        if not args.mysql_options:
+            parser.error('--mysql-options is required for legacy-mysql-test')
+        try:
+            import pymysql
+        except ImportError:
+            parser.error('install PyMySQL to use legacy-mysql-test')
+        options_file = Path(args.mysql_options)
+        if not options_file.is_file():
+            parser.error('MySQL options file must exist')
+        if os.name != 'nt' and options_file.stat().st_mode & 0o077:
+            parser.error('MySQL options file must be mode 600 or stricter')
+
+        def connect_mysql():
+            return pymysql.connect(read_default_file=str(options_file),
+                                   read_default_group='client', autocommit=True,
+                                   connect_timeout=5, read_timeout=5, write_timeout=5)
+
+        from .legacy_mysql import LegacyMySQLLoginStore
+        store = LegacyMySQLLoginStore(connect_mysql)
+    server = create_server_for_store(store, args.cert, args.key, args.host, args.port)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
