@@ -67,6 +67,13 @@ not production readiness or a claim of legacy account interoperability.
 
 ## Safe synthetic check
 
+On 2026-12-14, the operator ran `identity.probe_https_mysql` on the Ubuntu VPS
+against the isolated restored MySQL 5.5 container. The loopback HTTPS probe
+returned status 0 for a correct synthetic password and status 1 for an
+incorrect password, then deleted its synthetic account. This demonstrates
+the experimental HTTP handler and MySQL adapter work together for that test;
+it does not validate IPA runtime behavior, game login or production security.
+
 Point the service at a fresh temporary SQLite file with a local trusted test
 certificate. Send a registration request with a synthetic username/password,
 then a login request with the same pair, then an incorrect password and a
