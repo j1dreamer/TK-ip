@@ -42,8 +42,8 @@ can substitute for provider validation and account-password mutation.
 
 - Target: `client-tools/output/client-103.232.122.74-unsigned.ipa`
 - Packaged executable: `Payload/LOLTruyenKy.app/LOLTruyenKy`
-- IPA SHA-256: `476166d490af2c62e20acb81e10a4750ba7cf0f9afe22857798521c668d53900`
-- Executable SHA-256: `23ab985ac3a703050aa06e6dc00b5f2d3f00bc539eba1bd4e907981fa3e450fa`
+- Hashes originally recorded in this report: IPA `476166d490af2c62e20acb81e10a4750ba7cf0f9afe22857798521c668d53900`, executable `23ab985ac3a703050aa06e6dc00b5f2d3f00bc539eba1bd4e907981fa3e450fa`. These **do not match** the current files; the prior hash provenance needs investigation.
+- Current `LOLTruyenKy_iOS_v14_FullScreen.ipa` SHA-256: `507fc1c5ee75259d97b105daaafa7d4b4247397a924a39bb35bc7310885910074`. The executable extracted directly from that IPA and `client-tools/vietnam-ios-executable` both hash to `10af693413aac7792e6498ad2673a742bfd0c77135ba8887dce6ef1685638550`. Static findings below must be revalidated against this exact executable before relying on them.
 - The executable's existing static-analysis notes in
   `client-tools/GIAO_THUC_KHAO_SAT.md` identify the auth callback around
   `0x1000c5e2c` and the JSON selectors. These are static observations; no
