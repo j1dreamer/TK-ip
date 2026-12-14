@@ -33,10 +33,8 @@ class LegacyProxyResponseTests(unittest.TestCase):
                     parse_legacy_proxy_response(body)
 
     def test_noncanonical_zero_is_not_success(self):
-        response = parse_legacy_proxy_response("error=00;account;password;role=3")
-        self.assertFalse(response.successful)
-        self.assertIsNone(response.account)
-        self.assertIsNone(response.password)
+        with self.assertRaises(ValueError):
+            parse_legacy_proxy_response("error=00;account;password;role=3")
 
     def test_non_text_is_rejected(self):
         with self.assertRaises(TypeError):
