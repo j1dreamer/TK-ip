@@ -67,4 +67,4 @@ Sau export, restore vào database thử nghiệm cô lập rồi đối chiếu 
 4. Xác nhận không có port mapping và không có interface mạng container; socket là đường kết nối duy nhất.
 5. Export/restore, so sánh kết quả và giữ dump/log với quyền hạn chế.
 
-Không bước nào ở trên đã được chạy trên VPS trong workspace này. `mysql:5.5.62` khác bản gốc 5.5.20 42 phiên bản vá; tương thích datadir giữa các bản, OS Windows sang Linux, `lower_case_table_names`, UID/GID bind mount và export socket đều phải được thực nghiệm với clone trước.
+Đã thử trên VPS Ubuntu 22.04 x86_64: clone khởi động trên MySQL 5.5.62 trong container cô lập, export thành công, và dump được nạp vào container 5.5.62 mới. Lỗi truy vấn bảng chữ hoa gặp với `lower_case_table_names=0` không còn xuất hiện trong thử nghiệm với giá trị `1`; một procedure đăng nhập đã chạy với tài khoản thử không tồn tại. Xem kết quả và giới hạn chi tiết ở `../DATABASE_EXPORT.md`. Đây chưa phải kiểm chứng toàn bộ dữ liệu, nâng cấp database hay server game production; `mysql:5.5.62` khác bản gốc 5.5.20 và cần thử riêng với mỗi bản sao.

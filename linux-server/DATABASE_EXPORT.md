@@ -17,7 +17,7 @@ Việc export thành công chưa chứng minh tương thích với MySQL/MariaDB
 
 The inspected copy is `recovery-test/mysql/data`, from the bundled MySQL 5.5.20 distribution. It contains the four game schemas and the MySQL system schemas. Its shared InnoDB files are `ibdata1` (18 MiB), `ib_logfile0` (5 MiB), and `ib_logfile1` (5 MiB). Across the four game schemas there are 118 `.frm` table definitions, while 32 tables have `.MYD`/`.MYI` MyISAM data/index files. No per-table `.ibd` files were found. This layout means the InnoDB data depends on the shared tablespace; copying schema folders alone is not a complete recovery method.
 
-The Windows-copy check report records `CHECK TABLE` status OK for all 118 tables. This is evidence from the Windows test copy only. Booting this datadir on Linux, exporting from it on Linux, and restoring the resulting dump have **not** been tested. Keep the inspected copy unchanged; make a separate clone before attempting startup, and do not point a newer MySQL/MariaDB instance at the only copy. Prefer a compatible isolated MySQL 5.5.20 Linux instance for the first attempt, with application writers stopped and networking disabled, then export through the socket using the helper above. Restore into a separate test database and compare schema and row counts before considering migration complete.
+The Windows-copy check report records `CHECK TABLE` status OK for all 118 tables. Keep the inspected copy unchanged; make a separate clone before attempting startup, and do not point a newer MySQL/MariaDB instance at the only copy. A later isolated Linux recovery experiment is recorded below; its limited checks do not establish game compatibility.
 
 ### Đối chiếu tên bảng khi chuyển Windows sang Ubuntu
 
@@ -32,4 +32,10 @@ Dừng sạch `mysqld` và mọi writer trước; giữ nguyên bản gốc và 
 python3 prepare_mysql_datadir.py /path/to/original-datadir /path/to/recovery-copy
 ```
 
-Nếu copy lỗi hoặc bị ngắt, đích có thể chứa dữ liệu dở dang. Kiểm tra và tự xóa riêng thư mục đích mới đó trước khi thử lại. Xác nhận các file InnoDB dùng chung và thư mục schema đều hiện diện. Chỉ khởi động trên bản sao trong môi trường Linux cô lập, tắt mạng. Script này và việc khởi động datadir trên server Linux chưa được kiểm thử; kết quả kiểm tra bản Windows không chứng minh tính tương thích Linux. Ưu tiên MySQL tương thích với datadir gốc 5.5.20, rồi export qua socket bằng `export_legacy_database.py`.
+Nếu copy lỗi hoặc bị ngắt, đích có thể chứa dữ liệu dở dang. Kiểm tra và tự xóa riêng thư mục đích mới đó trước khi thử lại. Xác nhận các file InnoDB dùng chung và thư mục schema đều hiện diện. Chỉ khởi động trên bản sao trong môi trường Linux cô lập, tắt mạng. MySQL 5.5.62 đã được thử với bộ dữ liệu này như ghi dưới đây; kết quả không chứng minh tương thích cho mọi datadir hoặc phiên bản MySQL.
+
+## Kết quả thử trên VPS Ubuntu 22.04 x86_64
+
+Ngày 2026-12-14, người vận hành đã chuyển bản sao datadir gốc lên VPS, đối chiếu SHA-256, tạo clone bằng `prepare_mysql_datadir.py` và khởi động clone trong container `mysql:5.5.62` không có mạng. InnoDB khởi động và tài khoản MySQL gốc truy cập được qua socket. Thấy 116 bảng, hai view và 71 stored procedure trong bốn schema. `mysqldump` xuất thành công file SQL SHA-256 `37b2761cf2816f3f04866a008008b09add95ad57ed49fe7f91f184865d3a1aa7`.
+
+Nạp dump vào container 5.5.62 mới thành công và số lượng đối tượng khớp. Với `lower_case_table_names=0`, truy vấn `hp_game_head.T_ACCOUNT` thất bại vì khác chữ hoa/thường. Nạp cùng dump vào container mới với `lower_case_table_names=1` cho kết quả truy vấn đó thành công; gọi `P_LOGINSERVER_CHECKACCOUNT2` với tài khoản thử không tồn tại không báo lỗi. Chưa so sánh số dòng của mọi bảng, chưa kiểm tra toàn bộ procedure/trigger/event, chưa nâng cấp MySQL và chưa xác minh đăng nhập hoặc gameplay. Các container nói trên là thử nghiệm cô lập, không phải cấu hình production.
