@@ -24,7 +24,11 @@ class LegacyLoginTests(unittest.TestCase):
         row = self.row.copy()
         row[11] = b'\x00'
         self.assertTrue(self.verify_with_row(row))
+        row[11] = b'0'
+        self.assertTrue(self.verify_with_row(row))
         row[11] = b'\x01'
+        self.assertFalse(self.verify_with_row(row))
+        row[11] = b'1'
         self.assertFalse(self.verify_with_row(row))
 
     def test_restricted_accounts_fail_closed(self):

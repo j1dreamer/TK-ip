@@ -47,7 +47,7 @@ class LegacyMySQLLoginStore:
             row = rows[0]
             # PyMySQL returns BIT(1) as bytes on the restored MySQL 5.5
             # schema; only the explicit zero bit is equivalent to integer 0.
-            if row[4] is not None or row[10] is not None or row[11] not in (None, 0, False, b'\x00'):
+            if row[4] is not None or row[10] is not None or row[11] not in (None, 0, False, b'\x00', b'0'):
                 return False
             # The legacy manager also reads network and secondary account
             # restrictions. Their full semantics are not yet recovered: fail
