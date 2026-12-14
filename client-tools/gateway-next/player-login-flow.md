@@ -11,6 +11,7 @@ under `analysis-deps`:
 
 ```powershell
 py -3 github-server-work/client-tools/gateway-next/trace-player-login-flow.py
+py -3 github-server-work/client-tools/gateway-next/trace-player-row-layout.py
 ```
 
 ## Findings
@@ -34,8 +35,16 @@ py -3 github-server-work/client-tools/gateway-next/trace-player-login-flow.py
   The post-load callback `0x4a58c0` does not directly call it in the examined
   path. Therefore this trace does **not** prove that the ID-`0x12` message is
   emitted as the immediate response to the database player-load callback.
-- The recovered procedure candidate `P_GET_PLAYER_DATA` selects 47 named
-  columns from `t_player`, in this order: `PLAYER_ID`, `PLAYER_NAME`, `LV`,
+- In `0x4a4240`, the manager clears a `0x11c`-byte row buffer and calls
+  `0x4a3ca0` to bind the SQL result. The binding function calls `0x402fb0` 47
+  times in result-column order. In `0x4a58c0`, that exact `0x11c`-byte row is
+  copied from callback offset `+0xc0` to player-object offset `+0` (`0x4a59c8`
+  to `0x4a59d9`). The separate 2,576-byte payload block is copied from
+  callback offset `+0x1aec` to player-object offset `+0x11c`. Thus the
+  `t_player` row fields populate the first `0x11c` bytes of the player object;
+  they are **not** the contents copied into the ID-`0x12` message body.
+- The VPS-confirmed `P_GET_PLAYER_DATA` selects 47 named columns from
+  `t_player`, in this order: `PLAYER_ID`, `PLAYER_NAME`, `LV`,
   `EXP`, `GOLD`, `FOOD`, `FRIENDPOINT`, `MALLPOINT`, `CLIENT_BUILD`,
   `GUILD_POSITION_ID`, `STR`, `AGI`, `INT`, `ADD_POINT`, `STREX`, `AGIEX`,
   `INTEX`, `STA`, `PVPSCORE`, `PVPRANK`, `PVPBONUSRANK`, `SKILLPOINT`,
@@ -44,23 +53,39 @@ py -3 github-server-work/client-tools/gateway-next/trace-player-login-flow.py
   `BATTLE_ASSIST_GAIN`, `RECV_LIKE`, `PLAYER_TAG`, `INVITEE0`, `INVITEE1`,
   `INVITEE2`, `INVITEE3`, `VIP`, `LOCK_TIME`, `NO_SPEAKING_TIME`,
   `PEAKPVPSCORE`, `PEAKPVPRANK`, `PEAKPVPBONUSRANK`,
-  `PEAKPVPBONUSBALANCE`, and `PEAKPVPBONUSTIME`. This order comes from the
-  partial signature scan in `client-tools/mysql-procedures-candidates.json`,
-  not a fresh `SHOW CREATE PROCEDURE` from the restored instance. It identifies
-  database fields to correlate, but does not map them to offsets in the 2,576-
-  byte manager record.
+  `PEAKPVPBONUSBALANCE`, and `PEAKPVPBONUSTIME`. The exact field-to-row-buffer
+  offset, type code, and bind width are emitted by
+  `trace-player-row-layout.py`. The field order was independently confirmed
+  against `SHOW CREATE PROCEDURE` on the isolated VPS restore. The SQL result
+  includes `ACCOUNT`, but this call path passes a null output pointer and zero
+  width for that one column, so it is not copied into the row buffer.
 - The separate routines `0x452280` and `0x4527c0` emit ID `0x7b` with a
   `0x738`-byte length. That is a different message construction from the
   ID-`0x12` login payload; do not substitute one for the other.
 
 ## What this advances, and what remains
 
-The database-loaded manager record and the ID-`0x12` payload source now have
-an exact 2,576-byte copy correlation. This narrows where a compatible Linux
-gateway would obtain the opaque login payload. It does not provide a safe
-payload encoder, establish the two-byte header gap, recover network
-encryption/session setup, or identify the full client-facing success sequence.
-The current Linux code must not fabricate this packet from zero-filled bytes.
+The first `0x11c` bytes of the manager player object are now mapped from the
+47 SQL result columns, and the separate ID-`0x12` payload source has an exact
+2,576-byte copy correlation. The ID-`0x12` body remains opaque. This does not
+provide a safe payload encoder, establish the two-byte header gap, recover
+network encryption/session setup, or identify the full client-facing success
+sequence. The current Linux code must not fabricate this packet from
+zero-filled bytes.
+
+## VPS routine confirmation
+
+On 2026-12-14, the operator ran `SHOW CREATE PROCEDURE` against the isolated
+`tk-mysql55-case-check` restore. Both procedure definitions match the recovered
+candidate text and return the same 47-column `t_player` select list above.
+`P_GET_PLAYER_DATA` also creates a starter row through `P_CREATE_PLAYER` when
+the account has no player, using a generated name derived from the account and
+current Unix time. `P_GET_PLAYER_DATA_BY_ID` only selects by `PLAYER_ID`. This
+confirms the recovered routine behavior in the restored database. Static
+manager bindings additionally map its `t_player` result to the `0x11c`-byte
+row buffer. It does not justify calling the account-based procedure from a
+public login request. Its player-ID allocation and multi-table initialization
+remain concurrency-sensitive.
 
 Next static work is to trace how the manager record at `+0x1aec` is built from
 the stored-procedure result and to connect the `0x4a8762` caller to its inbound
