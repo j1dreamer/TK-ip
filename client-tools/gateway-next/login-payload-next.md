@@ -23,13 +23,26 @@ Static ARM disassembly using Capstone and pyelftools from `analysis-deps`. The V
 
 The callback also passes `body+0x10` with constant `0xf8` to helper `0x721d0` at `0x85d54–0x85d68`. This establishes that a 248-byte region beginning at `+0x10` is supplied to that helper, not that the callback has decoded 248 bytes of independent scalar fields. The helper's behavior is unresolved.
 
-## Length and ID cross-check
+## Corrected length and ID cross-check
 
-The manager trace records two functions, `0x452280` and `0x4527c0`, writing 16-bit `0x007b` at the start of local message buffers and calling send wrapper `0x442730` with `0x738` (1848) as the length argument. This is an outbound buffer prefix and a passed byte count. It does not establish whether `0x738` includes the ID word, whether its buffer is this client message, or how the callback body pointer relates to the manager buffer. The client wrapper routes a symbol named `GMM2C_PLAYER_LOGIN` to this callback, but its numeric registration binding to `0x007b` remains unresolved (see [client-id123.md](client-id123.md)). Thus no callback field can presently be assigned a reliable wire offset relative to the manager's buffer start, and no payload size/field length can be inferred from `0x738`.
+The Android registration trace now confirms ID `0x12` is
+`GMM2C_PLAYER_LOGIN`; ID `0x7b` is `GMM2C_MALL_ITEMS` (see
+`registration-mapping.md`). The manager routines `0x452280` and `0x4527c0`
+write ID `0x7b` and pass length `0x738`, so those messages are not the login
+success message.
+
+Separately, manager routine `0x443670` constructs ID `0x12`, copies `0xa10`
+bytes from player-object offset `+0x11c` to message offset `+4`, and passes
+`0xa14` bytes to its send path. Bytes 2–3 are unexplained. This is the manager
+constructor that matches the client login receiver by numeric ID, but no
+runtime capture confirms the exact buffer-to-callback body offset or proves
+that this send occurs directly after the database callback. The copied payload
+fields and initialization rules remain unknown (see
+`player-login-flow.md`).
 
 ## Conclusion
 
-This analysis narrows the callback's directly observed body accesses to the offsets and widths above. It does not recover field names, array/string lengths, a complete schema, or the relationship between the manager's ID-123 buffer and this callback. Several complex operations are delegated to helpers, including the region at `+0x10` and the region at `+0x134`. Keep the payload parser and encoder unspecified until those helpers and the ID registration/call chain are resolved.
+This analysis narrows the callback's directly observed body accesses to the offsets and widths above. It does not recover field names, array/string lengths, or a complete schema. Several complex operations are delegated to helpers, including the region at `+0x10` and the region at `+0x134`. Keep the payload parser and encoder unspecified until those helpers and the relationship between manager send and client callback are resolved.
 
 ## Reproduction
 
