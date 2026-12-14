@@ -34,6 +34,21 @@ py -3 github-server-work/client-tools/gateway-next/trace-player-login-flow.py
   The post-load callback `0x4a58c0` does not directly call it in the examined
   path. Therefore this trace does **not** prove that the ID-`0x12` message is
   emitted as the immediate response to the database player-load callback.
+- The recovered procedure candidate `P_GET_PLAYER_DATA` selects 47 named
+  columns from `t_player`, in this order: `PLAYER_ID`, `PLAYER_NAME`, `LV`,
+  `EXP`, `GOLD`, `FOOD`, `FRIENDPOINT`, `MALLPOINT`, `CLIENT_BUILD`,
+  `GUILD_POSITION_ID`, `STR`, `AGI`, `INT`, `ADD_POINT`, `STREX`, `AGIEX`,
+  `INTEX`, `STA`, `PVPSCORE`, `PVPRANK`, `PVPBONUSRANK`, `SKILLPOINT`,
+  `DAILY_RESET_TIME`, `ACCOUNT`, `INVITER_ID`, `SWITCH`, `TITLE_SWITCH`,
+  `FRAME_SWITCH`, `CAPSKILL_SLOT`, `ICON`, `FRIEND_SLOT`, `LAST_LOGOUT`,
+  `BATTLE_ASSIST_GAIN`, `RECV_LIKE`, `PLAYER_TAG`, `INVITEE0`, `INVITEE1`,
+  `INVITEE2`, `INVITEE3`, `VIP`, `LOCK_TIME`, `NO_SPEAKING_TIME`,
+  `PEAKPVPSCORE`, `PEAKPVPRANK`, `PEAKPVPBONUSRANK`,
+  `PEAKPVPBONUSBALANCE`, and `PEAKPVPBONUSTIME`. This order comes from the
+  partial signature scan in `client-tools/mysql-procedures-candidates.json`,
+  not a fresh `SHOW CREATE PROCEDURE` from the restored instance. It identifies
+  database fields to correlate, but does not map them to offsets in the 2,576-
+  byte manager record.
 - The separate routines `0x452280` and `0x4527c0` emit ID `0x7b` with a
   `0x738`-byte length. That is a different message construction from the
   ID-`0x12` login payload; do not substitute one for the other.
