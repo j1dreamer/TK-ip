@@ -1,0 +1,133 @@
+﻿{
+  "source": "D:\\Dev\\TK\\TTYXServer\\Server\\bin\\hp_servergateway.exe",
+  "records": [
+    {
+      "id": 216,
+      "object_va": "0x412c08",
+      "vtable_va": "0x40e764",
+      "rtti_class": "GMM2GW_SERVER_CONNECT",
+      "adjacent_label": "GMM2GW_SERVER_CONNECT",
+      "registration_va": "0x40b050"
+    },
+    {
+      "id": 218,
+      "object_va": "0x412c10",
+      "vtable_va": "0x40e500",
+      "rtti_class": "GMC2GW_PLAYER_CONNECT",
+      "adjacent_label": null,
+      "registration_va": "0x40b070"
+    },
+    {
+      "id": 220,
+      "object_va": "0x412c18",
+      "vtable_va": "0x40e5e4",
+      "rtti_class": "GMM2GW_PLAYER_CONNECT",
+      "adjacent_label": "GMM2GW_PLAYER_CONNECT",
+      "registration_va": "0x40b090"
+    },
+    {
+      "id": 210,
+      "object_va": "0x412c20",
+      "vtable_va": "0x40e604",
+      "rtti_class": "GMM2GW_SERVER_REG",
+      "adjacent_label": "GMM2GW_SERVER_REG",
+      "registration_va": "0x40b0b0"
+    },
+    {
+      "id": 214,
+      "object_va": "0x412c28",
+      "vtable_va": "0x40e620",
+      "rtti_class": "GMM2GW_SERVER_SHUTDOWN",
+      "adjacent_label": "GMM2GW_SERVER_SHUTDOWN",
+      "registration_va": "0x40b0d0"
+    },
+    {
+      "id": 211,
+      "object_va": "0x412c30",
+      "vtable_va": "0x40e640",
+      "rtti_class": "GMM2GW_SERVERS_LIST",
+      "adjacent_label": "GMM2GW_SERVERS_LIST",
+      "registration_va": "0x40b0f0"
+    },
+    {
+      "id": 0,
+      "object_va": "0x412c38",
+      "vtable_va": "0x40e65c",
+      "rtti_class": "GM_NETEVENT",
+      "adjacent_label": "GM_NETEVENT",
+      "registration_va": "0x40b110"
+    },
+    {
+      "id": 223,
+      "object_va": "0x412c40",
+      "vtable_va": "0x40e670",
+      "rtti_class": "GMS2C_COMMON",
+      "adjacent_label": "GMS2C_COMMON",
+      "registration_va": "0x40b130"
+    },
+    {
+      "id": 224,
+      "object_va": "0x412c48",
+      "vtable_va": "0x40e688",
+      "rtti_class": "GMS2C_COMMON_WITH_STATE",
+      "adjacent_label": "GMS2C_COMMON_WITH_STATE",
+      "registration_va": "0x40b150"
+    },
+    {
+      "id": 229,
+      "object_va": "0x412c50",
+      "vtable_va": "0x40e6a8",
+      "rtti_class": "GMS2C_BROADCAST_COMMON",
+      "adjacent_label": "GMS2C_BROADCAST_COMMON",
+      "registration_va": "0x40b170"
+    },
+    {
+      "id": 3,
+      "object_va": "0x412c58",
+      "vtable_va": "0x40e6c8",
+      "rtti_class": "GMM2GW_PLAYER_LOGIN",
+      "adjacent_label": "GMM2GW_PLAYER_LOGIN",
+      "registration_va": "0x40b190"
+    },
+    {
+      "id": 254,
+      "object_va": "0x412c60",
+      "vtable_va": "0x40e6e4",
+      "rtti_class": "GMM2GW_RELOAD",
+      "adjacent_label": "GMM2GW_RELOAD",
+      "registration_va": "0x40b1b0"
+    },
+    {
+      "id": 1,
+      "object_va": "0x412c68",
+      "vtable_va": "0x40e6fc",
+      "rtti_class": "GMC2GW_PLAYER_LOGIN",
+      "adjacent_label": "GMC2GW_PLAYER_LOGIN",
+      "registration_va": "0x40b1d0"
+    },
+    {
+      "id": 391,
+      "object_va": "0x412c70",
+      "vtable_va": "0x40e718",
+      "rtti_class": "GM2S_SELECT_PLAYER",
+      "adjacent_label": "GM2S_SELECT_PLAYER",
+      "registration_va": "0x40b1f0"
+    },
+    {
+      "id": 225,
+      "object_va": "0x412c78",
+      "vtable_va": "0x40e734",
+      "rtti_class": "GMC2M_COMMON",
+      "adjacent_label": "GMC2M_COMMON",
+      "registration_va": "0x40b210"
+    },
+    {
+      "id": 226,
+      "object_va": "0x412c80",
+      "vtable_va": "0x40e74c",
+      "rtti_class": "GMC2MAIL_COMMON",
+      "adjacent_label": "GMC2MAIL_COMMON",
+      "registration_va": "0x40b230"
+    }
+  ]
+}

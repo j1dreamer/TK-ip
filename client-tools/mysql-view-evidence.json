@@ -1,0 +1,23 @@
+﻿{
+  "views": [
+    {
+      "schema": "hp_account_head",
+      "name": "t_account",
+      "file_sha256": "b30e5a554682f228007d472ef2448010cf01abe71ea5cdd2d096a4f6a059a7c3",
+      "query": "select `hp_account_head`.`t_mall_account`.`ID` AS `ID`,`hp_account_head`.`t_mall_account`.`ACCOUNT` AS `ACCOUNT`,`hp_account_head`.`t_mall_account`.`POINT` AS `POINT`,`hp_account_head`.`t_mall_account`.`BONUS` AS `BONUS`,`hp_account_head`.`t_mall_account`.`VALIDE_DATE` AS `VALIDE_DATE`,`hp_account_head`.`t_mall_account`.`PASSWORD` AS `PASSWORD`,`hp_account_head`.`t_mall_account`.`ADV_PASSWORD` AS `ADV_PASSWORD`,`hp_account_head`.`t_mall_account`.`REALNAME` AS `REALNAME`,`hp_account_head`.`t_mall_account`.`CREATETIME` AS `CREATETIME`,`hp_account_head`.`t_mall_account`.`EXPIRETIME` AS `EXPIRETIME`,`hp_account_head`.`t_mall_account`.`POINTTYPE` AS `POINTTYPE`,`hp_account_head`.`t_mall_account`.`IP` AS `IP`,`hp_account_head`.`t_mall_account`.`IPMASK` AS `IPMASK`,`hp_account_head`.`t_mall_account`.`LV` AS `LV`,`hp_account_head`.`t_mall_account`.`LOCK_TIME` AS `LOCK_TIME`,`hp_account_head`.`t_mall_account`.`PHONE_LOCK` AS `PHONE_LOCK`,`hp_account_head`.`t_mall_account`.`ID_CARD` AS `ID_CARD`,`hp_account_head`.`t_mall_account`.`FATIGUE_TYPE` AS `FATIGUE_TYPE`,`hp_account_head`.`t_mall_account`.`GUARD_PWD` AS `GUARD_PWD` from `hp_account_head`.`t_mall_account`",
+      "definer_user": "root",
+      "definer_host": "localhost",
+      "security_mode": "1"
+    },
+    {
+      "schema": "hp_game_head",
+      "name": "t_account",
+      "file_sha256": "ea3d15713a627e047b379a027871115b8c2a784e3bcda3c0cdc656fa31974c00",
+      "query": "select `hp_account_head`.`t_mall_account`.`ID` AS `ID`,`hp_account_head`.`t_mall_account`.`ACCOUNT` AS `ACCOUNT`,`hp_account_head`.`t_mall_account`.`DEVICEID` AS `DEVICEID`,`hp_account_head`.`t_mall_account`.`POINT` AS `POINT`,`hp_account_head`.`t_mall_account`.`BONUS` AS `BONUS`,`hp_account_head`.`t_mall_account`.`VALIDE_DATE` AS `VALIDE_DATE`,`hp_account_head`.`t_mall_account`.`PASSWORD` AS `PASSWORD`,`hp_account_head`.`t_mall_account`.`ADV_PASSWORD` AS `ADV_PASSWORD`,`hp_account_head`.`t_mall_account`.`REALNAME` AS `REALNAME`,`hp_account_head`.`t_mall_account`.`CREATETIME` AS `CREATETIME`,`hp_account_head`.`t_mall_account`.`EXPIRETIME` AS `EXPIRETIME`,`hp_account_head`.`t_mall_account`.`POINTTYPE` AS `POINTTYPE`,`hp_account_head`.`t_mall_account`.`IP` AS `IP`,`hp_account_head`.`t_mall_account`.`IPMASK` AS `IPMASK`,`hp_account_head`.`t_mall_account`.`LV` AS `LV`,`hp_account_head`.`t_mall_account`.`LOCK_TIME` AS `LOCK_TIME`,`hp_account_head`.`t_mall_account`.`PHONE_LOCK` AS `PHONE_LOCK`,`hp_account_head`.`t_mall_account`.`ID_CARD` AS `ID_CARD`,`hp_account_head`.`t_mall_account`.`FATIGUE_TYPE` AS `FATIGUE_TYPE`,`hp_account_head`.`t_mall_account`.`GUARD_PWD` AS `GUARD_PWD`,`hp_account_head`.`t_mall_account`.`LAST_LOGIN_SERVER` AS `LAST_LOGIN_SERVER` from `hp_account_head`.`t_mall_account`",
+      "definer_user": "root",
+      "definer_host": "localhost",
+      "security_mode": "1"
+    }
+  ],
+  "limitations": "Offline metadata; verify SHOW CREATE VIEW and database compatibility."
+}

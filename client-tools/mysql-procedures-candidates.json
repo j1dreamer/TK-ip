@@ -1,0 +1,526 @@
+﻿{
+  "source_sha256": "b7c42f705787e587bc06fecf1426e063f46fedec23f454a6833bb47c22c5be39",
+  "limitations": "Partial signature scan, not a logical database dump; names and schema require MySQL validation.",
+  "records": [
+    {
+      "candidate_schema": "hp_account_head",
+      "candidate_name": "P_ACCOUNT_ADD_BONUS",
+      "candidate_parameters": "IN `sAccount` varchar(50),IN `nAddBonus` int",
+      "offset": 118,
+      "size": 876,
+      "sha256": "e5809ee02495f9cb738ab352a4d3834c5004841b6481f5babd2b8789765368ca",
+      "duplicate_offset": 1048,
+      "body": "label_start:\r\nBEGIN\r\n\r\n\tDECLARE iBonusLeft int;\r\n\tDECLARE iCurBonus int;\r\n\tDECLARE iAccountID int ;\r\n\r\nDECLARE EXIT HANDLER FOR SQLEXCEPTION\r\n\tBEGIN\r\n\t\tROLLBACK;\r\n\t\tSET AUTOCOMMIT = 1;\r\n\t\tSELECT 1;\r\n\tEND;\r\n\r\n\tSET AUTOCOMMIT = 0;\r\n\r\n\tSELECT `ID`, `BONUS` INTO iAccountID, iCurBonus FROM t_mall_account WHERE `ACCOUNT` = `sAccount` FOR UPDATE;\r\n\tIF ISNULL(iAccountID) THEN\r\n\t\tSET AUTOCOMMIT = 1;\r\n    SELECT 5;\r\n    LEAVE label_start;\r\n\tEND IF;\r\n\r\n\tSET iCurBonus = IFNULL(iCurBonus, 0);\r\n\tSET iBonusLeft = iCurBonus + `nAddBonus`;\r\n\r\n  IF iBonusLeft < 0 THEN\r\n\t\tSET AUTOCOMMIT = 1;\r\n    SELECT 2;\r\n    LEAVE label_start;\r\n  END IF;\r\n\r\n  UPDATE t_mall_account SET BONUS=iBonusLeft WHERE ID = iAccountID;\r\n  IF (SELECT row_count()) = 0 THEN\r\n\t\tSET AUTOCOMMIT = 1;\r\n    SELECT 5;\r\n    LEAVE label_start;\r\n  END IF;\r\n\r\n  COMMIT;\r\n  SET AUTOCOMMIT = 1;\r\n\r\n\tSELECT 0;\r\nEND label_start"
+    },
+    {
+      "candidate_schema": "hp_account_head",
+      "candidate_name": "P_ACCOUNT_ADD_POINT",
+      "candidate_parameters": "IN `sAccount` varchar(50),IN `nAddPoint` int",
+      "offset": 2042,
+      "size": 1260,
+      "sha256": "55cc47e63350a7f4d210af33f5b9bd493566ec64939ffdec2b115375f1aea7a7",
+      "duplicate_offset": 3356,
+      "body": "label_start:\r\nBEGIN\r\n\r\n\tDECLARE iPointLeft int;\r\n\tDECLARE iCurPoint int;\r\n\tDECLARE iPhasePoint int;\r\n\tDECLARE iTotalPoint int;\r\n\tDECLARE iAccountID int ;\r\n\r\nDECLARE EXIT HANDLER FOR SQLEXCEPTION\r\n\tBEGIN\r\n\t\tROLLBACK;\r\n\t\tSET AUTOCOMMIT = 1;\r\n\t\tSELECT 1;\r\n\tEND;\r\n\r\n\tSET AUTOCOMMIT = 0;\r\n\r\n\tSELECT `ID`, `POINT`, `PHASE_POINT`, `TOTAL_POINT` INTO iAccountID, iCurPoint, iPhasePoint, iTotalPoint FROM t_mall_account WHERE `ACCOUNT` = `sAccount` FOR UPDATE;\r\n\tIF ISNULL(iAccountID) THEN\r\n\t\tSET AUTOCOMMIT = 1;\r\n    SELECT 5;\r\n    LEAVE label_start;\r\n\tEND IF;\r\n\r\n\tSET iPhasePoint = IFNULL(iPhasePoint, 0);\r\n\tSET iTotalPoint = IFNULL(iTotalPoint, 0);\r\n\tSET iCurPoint = IFNULL(iCurPoint, 0);\r\n\tSET iPointLeft = iCurPoint + `nAddPoint`;\r\n\r\n  IF iPointLeft < 0 THEN\r\n\t\tSET AUTOCOMMIT = 1;\r\n    SELECT 2;\r\n    LEAVE label_start;\r\n  END IF;\r\n\r\n  IF `nAddPoint` > 0 THEN\r\n\t\tSET iPhasePoint = iPhasePoint + `nAddPoint`;\r\n\t\tSET iTotalPoint = iTotalPoint + `nAddPoint`;\r\n  END IF;\r\n\r\n  UPDATE t_mall_account SET POINT=iPointLeft, PHASE_POINT=iPhasePoint, TOTAL_POINT=iTotalPoint WHERE ID = iAccountID;\r\n  IF (SELECT row_count()) = 0 THEN\r\n\t\tSET AUTOCOMMIT = 1;\r\n    SELECT 5;\r\n    LEAVE label_start;\r\n  END IF;\r\n\r\n  COMMIT;\r\n  SET AUTOCOMMIT = 1;\r\n\r\n\tSELECT 0;\r\nEND label_start"
+    },
+    {
+      "candidate_schema": "hp_account_head",
+      "candidate_name": "P_ACCOUNT_UPDATE_EXPIRINGDATE",
+      "candidate_parameters": "IN `sAccount` varchar(50),IN `expiringDate` datetime",
+      "offset": 4762,
+      "size": 625,
+      "sha256": "dd9b054fc3582f77d87da80677fae5b561edd2f3c4df780f5c5bc1f1ce884e26",
+      "duplicate_offset": 5441,
+      "body": "label_start:\r\nBEGIN\r\n\r\n\tDECLARE iAccountID int ;\r\n\r\nDECLARE EXIT HANDLER FOR SQLEXCEPTION\r\n\tBEGIN\r\n\t\tROLLBACK;\r\n\t\tSET AUTOCOMMIT = 1;\r\n\t\tSELECT 1;\r\n\tEND;\r\n\r\n\tSET AUTOCOMMIT = 0;\r\n\r\n\tSELECT `ID` INTO iAccountID FROM t_mall_account WHERE `ACCOUNT` = `sAccount` FOR UPDATE;\r\n\tIF ISNULL(iAccountID) THEN\r\n\t\tSET AUTOCOMMIT = 1;\r\n    SELECT 5;\r\n    LEAVE label_start;\r\n\tEND IF;\r\n\r\n  UPDATE t_mall_account SET EXPIRETIME=expiringDate WHERE ID = iAccountID;\r\n  IF (SELECT row_count()) = 0 THEN\r\n\t\tSET AUTOCOMMIT = 1;\r\n    SELECT 5;\r\n    LEAVE label_start;\r\n  END IF;\r\n\r\n  COMMIT;\r\n  SET AUTOCOMMIT = 1;\r\n\r\n\tSELECT 0;\r\nEND label_start"
+    },
+    {
+      "candidate_schema": "hp_account_head",
+      "candidate_name": "P_CHECK_RESET_ONLINE_COUNT",
+      "candidate_parameters": "sIDCard   varchar(20)",
+      "offset": 6176,
+      "size": 1347,
+      "sha256": "813f1cf0b9bf2dd102265cfc2f25c6b2d6e912151b260328825ba80a9e5e8509",
+      "duplicate_offset": 7577,
+      "body": "label_at_start:\r\nBEGIN\r\n\tdeclare Exist\t  bit;\r\n    declare\tOnlineCount   int;\r\n    declare\tOfflineTime   datetime;\r\n    declare\tOfflineCount  datetime;\r\n    declare\tDate_Time      datetime;\r\n    \r\n    select * from information_schema.VIEWS where TABLE_SCHEMA='twi_game_head' and TABLE_NAME='V_FATIGUE';\r\n  IF found_rows()=0 THEN\r\n      select -1; /*无防沉迷系统*/\r\n      LEAVE label_at_start;\r\n  END IF;\r\n\r\n\tselect 1,ifnull(ONLINE_COUNT, 0), ifnull(OFFLINE_TIME, 0), ifnull(OFFLINE_COUNT, 0)  into @Exist, @OnlineCount, @OfflineTime, @OfflineCount from V_FATIGUE where ID_CARD = sIDCard;\r\n\r\n  if @Exist is null THEN\r\n      select -1; /*不属于防沉迷身份证*/\r\n  \t  LEAVE label_at_start;\r\n   END IF;\r\n\r\n  set @Date_Time = now();\r\n  set @OfflineCount =concat( @OfflineCount ,@Date_Time,@OfflineTime);\r\n  \r\n  if @OfflineCount > '05:00:00'\tTHEN/*累计下线5小时后刷新在线累计时间*/\r\n      update V_FATIGUE set ONLINE_COUNT = 0, OFFLINE_COUNT = 0 where  ID_CARD = sIDCard;\t/*重设在线累计时间*/\r\n      select 0;\r\n      LEAVE label_at_start;\r\n   END IF;\r\n\r\n   select @OnlineCount;\r\n   if @OfflineCount is null then\r\n   \t\tset @OfflineCount = 0;\r\n \tend if;\r\n  update V_FATIGUE set OFFLINE_COUNT = ifnull(@OfflineCount, 0), OFFLINE_TIME = @Date_Time where  ID_CARD = sIDCard;/*更新下线累计时间*/\r\nEND label_at_start"
+    },
+    {
+      "candidate_schema": "hp_account_head",
+      "candidate_name": "P_CREATE_ACCOUNT",
+      "candidate_parameters": "sAccount varchar(50)\r\n\t,sPassword varchar(50)\r\n\t,sGuardPassword varchar(50)",
+      "offset": 9066,
+      "size": 390,
+      "sha256": "733afbe31d79c49ab804c567538d65db6b16c9f6eb3680d2b02d73d2f96a861d",
+      "duplicate_offset": 9510,
+      "body": "BEGIN\r\n\tif sPassword is null or length(sPassword) = 0  THEN\r\n\t\tset sPassword = 'c07fe84c98ec28b2adb97b82acac3fc9';\r\n\tend if;\r\n\r\n\tif not EXISTS (select account from t_mall_account where account=sAccount) then\r\n\t\tINSERT INTO T_MALL_ACCOUNT\r\n\t\t\t\t\t\t (ACCOUNT\r\n\t\t\t\t\t\t ,PASSWORD\r\n\t\t\t\t\t\t ,CREATETIME\r\n\t\t\t\t\t\t ,GUARD_PWD)\r\n\t\t\t VALUES\r\n\t\t\t\t\t\t (sAccount,sPassword,now(),sGuardPassword);\r\n\tend if;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_account_head",
+      "candidate_name": "P_CREATE_BOT_ACCOUNT",
+      "candidate_parameters": "nBotStartNum int,nBotEndNum int",
+      "offset": 10007,
+      "size": 227,
+      "sha256": "e9d4b11fd9c60f5c68181eb442eb9d5da39ecc401e4ef046138fa911c509268a",
+      "duplicate_offset": 10288,
+      "body": "BEGIN\r\n\tSET @nBotIndex = nBotStartNum;\r\n\tWHILE @nBotIndex <= nBotEndNum DO\t\t\r\n\t\tcall P_CREATE_ACCOUNT(@nBotIndex, NULL, NULL);\r\n\t\tUPDATE t_mall_account SET POINT = 9999999; \r\n\t\tSET @nBotIndex = @nBotIndex+1;\r\n\tEND WHILE;\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_account_head",
+      "candidate_name": "P_UPDATE_TABLE_FIELD",
+      "candidate_parameters": "",
+      "offset": 10590,
+      "size": 432,
+      "sha256": "1e8e09081b5c8542523489a84ac371197f42cff425ad567af2bf5bdf0757613e",
+      "duplicate_offset": 11076,
+      "body": "BEGIN\r\n\t#Routine body goes here...\r\n-- 以后新的表维护都采用此存储过程\r\r\nDECLARE s_db_name VARCHAR(100);\r\n\r\nSELECT DATABASE() INTO s_db_name;\r\n\r\nIF NOT EXISTS (SELECT * FROM information_schema.columns WHERE TABLE_SCHEMA = s_db_name AND table_name = 't_mall_account'\tAND column_name = 'PHONE_NUMBER') THEN\r\n\tALTER TABLE `t_mall_account` ADD COLUMN `PHONE_NUMBER`  varchar(20) NULL AFTER `ACTIVITY_FLAG`;\r\nEND IF;\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_CREATE_GUILD",
+      "candidate_parameters": "sName varchar(30),wIcon smallint,nChairmanID int,sAnnouncement varchar(128),nGuildPoint int,nCreateTime int",
+      "offset": 13008,
+      "size": 1179,
+      "sha256": "420b4dea0509f0d9fbd4584d0bfa2f0aeb2506ac94f93597077f3ded285adc87",
+      "duplicate_offset": 14251,
+      "body": "BEGIN\r\n\tDECLARE n_guildID int;\r\n\tSELECT (SELECT GUILD_ID FROM t_guild WHERE GUILD_NAME = sName LIMIT 1) INTO n_guildID;\r\n\tIF (n_guildID IS NOT NULL) THEN\r\n\t\tSELECT 0;\r\n\tELSE\r\n\t\tSELECT (SELECT GUILD_ID FROM t_player_guild WHERE PLAYER_ID = nChairmanID LIMIT 1) INTO n_guildID;\r\n\t\tIF (n_guildID IS NOT NULL AND n_guildID > 0) THEN\r\n\t\t\tSELECT 0;\r\n\t\tELSE\r\n\t\t\tSELECT (SELECT GUILD_ID FROM t_guild ORDER BY GUILD_ID DESC LIMIT 1) INTO n_guildID;\r\n\t\t\tIF (n_guildID IS NULL) THEN\r\n\t\t\t\tSET n_guildID = 10000;\r\n\t\t\tELSE\r\n\t\t\t\tSET n_guildID = n_guildID + 1;\r\n\t\t\tEND IF;\r\n\r\n\t\t\tINSERT INTO t_guild (GUILD_ID,GUILD_NAME,ICON,LV,EXP,CHAIRMAN_ID,ANNOUCEMENT,MONEY,VERIFY_TYPE,ACCEPT_LV_MIN)\r\n\t\t\t\tVALUES (n_guildID, sName, wIcon, 1, 0, nChairmanID, sAnnouncement, 0, 0, 0);\r\n\t\t\t\r\n\t\t\tINSERT INTO t_player_guild(PLAYER_ID,GUILD_ID,RANK,ACTIVENESS,ACTIVENESS_DAILY,GUILD_POINT,JOIN_TIME,CONTIRBUTE_DAILY,CONTRIBUTE)\r\n\t\t\t\tVALUES (nChairmanID,n_guildID,5,0,0,nGuildPoint,nCreateTime,0,0)\r\n\t\t\t\ton DUPLICATE KEY UPDATE GUILD_ID=n_guildID,RANK=5,ACTIVENESS=0,ACTIVENESS_DAILY=0,GUILD_POINT=nGuildPoint,JOIN_TIME=nCreateTime,CONTIRBUTE_DAILY=0,CONTRIBUTE=0;\r\n\r\n\t\t\tSELECT n_guildID;\r\n\t\tEND IF;\r\n\tEND IF;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_CREATE_MAIL",
+      "candidate_parameters": "nFlag TINYINT, nRecverID INT,sRecverName  VARCHAR(31),nSenderID INT, sSenderName VARCHAR(31), sTitle VARCHAR(51), nIcon INT, sContent text, nSendDate INT, nExpiredTime INT, nCOD INT, nAttach0  INT, nAttachNum0  INT, nAttach1  INT, nAttachNum1  INT, nAttach2  INT, nAttachNum2  INT, nAttach3  INT, nAttachNum3  INT, nAttach4  INT, nAttachNum4  INT, nAttach5  INT, nAttachNum5  INT, nAttach6  INT, nAttachNum6  INT, nAttach7  INT, nAttachNum7  INT, nAttach8  INT, nAttachNum8  INT, nAttach9  INT, nAttachNum9  INT, nAttach10  INT, nAttachNum10  INT, nAttach11  INT, nAttachNum11  INT",
+      "offset": 16072,
+      "size": 1068,
+      "sha256": "9012a7dcaf7e498c25c2b4c8c3b2b63d583b04b62ad5ccd6fc6471f05a8d1fa4",
+      "duplicate_offset": 17204,
+      "body": "BEGIN\r\n    INSERT INTO `T_MAIL`\r\n           (`RecverID`\r\n\t\t\t\t\t\t,`RecverName`\r\n\t\t\t\t\t\t,`SenderID`\r\n\t\t\t\t\t\t,`SenderName`\r\n\t\t\t\t\t\t,`Title`\r\n\t\t\t\t\t\t,`Icon`\r\n\t\t\t\t\t\t,`Content`\r\n\t\t\t\t\t\t,`Flag`\r\n\t\t\t\t\t\t,`SendTime`\r\n\t\t\t\t\t\t,`ExpiredTime`\r\n\t\t\t\t\t\t,COD\r\n\t\t\t\t\t\t,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5\r\n\t\t\t\t\t\t,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11\r\n           )\r\n     VALUES\r\n           ( nRecverID\r\n            ,sRecverName\r\n            ,nSenderID\r\n            ,sSenderName\r\n            ,sTitle\r\n\t\t\t\t\t\t,nIcon\r\n            ,sContent\r\n            ,nFlag\r\n            ,nSendDate\r\n            ,nExpiredTime\r\n\t\t\t\t\t\t,nCOD\r\n\t\t\t\t\t\t,nAttach0,nAttachNum0,nAttach1,nAttachNum1,nAttach2,nAttachNum2,nAttach3,nAttachNum3,nAttach4,nAttachNum4,nAttach5,nAttachNum5\r\n\t\t\t\t\t\t,nAttach6,nAttachNum6,nAttach7,nAttachNum7,nAttach8,nAttachNum8,nAttach9,nAttachNum9,nAttach10,nAttachNum10,nAttach11,nAttachNum11\r\n\t\t\t\t\t);\r\n\r\n    SELECT LAST_INSERT_ID();\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_CREATE_MAIL_WEB",
+      "candidate_parameters": "sRecverName  VARCHAR(31), sSenderName VARCHAR(31), sTitle VARCHAR(51), sContent text, nExpireTime INT, nAttach0  INT, nAttachNum0  INT, nAttach1  INT, nAttachNum1  INT, nAttach2  INT, nAttachNum2  INT, nAttach3  INT, nAttachNum3  INT, nAttach4  INT, nAttachNum4  INT, nAttach5  INT, nAttachNum5  INT, nAttach6  INT, nAttachNum6  INT, nAttach7  INT, nAttachNum7  INT, nAttach8  INT, nAttachNum8  INT, nAttach9  INT, nAttachNum9  INT, nAttach10  INT, nAttachNum10  INT, nAttach11  INT, nAttachNum11  INT",
+      "offset": 18840,
+      "size": 1220,
+      "sha256": "8dc476417cfbec3a5f77c65e377249db7c236453b1534181c394d91773a2711e",
+      "duplicate_offset": 20124,
+      "body": "BEGIN\r\n\t\tDECLARE nRecverID INT;\r\n\t\tDECLARE nNow INT;\r\n\t\tDECLARE nError INT;\r\n\r\n    SET nError = 0;\r\n\t\tSET nNow = UNIX_TIMESTAMP();\r\n\r\n    SELECT PLAYER_ID into nRecverID FROM T_PLAYER where PLAYER_NAME = sRecverName;\r\n\t\tSELECT found_rows() INTO nError;\r\n    IF nError = 0 THEN\r\n        SELECT 0;\r\n    ELSE\r\n\t\t\t\tINSERT INTO `T_MAIL_WEB`\r\n\t\t\t\t\t\t\t (`RecverID`\r\n\t\t\t\t\t\t\t\t,`RecverName`\r\n\t\t\t\t\t\t\t\t,`SenderName`\r\n\t\t\t\t\t\t\t\t,`Title`\r\n\t\t\t\t\t\t\t\t,`Content`\r\n\t\t\t\t\t\t\t\t,`SendTime`,`ExpiredTime`\r\n\t\t\t\t\t\t\t\t,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5\r\n\t\t\t\t\t\t\t\t,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11\r\n\t\t\t\t\t\t\t )\r\n\t\t\t\t VALUES\r\n\t\t\t\t\t\t\t ( nRecverID\r\n\t\t\t\t\t\t\t\t,sRecverName\r\n\t\t\t\t\t\t\t\t,sSenderName\r\n\t\t\t\t\t\t\t\t,sTitle\r\n\t\t\t\t\t\t\t\t,sContent\r\n\t\t\t\t\t\t\t\t,nNow, nNow+nExpireTime\r\n\t\t\t\t\t\t\t\t,nAttach0,nAttachNum0,nAttach1,nAttachNum1,nAttach2,nAttachNum2,nAttach3,nAttachNum3,nAttach4,nAttachNum4,nAttach5,nAttachNum5\r\n\t\t\t\t\t\t\t\t,nAttach6,nAttachNum6,nAttach7,nAttachNum7,nAttach8,nAttachNum8,nAttach9,nAttachNum9,nAttach10,nAttachNum10,nAttach11,nAttachNum11\r\n\t\t\t\t\t\t\t);\r\n\r\n\t\t\t\tSELECT LAST_INSERT_ID();\r\n\t\tEND IF;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_CREATE_MAIL_WEB2",
+      "candidate_parameters": "nRecverID int, sSenderName VARCHAR(30), sTitle VARCHAR(50), sContent text, nExpireTime INT, nAttach0  INT, nAttachNum0  INT, nAttach1  INT, nAttachNum1  INT, nAttach2  INT, nAttachNum2  INT, nAttach3  INT, nAttachNum3  INT, nAttach4  INT, nAttachNum4  INT, nAttach5  INT, nAttachNum5  INT, nAttach6  INT, nAttachNum6  INT, nAttach7  INT, nAttachNum7  INT, nAttach8  INT, nAttachNum8  INT, nAttach9  INT, nAttachNum9  INT, nAttach10  INT, nAttachNum10  INT, nAttach11  INT, nAttachNum11  INT",
+      "offset": 21902,
+      "size": 889,
+      "sha256": "6be2085c9d03a036719dd61ea871fb0840f2b649242461177c73832235a2feda",
+      "duplicate_offset": 22855,
+      "body": "BEGIN\r\n\t\tDECLARE nNow INT;\r\n    SET nNow = UNIX_TIMESTAMP();\r\n\r\n\t\tINSERT INTO `T_MAIL_WEB`\r\n\t\t\t\t\t (`RecverID`\r\n\t\t\t\t\t\t,`SenderName`\r\n\t\t\t\t\t\t,`Icon`\r\n\t\t\t\t\t\t,`Title`\r\n\t\t\t\t\t\t,`Content`\r\n\t\t\t\t\t\t,`SendTime`,`ExpiredTime`\r\n\t\t\t\t\t\t,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5\r\n\t\t\t\t\t\t,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11\r\n\t\t\t\t\t )\r\n\t\t VALUES\r\n\t\t\t\t\t ( nRecverID\r\n\t\t\t\t\t\t,sSenderName\r\n\t\t\t\t\t\t,10\r\n\t\t\t\t\t\t,sTitle\r\n\t\t\t\t\t\t,sContent\r\n\t\t\t\t\t\t,nNow, nNow+nExpireTime\r\n\t\t\t\t\t\t,nAttach0,nAttachNum0,nAttach1,nAttachNum1,nAttach2,nAttachNum2,nAttach3,nAttachNum3,nAttach4,nAttachNum4,nAttach5,nAttachNum5\r\n\t\t\t\t\t\t,nAttach6,nAttachNum6,nAttach7,nAttachNum7,nAttach8,nAttachNum8,nAttach9,nAttachNum9,nAttach10,nAttachNum10,nAttach11,nAttachNum11\r\n\t\t\t\t\t);\r\n\r\n\t\t\r\n\t\t\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_CREATE_PLAYER",
+      "candidate_parameters": "sname varchar(50), sAccount varchar(50)",
+      "offset": 23846,
+      "size": 1153,
+      "sha256": "80a51dd3c0c00de5196bfc7a97ae29dfb85d3338c91594a4d23a7e8301461d08",
+      "duplicate_offset": 25063,
+      "body": "BEGIN\r\n\tDECLARE n_playerDBID int;\r\n\t\r\n\tSELECT (SELECT PLAYER_ID FROM t_player ORDER BY PLAYER_ID DESC LIMIT 0,1) INTO n_playerDBID;\r\n\tIF(n_playerDBID is NULL) THEN\r\n\t\tSET n_playerDBID = 10000;\r\n\tELSE\r\n\t\tSET n_playerDBID = n_playerDBID + 1;\r\n\tEND IF;\r\n\r\n\tINSERT INTO t_player\r\n\t(\r\n\t\tplayer_id,account,player_name,sex,job_id,\r\n\t\tlv,\texp, add_point,\tgold,\tfood,\r\n\t\tstr, agi,\t`INT`,\tsta,\r\n\t\tstrex, agiex, intex,\r\n\t\tcreate_time,\tlast_login,\tlast_logout,\r\n\t\tteam_member_unlock, team_pve, team_pvp\r\n\t)\r\n\tVALUES\r\n\t(\r\n\t\tn_playerDBID,\tsAccount,\tsname,\t1,\t1,\r\n\t\t1,\t0,\t0,\t2500,\t0,\r\n\t\t0,\t0,\t0,\t100,\r\n\t\t0,  0,  0,\r\n\t\tnow(),\t0,\t0,\r\n\t\t3, 0, 0\r\n\t);\r\n\t\r\n\tINSERT INTO t_player_item(PLAYER_ID) VALUES(n_playerDBID);\r\n\tINSERT INTO t_player_quest(PLAYER_ID) VALUES(n_playerDBID);\r\n\tINSERT INTO t_player_pve(PLAYER_ID) VALUES(n_playerDBID);\r\n\tINSERT INTO t_player_activity(PLAYER_ID) VALUES(n_playerDBID);\r\n\tINSERT INTO t_player_pet_recently(PLAYER_ID) VALUES(n_playerDBID);\r\n\tINSERT INTO t_player_friendrequest(PLAYER_ID) VALUES(n_playerDBID);\r\n\tINSERT INTO t_player_train(PLAYER_ID) VALUES(n_playerDBID);\r\n  INSERT INTO t_player_guild(PLAYER_ID) VALUES(n_playerDBID);\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_DELETE_GUILD",
+      "candidate_parameters": "IN `nGuildID` int",
+      "offset": 26294,
+      "size": 122,
+      "sha256": "4b6d51dbf98b51d20a922aa224cd660a107a318d8dccc9965c30c61ff26f3b81",
+      "duplicate_offset": 26480,
+      "body": "BEGIN\r\n\tDELETE FROM t_guild WHERE GUILD_ID=nGuildID;\r\n  UPDATE t_player_guild SET GUILD_ID=0 WHERE GUILD_ID=nGuildID;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_DELETE_PET",
+      "candidate_parameters": "`nPlayerID` int,`nSlot` smallint",
+      "offset": 26693,
+      "size": 79,
+      "sha256": "ec24174f8fe4c9d5cad52075da76fa7df8187264c226c4f789252606761af6e3",
+      "duplicate_offset": 26836,
+      "body": "begin\r\n\tdelete from T_PLAYER_PET where PLAYER_ID=nPlayerID and SLOT=nSlot;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_DELETE_PLAYER",
+      "candidate_parameters": "nPlayer int",
+      "offset": 26990,
+      "size": 1938,
+      "sha256": "ef91d3201856c3d7bdef36e73e6db3c46aebe9e60548af77e64c0a2f8ad3761b",
+      "duplicate_offset": 28992,
+      "body": "BEGIN\r\n\tDECLARE sAccount VARCHAR(100);\r\n\tDECLARE sName VARCHAR(100);\r\n\tselect ACCOUNT, PLAYER_NAME into sAccount, sName from t_player where PLAYER_ID=nPlayer;\r\n\r\n\r\n\tDELETE from t_friend where p0=nPlayer or p1=nPlayer;\r\n\tDELETE from t_mail where recverid=nPlayer;\r\n\tDELETE from t_mail_web where RecverID=nPlayer;\r\n\tDELETE from t_payment where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_activity where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_capskill where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_expedition where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_friendrequest where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_item where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_pet where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_pet_recently where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_pve where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_quest where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_team where PLAYER_ID=nPlayer;\r\n\tDELETE from t_player_train where PLAYER_ID=nPlayer;\r\n  DELETE from t_player_guild where PLAYER_ID=nPlayer;\r\n\r\n\r\n\tINSERT INTO t_player\r\n\t(\r\n\t\tplayer_id,account,player_name,sex,job_id,\r\n\t\tlv,\texp, add_point,\tgold,\tfood,\r\n\t\tstr, agi,\t`INT`,\tsta,\r\n\t\tstrex, agiex, intex,\r\n\t\tcreate_time,\tlast_login,\tlast_logout,\r\n\t\tteam_member_unlock, team_pve, team_pvp\r\n\t)\r\n\tVALUES\r\n\t(\r\n\t\tnPlayer, sAccount, sName,\t1,\t1,\r\n\t\t1,\t0,\t0,\t2500,\t0,\r\n\t\t0,\t0,\t0,\t100,\r\n\t\t0,  0,  0,\r\n\t\tnow(),\t0,\t0,\r\n\t\t3, 0, 0\r\n\t);\r\n\t\r\n\tINSERT INTO t_player_item(PLAYER_ID) VALUES(nPlayer);\r\n\tINSERT INTO t_player_quest(PLAYER_ID) VALUES(nPlayer);\r\n\tINSERT INTO t_player_pve(PLAYER_ID) VALUES(nPlayer);\r\n\tINSERT INTO t_player_activity(PLAYER_ID) VALUES(nPlayer);\r\n\tINSERT INTO t_player_pet_recently(PLAYER_ID) VALUES(nPlayer);\r\n\tINSERT INTO t_player_friendrequest(PLAYER_ID) VALUES(nPlayer);\r\n\tINSERT INTO t_player_train(PLAYER_ID) VALUES(nPlayer);\r\n  INSERT INTO t_player_guild(PLAYER_ID) VALUES(nPlayer);\r\n\r\nEnd"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_GET_ONLINE_PLAYER",
+      "candidate_parameters": "",
+      "offset": 31000,
+      "size": 218,
+      "sha256": "79d7cf60e46dea70e6a8904bf49b385c756979b5da51c5fca9a7fd644a601d9d",
+      "duplicate_offset": 31282,
+      "body": "begin\r\n\tdeclare SM_START int;\r\n\tselect (select t_property.PROPERTY_VALUE from t_property where t_property.ID = 2) into SM_START;\r\n\tselect * from t_player where LAST_LOGIN >= SM_START and LAST_LOGIN >= LAST_LOGOUT;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_GET_PLAYER_DATA",
+      "candidate_parameters": "IN `sAccount` varchar(50)",
+      "offset": 31592,
+      "size": 1380,
+      "sha256": "0f86863cc2363784a761a8be4c4457a5f4029f14a35c5c66844cc15c190ec44f",
+      "duplicate_offset": 33036,
+      "body": "BEGIN\r\n\tDECLARE n_playerDBID int;\r\n\r\n\tIF sAccount=\"\" then\r\n\t\tselect PLAYER_ID, PLAYER_NAME, LV, EXP, GOLD, FOOD, FRIENDPOINT,MALLPOINT, CLIENT_BUILD, GUILD_POSITION_ID, STR, AGI, `INT`, ADD_POINT, STREX, AGIEX, INTEX, STA, PVPSCORE, PVPRANK, PVPBONUSRANK, SKILLPOINT, DAILY_RESET_TIME, ACCOUNT, INVITER_ID,SWITCH,TITLE_SWITCH,FRAME_SWITCH,CAPSKILL_SLOT,ICON,FRIEND_SLOT,LAST_LOGOUT,BATTLE_ASSIST_GAIN,RECV_LIKE,PLAYER_TAG,INVITEE0,INVITEE1,INVITEE2,INVITEE3,VIP,LOCK_TIME,NO_SPEAKING_TIME,PEAKPVPSCORE,PEAKPVPRANK,PEAKPVPBONUSRANK,PEAKPVPBONUSBALANCE,PEAKPVPBONUSTIME from t_player;\r\n\tELSE\r\n\t\tSELECT (SELECT PLAYER_ID FROM t_player where ACCOUNT = sAccount limit 1) INTO n_playerDBID;\r\n\t\tIF(n_playerDBID is NULL) THEN\r\n\t\t\tcall P_CREATE_PLAYER(CONCAT('$',UNIX_TIMESTAMP(now()),sAccount), sAccount); \r\n\t\tEND IF;\r\n\r\n\t\tselect PLAYER_ID, PLAYER_NAME, LV, EXP, GOLD, FOOD, FRIENDPOINT,MALLPOINT, CLIENT_BUILD, GUILD_POSITION_ID, STR, AGI, `INT`, ADD_POINT, STREX, AGIEX, INTEX, STA, PVPSCORE, PVPRANK, PVPBONUSRANK, SKILLPOINT, DAILY_RESET_TIME, ACCOUNT, INVITER_ID,SWITCH,TITLE_SWITCH,FRAME_SWITCH,CAPSKILL_SLOT,ICON,FRIEND_SLOT,LAST_LOGOUT,BATTLE_ASSIST_GAIN,RECV_LIKE,PLAYER_TAG,INVITEE0,INVITEE1,INVITEE2,INVITEE3,VIP,LOCK_TIME,NO_SPEAKING_TIME,PEAKPVPSCORE,PEAKPVPRANK,PEAKPVPBONUSRANK,PEAKPVPBONUSBALANCE,PEAKPVPBONUSTIME from t_player\r\n\t\t\twhere ACCOUNT = sAccount;\r\n\tEND IF;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_GET_PLAYER_DATA_BY_ID",
+      "candidate_parameters": "IN `nID` int",
+      "offset": 34506,
+      "size": 561,
+      "sha256": "4400cfa8c1c1346b35ed96927837ad04c432386078bc2cf7d162e021f18789cf",
+      "duplicate_offset": 35131,
+      "body": "BEGIN\r\n\t\tselect PLAYER_ID, PLAYER_NAME, LV, EXP, GOLD, FOOD, FRIENDPOINT,MALLPOINT, CLIENT_BUILD, GUILD_POSITION_ID, STR, AGI, `INT`, ADD_POINT, STREX, AGIEX, INTEX, STA, PVPSCORE, PVPRANK, PVPBONUSRANK, SKILLPOINT, DAILY_RESET_TIME, ACCOUNT, INVITER_ID,SWITCH,TITLE_SWITCH,FRAME_SWITCH,CAPSKILL_SLOT,ICON,FRIEND_SLOT,LAST_LOGOUT,BATTLE_ASSIST_GAIN,RECV_LIKE,PLAYER_TAG,INVITEE0,INVITEE1,INVITEE2,INVITEE3,VIP,LOCK_TIME,NO_SPEAKING_TIME,PEAKPVPSCORE,PEAKPVPRANK,PEAKPVPBONUSRANK,PEAKPVPBONUSBALANCE,PEAKPVPBONUSTIME from t_player\r\n\t\t\twhere PLAYER_ID = nID;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_LOAD_MAIL_CONTENT",
+      "candidate_parameters": "nMailID INT, nFlag TINYINT",
+      "offset": 35788,
+      "size": 386,
+      "sha256": "7ecd7d31175bcfab62336dea64f2751d1ef463238de6e0e11a00d28e6814f34d",
+      "duplicate_offset": 36238,
+      "body": "BEGIN\r\n\t\tUPDATE T_MAIL SET FLag=nFlag where MailID=nMailID;\r\n    SELECT Content, Attach0,AttachNum0, Attach1,AttachNum1, Attach2,AttachNum2, Attach3,AttachNum3\r\n\t\t\t\t\t\t, Attach4,AttachNum4, Attach5,AttachNum5, Attach6,AttachNum6, Attach7,AttachNum7\r\n\t\t\t\t\t\t, Attach8,AttachNum8, Attach9,AttachNum9, Attach10,AttachNum10, Attach11,AttachNum11\r\n\t\t\t\t\t\t from T_MAIL where MailID=nMailID;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_LOGINSERVER_CHECKACCOUNT",
+      "candidate_parameters": "sAccount varchar(50)\r\n\t, sMD5Password varchar(33)",
+      "offset": 36758,
+      "size": 279,
+      "sha256": "6c6d70f1b4aa5357933ca293d91d695094a7eaa639083f1fddd2c6d9f5936639",
+      "duplicate_offset": 37101,
+      "body": "BEGIN\r\n\r\n\r\n\tselect ACCOUNT,`PASSWORD`,POINT,POINTTYPE,EXPIRETIME,now(),IP,IPMASK,ADV_PASSWORD,LV,LOCK_TIME,\r\n\t\tIFNULL(PHONE_LOCK, 0), IFNULL(ID_CARD, ''), IFNULL(FATIGUE_TYPE, 2),IFNULL(GUARD_PWD,'')\r\n\tfrom T_ACCOUNT where ACCOUNT=sAccount and `PASSWORD`=sMD5Password;\r\n\r\n\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_LOGINSERVER_CHECKACCOUNT2",
+      "candidate_parameters": "sAccount varchar(50),sMD5Password varchar(33),sDeviceID varchar(50)",
+      "offset": 37534,
+      "size": 600,
+      "sha256": "86c115c0b03cc32c83086bd1fa2da8169945e859ff9c47e025f441b3d5fb6e64",
+      "duplicate_offset": 38198,
+      "body": "BEGIN\r\nDECLARE locktime date;\r\n\r\n\r\n\tselect LOCK_TIME into locktime from t_locked_device where DEVICE_ID=sDeviceID;  \r\n\r\n\tselect ACCOUNT,`PASSWORD`,POINT,POINTTYPE,EXPIRETIME,now(),IP,IPMASK,ADV_PASSWORD,LV,\r\n\t\tCASE\r\n\t\t\tWHEN (sDeviceID is NULL OR locktime is NULL) THEN t_account.LOCK_TIME\r\n\t\t\tWHEN (locktime>t_account.LOCK_TIME OR t_account.LOCK_TIME is NULL) THEN locktime\r\n\t\t\tELSE t_account.LOCK_TIME \r\n\t\tEND AS LOCK_TIME,\r\n\t\r\n\tIFNULL(PHONE_LOCK, 0), IFNULL(ID_CARD, ''), IFNULL(FATIGUE_TYPE, 2),IFNULL(GUARD_PWD,'')\r\n\tfrom T_ACCOUNT where ACCOUNT=sAccount and `PASSWORD`=sMD5Password;\r\n\r\n\r\n\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_LOGINSERVER_CHECKDEVICEID",
+      "candidate_parameters": "sDeviceID varchar(50)",
+      "offset": 38908,
+      "size": 265,
+      "sha256": "bcdda8d293ddc44c0303188e3ca629240dc2cfc0b620cf68870bb64a16c56253",
+      "duplicate_offset": 39237,
+      "body": "BEGIN\r\n\t\r\n\r\n\tselect ACCOUNT,`PASSWORD`,POINT,POINTTYPE,EXPIRETIME,now(),IP,IPMASK,ADV_PASSWORD,LV,LOCK_TIME,\r\n\t\tIFNULL(PHONE_LOCK, 0) PHONE_LOCK, IFNULL(ID_CARD, ''), IFNULL(FATIGUE_TYPE, 2),IFNULL(GUARD_PWD,'')\r\n\tfrom T_ACCOUNT where DEVICEID=sDeviceID;\r\n\r\n\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_PROCESS_WEB_MAIL",
+      "candidate_parameters": "",
+      "offset": 39571,
+      "size": 1312,
+      "sha256": "5ba626352263d2f00cca6106615a079be4334bf77808352d5acd04b3e2753f28",
+      "duplicate_offset": 40947,
+      "body": "BEGIN\t\r\n\t\r\n\t\r\n\tSELECT MailID, RecverID, SenderName, Title, Icon, SendTime, ExpiredTime, COD \r\n        INTO @MailID, @RecverID, @SenderName, @Title, @Icon, @SendTime, @ExpiredTime, @COD FROM T_MAIL_WEB LIMIT 1;\r\n\tIF FOUND_ROWS() = 0 THEN\r\n\t\tSELECT 0;\r\n\tELSE\r\n\t\t \r\n\t\tINSERT INTO T_MAIL(RecverID,RecverName,SenderName,Title,Icon,Content,Flag,SendTime,ExpiredTime,COD\r\n                ,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3\r\n                ,Attach4,AttachNum4,Attach5,AttachNum5,Attach6,AttachNum6,Attach7,AttachNum7\r\n                ,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11)\r\n            SELECT RecverID,RecverName,SenderName,Title,Icon,Content,3,SendTime,ExpiredTime,COD\r\n                ,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3\r\n                ,Attach4,AttachNum4,Attach5,AttachNum5,Attach6,AttachNum6,Attach7,AttachNum7\r\n                ,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11\r\n            FROM T_MAIL_WEB WHERE MailID = @MailID;        \r\n\t\t\r\n\t\tSET @NEW_MailID = @@IDENTITY; \r\n    \r\n    DELETE FROM T_MAIL_WEB WHERE MailID = @MailID;\r\n\t\t\t\r\n\t\t\r\n\t\tselect @NEW_MailID, @RecverID, 0, @SenderName, @Title, @Icon, @SendTime, @ExpiredTime, @COD;\r\n\tEND IF;\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_REWARD_BETA",
+      "candidate_parameters": "sAccount VARCHAR(50), nPlayer int",
+      "offset": 42352,
+      "size": 1685,
+      "sha256": "2db156f147d436d0edf3a375e12046f9952f9a1be6d1ff8078e347a9291bad51",
+      "duplicate_offset": 44101,
+      "body": "BEGIN\r\n\tDECLARE nLv INT DEFAULT 0;\r\n\tDECLARE nPlayerBeta INT DEFAULT 0;\r\n\tDECLARE sSender VARCHAR(30) CHARSET 'utf8';\r\n\tDECLARE sTitle VARCHAR(50) CHARSET 'utf8';\r\n\tDECLARE sContent VARCHAR(300) CHARSET 'utf8';\r\n\t\r\n\tSELECT PLAYER_ID, LV INTO nPlayerBeta, nLv from tb_player WHERE ACCOUNT = sAccount;\r\n\t\r\n\tIF nLv > 0 THEN\r\n\t\tSET sSender = \"小苹果\";\r\n\t\tSET sTitle = \"感恩回馈老玩家\";\r\n\t\t\r\n\t\tIF nLv > 40 THEN\r\n\t\t\tSET sContent = \"亲爱的召唤师，为感谢您参与封测，小苹果为您精心准备了“钻石礼包”，记得及时领取哦~\";\r\n\t\t\tCALL P_CREATE_MAIL_WEB2(nPlayer,sSender,sTitle,sContent,1296000, 29,60,4,300,1,80000, 7,65610,7,65609,7,65607,7,65606,0,0,0,0,0,0,0,0,0,0);\r\n\t\tELSEIF nLv > 30 THEN\r\n\t\t\tSET sContent = \"亲爱的召唤师，为感谢您参与封测，小苹果为您精心准备了“黄金礼包”，记得及时领取哦~\";\r\n\t\t\tCALL P_CREATE_MAIL_WEB2(nPlayer,sSender,sTitle,sContent,1296000, 29,60,4,200,1,60000, 7,65610,7,65609,7,65607,0,0,0,0,0,0,0,0,0,0,0,0);\r\n\t\tELSEIF nLv > 20 THEN\r\n\t\t\tSET sContent = \"亲爱的召唤师，为感谢您参与封测，小苹果为您精心准备了“白银礼包”，记得及时领取哦~\";\r\n\t\t\tCALL P_CREATE_MAIL_WEB2(nPlayer,sSender,sTitle,sContent,1296000, 29,60,4,100,1,40000, 7,65610,7,65609,0,0,0,0,0,0,0,0,0,0,0,0,0,0);\r\n\t\tELSE \r\n\t\t\tSET sContent = \"亲爱的召唤师，为感谢您参与封测，小苹果为您精心准备了“青铜礼包”，记得及时领取哦~\";\r\n\t\t\tCALL P_CREATE_MAIL_WEB2(nPlayer,sSender,sTitle,sContent,1296000, 29,60,4,50, 1,20000, 7,65610,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);\r\n\t\tEND IF;\r\n\r\n\t\t\r\n\t\tcall P_REWARD_BETA_PAYMENT(nPlayer, nPlayerBeta);\r\n\tEND IF;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_REWARD_BETA_PAYMENT",
+      "candidate_parameters": "nPlayer int, nPlayerBeta int",
+      "offset": 45891,
+      "size": 1610,
+      "sha256": "91c3fa028b04c86791ab0f8f5692fb1c2c3c9e3594fbed5f004034eceffe0ca1",
+      "duplicate_offset": 47565,
+      "body": "BEGIN\r\n\tDECLARE sSender VARCHAR(30) CHARSET 'utf8';\r\n\tDECLARE sTitle VARCHAR(50) CHARSET 'utf8';\r\n\tDECLARE sContent VARCHAR(300) CHARSET 'utf8';\r\n\tDECLARE nBack0 int;\r\n\tDECLARE nNum0 int;\r\n\tDECLARE nNum1 int;\r\n\r\n\tDECLARE nType INT DEFAULT 0;\r\n\tDECLARE Done INT DEFAULT 0;\r\n\tDECLARE rs CURSOR FOR SELECT TYPE FROM tb_payment where PLAYER_ID=nPlayerBeta;\r\n\tDECLARE CONTINUE HANDLER FOR SQLSTATE '02000' SET Done=1;\r\n\r\n\t\r\n\tSET sSender = \"小苹果\";\r\n\tSET sTitle = \"二次封测充值返还\";\r\n\tSET sContent = \"亲爱的召唤师，二次封测期间您充值的钻石，200%的返还发至邮箱，并且还原到您在二次封测期间原有VIP等级，记得及时领取哦~\";\r\n\r\n\tOPEN rs;\r\n\r\n\tWHILE Done=0 Do\r\n\t\tFETCH rs INTO nType;\t\r\n\t\tIF Done=0 THEN\r\n\t\t\tSET nBack0 = 51;\r\n\t\t\tSET nNum0 = 0;\r\n\t\t\tSET nNum1 = 0;\r\n\t\t\tIF nType = 0 THEN\r\n\t\t\t\tSET nNum0 = 4880;\r\n\t\t\t\tSET nNum1 = 4880;\r\n\t\t\tELSEIF nType = 1 THEN\r\n\t\t\t\tSET nNum0 = 3280;\r\n\t\t\t\tSET nNum1 = 3280;\r\n\t\t\tELSEIF nType = 2 THEN\r\n\t\t\t\tSET nNum0 = 1980;\r\n\t\t\t\tSET nNum1 = 1980;\r\n\t\t\tELSEIF nType = 3 THEN\r\n\t\t\t\tSET nNum0 = 980;\r\n\t\t\t\tSET nNum1 = 980;\r\n\t\t\tELSEIF nType = 4 THEN\r\n\t\t\t\tSET nNum0 = 300;\r\n\t\t\t\tSET nNum1 = 300;\r\n\t\t\tELSEIF nType = 5 THEN\r\n\t\t\t\tSET nNum0 = 60;\r\n\t\t\t\tSET nNum1 = 60;\r\n\t\t\tELSEIF nType = 6 THEN\r\n\t\t\t\tSET nBack0 = 45;\r\n\t\t\t\tSET nNum0 = nType;\r\n\t\t\t\tSET nNum1 = 250;\r\n\t\t\tELSEIF nType = 7 THEN\r\n\t\t\t\tSET nBack0 = 45;\r\n\t\t\t\tSET nNum0 = nType;\r\n\t\t\t\tSET nNum1 = 500;\r\n\t\t\tEND IF;\r\n\t\t\tCALL P_CREATE_MAIL_WEB2(nPlayer,sSender,sTitle,sContent,1296000, nBack0,nNum0, 4,nNum1, 0,0, 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);\r\n\t\tEND IF;\r\n\tEND WHILE;\r\n\r\n\tCLOSE rs;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_SAVE_LAST_LOGIN_SERVER",
+      "candidate_parameters": "IN `sAccount` varchar(50),IN `sServerGroup` int",
+      "offset": 49304,
+      "size": 97,
+      "sha256": "0d1ed59246038db176db3c1d41f73f5740e3349d05f2221e90a278d55c8088d6",
+      "duplicate_offset": 49465,
+      "body": "BEGIN\r\n\t\r\n\tUPDATE t_account SET LAST_LOGIN_SERVER = sServerGroup WHERE ACCOUNT = sAccount;\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_FRIEND",
+      "candidate_parameters": "`nPlayer0` int,`nPlayer1` int, `nHello` tinyint, `nCreateTime` int",
+      "offset": 49692,
+      "size": 144,
+      "sha256": "9f044ceabe1fbdeb923922c90c10ae3b2ef451b050a0f45bce101a4b55ed2dfe",
+      "duplicate_offset": 49900,
+      "body": "begin\r\n\tinsert into T_FRIEND(P0,P1,HELLO,CREATE_TIME) values(nPlayer0,nPlayer1,nHello,nCreateTime)\r\n\t\ton duplicate key update HELLO=nHello;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_GUILD",
+      "candidate_parameters": "nGuildID int,sName varchar(30),wIcon smallint,cLevel tinyint,nExp int,nChairmanID int,sAnnoucement varchar(128),nMoney int,cVerifyType int,wAcceptLvMin smallint",
+      "offset": 50264,
+      "size": 224,
+      "sha256": "2644fb0c0ee74a3cb67c78b8de85c8e41d78237759b3e1382f8643705978e276",
+      "duplicate_offset": 50552,
+      "body": "BEGIN\r\n\tupdate t_guild set GUILD_NAME=sName, ICON=wIcon, LV=cLevel, EXP=nExp, CHAIRMAN_ID=nChairmanID, ANNOUCEMENT=sAnnoucement, MONEY=nMoney, VERIFY_TYPE=cVerifyType, ACCEPT_LV_MIN=wAcceptLvMin where GUILD_ID=nGuildID;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_GUILD_REQUEST",
+      "candidate_parameters": "nGuildID int,nPlayerID int,nRequestTime int",
+      "offset": 50896,
+      "size": 170,
+      "sha256": "a9750ea808afce82438ebf06eca4f5137b6fe297597d38619a5fc5bf0df7e93a",
+      "duplicate_offset": 51130,
+      "body": "BEGIN\r\n\tinsert into t_guild_request(GUILD_ID,PLAYER_ID,REQUEST_TIME)\r\n\t\tvalues(nGuildID,nPlayerID,nRequestTime)\r\n\t\ton duplicate key update REQUEST_TIME=nRequestTime;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PET",
+      "candidate_parameters": "`nPlayerID` int,`nSlot` smallint, `nLv` int, `nExp` int, `nEv` int, `nStar` int, `nEquip` int, `nSk0` int, `nSk1` int, `nSk2` int, `nSk3` int, `nEnch0` int, `nEnch1` int, `nEnch2` int, `nEnch3` int, `nEnch4` int, `nEnch5` int",
+      "offset": 51582,
+      "size": 565,
+      "sha256": "f855a7ea5d59fcededda5a215c8ce20ddfe0a4ee8ce01986f3bcd2641baa056c",
+      "duplicate_offset": 52211,
+      "body": "begin\r\n\tinsert into T_PLAYER_PET(PLAYER_ID, SLOT, LV, EXP, EVOLVE, STAR, EQUIP, SKILL0,SKILL1,SKILL2,SKILL3, ENCHANT0,ENCHANT1,ENCHANT2,ENCHANT3,ENCHANT4,ENCHANT5)\r\n\t\tvalues(nPlayerID, nSlot, nLv, nExp, nEv, nStar, nEquip, nSk0, nSk1, nSk2, nSk3, nEnch0, nEnch1, nEnch2, nEnch3, nEnch4, nEnch5)\r\n\t\ton duplicate key update SLOT=nSlot, LV=nLv, EXP=nExp, EVOLVE=nEv, STAR=nStar, EQUIP=nEquip, SKILL0=nSk0, SKILL1=nSk1, SKILL2=nSk2, SKILL3=nSk3, ENCHANT0=nEnch0, ENCHANT0=nEnch0, ENCHANT1=nEnch1, ENCHANT2=nEnch2, ENCHANT3=nEnch3, ENCHANT4=nEnch4, ENCHANT5=nEnch5;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PET2",
+      "candidate_parameters": "`nPlayerID` int,`nSlot` smallint, `nLv` int, `nExp` int, `nEv` int, `nStar` int, `nEquip` int, `nSk0` int, `nSk1` int, `nSk2` int, `nSk3` int, `nEnch0` int, `nEnch1` int, `nEnch2` int, `nEnch3` int, `nEnch4` int, `nEnch5` int, `nCurSkin` int, `nSkin0` int, `nSkin1` int, `nSkin2` int, `nSkin3` int",
+      "offset": 53132,
+      "size": 727,
+      "sha256": "fc0b396b4666a0116cb097d6175a07cc6582929ba14a33a46561207247e5aeec",
+      "duplicate_offset": 53923,
+      "body": "begin\r\n\tinsert into T_PLAYER_PET(PLAYER_ID, SLOT, LV, EXP, EVOLVE, STAR, EQUIP, SKILL0,SKILL1,SKILL2,SKILL3, ENCHANT0,ENCHANT1,ENCHANT2,ENCHANT3,ENCHANT4,ENCHANT5,CURSKIN,SKIN0,SKIN1,SKIN2,SKIN3)\r\n\t\tvalues(nPlayerID, nSlot, nLv, nExp, nEv, nStar, nEquip, nSk0, nSk1, nSk2, nSk3, nEnch0, nEnch1, nEnch2, nEnch3, nEnch4, nEnch5, nCurSkin,nSkin0,nSkin1,nSkin2,nSkin3)\r\n\t\ton duplicate key update SLOT=nSlot, LV=nLv, EXP=nExp, EVOLVE=nEv, STAR=nStar, EQUIP=nEquip, SKILL0=nSk0, SKILL1=nSk1, SKILL2=nSk2, SKILL3=nSk3\r\n\t\t\t\t\t\t\t, ENCHANT0=nEnch0, ENCHANT0=nEnch0, ENCHANT1=nEnch1, ENCHANT2=nEnch2, ENCHANT3=nEnch3, ENCHANT4=nEnch4, ENCHANT5=nEnch5\r\n\t\t\t\t\t\t\t, CURSKIN=nCurSkin, SKIN0=nSkin0, SKIN1=nSkin1, SKIN2=nSkin2, SKIN3=nSkin3;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_ACTIVITY",
+      "candidate_parameters": "nPlayerID  INT,\r\n pDailyTimes BLOB, pCD BLOB,\r\n pCounter BLOB, pPetShard BLOB",
+      "offset": 54810,
+      "size": 152,
+      "sha256": "92c8390cff602d69dd77fce1b1e843c523e9ea6f463b080d9b3ad6e71aa2e415",
+      "duplicate_offset": 55026,
+      "body": "BEGIN\r\n\t\tUPDATE t_player_activity SET DAILY_TIMES = pDailyTimes, CD = pCD, COUNTER = pCounter, PET_SHARD=pPetShard WHERE PLAYER_ID = nPlayerID;    \r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_ACTIVITY2",
+      "candidate_parameters": "nPlayerID  INT,\r\n pDailyTimes BLOB, pCD BLOB,\r\n pCounter BLOB, pPetShard BLOB, pMallItem BLOB",
+      "offset": 55356,
+      "size": 173,
+      "sha256": "986455167f0f41fe2526217e8243a597011e04f1ecb25029a9e35d20770578f0",
+      "duplicate_offset": 55593,
+      "body": "BEGIN\r\n\t\tUPDATE t_player_activity SET DAILY_TIMES = pDailyTimes, CD = pCD, COUNTER = pCounter, PET_SHARD=pPetShard, MALL_ITEM=pMallItem WHERE PLAYER_ID = nPlayerID;    \r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_CAPSKILL",
+      "candidate_parameters": "nPlayerID  INT,pData BLOB",
+      "offset": 55874,
+      "size": 129,
+      "sha256": "1a02ef3ea73dfe94acc8ae45a58ee93c8b826af5e7c3eb439b2ad3b7f20bc20d",
+      "duplicate_offset": 56067,
+      "body": "BEGIN\r\n\tinsert into t_player_capskill(PLAYER_ID,CAPSKILL) values(nPlayerID,pData)\r\n\t\ton duplicate key update CAPSKILL=pData;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_EXPEDITION",
+      "candidate_parameters": "nPlayerID int, pData0 blob, pData1 blob",
+      "offset": 56320,
+      "size": 161,
+      "sha256": "e6ec2ca9a10e065446e3d35df2ddda9d7aaa0ecc1ed31769bdcc7079ed7c9bdc",
+      "duplicate_offset": 56545,
+      "body": "begin\r\n\tinsert into t_player_expedition(PLAYER_ID, DATA0, DATA1)\r\n\t\tvalues(nPlayerID, pData0, pData1)\r\n\t\ton duplicate key update DATA0=pData0, DATA1=pData1;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_FRIENDREQUEST",
+      "candidate_parameters": "nPlayerID  INT,\r\n pRequester BLOB",
+      "offset": 56832,
+      "size": 103,
+      "sha256": "c65cf763c1372c88e76f4cc399f1b10701efbdd4bae8e788fbb85e0d92aad995",
+      "duplicate_offset": 56999,
+      "body": "BEGIN\r\n\t\tUPDATE t_player_friendrequest SET REQUESTER = pRequester WHERE PLAYER_ID = nPlayerID;    \r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_GUILD",
+      "candidate_parameters": "IN `nPlayerID` int,IN `nGuildID` int,IN `nRank` int,IN `nActiveness` int,IN `nActivenessDaily` int,IN `nGuildPoint` int,IN `nJoinTime` int,IN `nContributeDaily` int,IN `nContribute` int,IN `nSkill0` int,IN `nSkill1` int,IN `nSkill2` int,IN `nSkill3` int,IN `nSkill4` int,IN `nSkill5` int,IN `nSkill6` int,IN `nSkill7` int,IN `nSkill8` int,IN `nSkill9` int,IN `nSkill10` int,IN `nSkill11` int,IN `nSkill12` int,IN `nSkill13` int,IN `nSkill14` int,IN `nSkill15` int,IN `nSkill16` int,IN `nSkill17` int",
+      "offset": 57678,
+      "size": 1062,
+      "sha256": "1668b0bae7a62a767d1f1bc7657e736f93b2116671cedad79a82568ebf86cca4",
+      "duplicate_offset": 58804,
+      "body": "BEGIN\r\n\tINSERT INTO t_player_guild(PLAYER_ID,GUILD_ID,RANK,ACTIVENESS,ACTIVENESS_DAILY,GUILD_POINT,JOIN_TIME,CONTIRBUTE_DAILY,CONTRIBUTE,SKILL0,SKILL1,SKILL2,SKILL3,SKILL4,SKILL5,SKILL6,SKILL7,SKILL8,SKILL9,SKILL10,SKILL11,SKILL12,SKILL13,SKILL14,SKILL15,SKILL16,SKILL17)\r\n\tVALUES (nPlayerID,nGuildID,nRank,nActiveness,nActivenessDaily,nGuildPoint,nJoinTime,nContributeDaily,nContribute,nSkill0,nSkill1,nSkill2,nSkill3,nSkill4,nSkill5,nSkill6,nSkill7,nSkill8,nSkill9,nSkill10,nSkill11,nSkill12,nSkill13,nSkill14,nSkill15,nSkill16,nSkill17)\r\n\ton DUPLICATE KEY UPDATE GUILD_ID=nGuildID, RANK=nRank, ACTIVENESS=nActiveness,ACTIVENESS_DAILY=nActivenessDaily,\r\n\t\tGUILD_POINT=nGuildPoint,JOIN_TIME=nJoinTime,CONTIRBUTE_DAILY=nContributeDaily,CONTRIBUTE=nContribute,\r\n\t\tSKILL0=nSkill0,SKILL1=nSkill1,SKILL2=nSkill2,SKILL3=nSkill3,SKILL4=nSkill4,SKILL5=nSkill5,\r\n\t\tSKILL6=nSkill6,SKILL7=nSkill7,SKILL8=nSkill8,SKILL9=nSkill9,SKILL10=nSkill10,SKILL11=nSkill11,\r\n\t\tSKILL12=nSkill12,SKILL13=nSkill13,SKILL14=nSkill14,SKILL15=nSkill15,SKILL16=nSkill16,SKILL17=nSkill17;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_ITEM",
+      "candidate_parameters": "nPlayerID  INT,\r\n pItem BLOB",
+      "offset": 59968,
+      "size": 88,
+      "sha256": "a9d619ea0d10e77e81b476be63daa849e8ec8ae02f5c7cc7ed8d8bb906dd0118",
+      "duplicate_offset": 60120,
+      "body": "BEGIN\r\n\t\tUPDATE t_player_item SET ITEMDATA = pItem WHERE PLAYER_ID = nPlayerID;    \r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_NAME",
+      "candidate_parameters": "nPlayerID int, sName varchar(30)",
+      "offset": 60312,
+      "size": 312,
+      "sha256": "d761ec7968f72cd7eddaeb87f5a5a4ec676bd732f45d33e68cbd6630790d3d15",
+      "duplicate_offset": 60688,
+      "body": "BEGIN\r\n\tDECLARE exit HANDLER FOR SQLEXCEPTION\r\n  begin\r\n    select 1;\r\n  end;\r\n\r\n  UPDATE T_PLAYER SET PLAYER_NAME=sName WHERE PLAYER_ID=nPlayerID;\r\n\t\t\t\t\r\n  UPDATE T_MAIL SET SenderName=sName WHERE SenderID=nPlayerID ;\r\n  UPDATE T_MAIL_WEB SET SenderName=sName WHERE SenderID=nPlayerID ;\r\n\t\t    \r\n\tSELECT 0;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_PET_RECENTLY",
+      "candidate_parameters": "IN `nPlayerID` int,IN `nPet0` smallint,IN `nPet1` smallint,IN `nPet2` smallint,IN `nPet3` smallint,IN `nPet4` smallint,IN `nPet5` smallint,IN `nPet6` smallint,IN `nPet7` smallint,IN `nPet8` smallint,IN `nPet9` smallint",
+      "offset": 61306,
+      "size": 217,
+      "sha256": "040b1c5bace9b3a236208bdc0bd6ccaaa6798dbc7f0f6a75cfbcc4e108467751",
+      "duplicate_offset": 61587,
+      "body": "BEGIN\r\n\tUPDATE t_player_pet_recently set PET0 = nPet0, PET1 = nPet1, PET2 = nPet2, PET3 = nPet3, PET4 = nPet4, PET5 = nPet5, PET6 = nPet6, PET7 = nPet7, PET8 = nPet8, PET9 = nPet9\r\n\twhere PLAYER_ID = nPlayerID;\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_PRINCETRAIN",
+      "candidate_parameters": "nPlayerID  INT,\r\n pData BLOB",
+      "offset": 61919,
+      "size": 120,
+      "sha256": "5bc2c63b35d60efc5103fcd47de9a9c5fe88d841d3d13c1d54f6382c1e50eb77",
+      "duplicate_offset": 62103,
+      "body": "BEGIN\r\n\tinsert into t_player_train(PLAYER_ID,TRAIN) values(nPlayerID,pData)\r\n\t\ton duplicate key update TRAIN=pData;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_PVE",
+      "candidate_parameters": "nPlayerID  INT,\r\n pLevelScore BLOB, pStat BLOB, pStatDaily BLOB, pToken BLOB, pComboSk BLOB",
+      "offset": 62386,
+      "size": 176,
+      "sha256": "bd038d0a2a22bafbf7825c83a01e0f0c56388cb69f54901387e560b0fa80b03e",
+      "duplicate_offset": 62626,
+      "body": "BEGIN\r\n\t\tUPDATE t_player_pve SET LEVEL_SCORE = pLevelScore, STAT_ONCE = pStat, STAT_DAILY = pStatDaily, TOKEN = pToken, COMBOSK = pComboSk WHERE PLAYER_ID = nPlayerID;    \r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_PVE2",
+      "candidate_parameters": "nPlayerID  INT,\r\n pLevelScore BLOB, pStat BLOB, pStatDaily BLOB, pToken BLOB, pComboSk BLOB, pStatWeekly BLOB, pStatMarket BLOB",
+      "offset": 63004,
+      "size": 226,
+      "sha256": "9010451880af9f0401eb3675ff22a950d5d8d1b8933c3c25883d6f88e481308e",
+      "duplicate_offset": 63294,
+      "body": "BEGIN\r\n\t\tUPDATE t_player_pve SET LEVEL_SCORE = pLevelScore, STAT_ONCE = pStat, STAT_DAILY = pStatDaily, TOKEN = pToken, COMBOSK = pComboSk, STAT_WEEKLY=pStatWeekly, STAT_MARKET=pStatMarket WHERE PLAYER_ID = nPlayerID;    \r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_QUEST",
+      "candidate_parameters": "nPlayerID  INT,\r\n pQuestOnce BLOB, pQuestDaily BLOB, nDailyLoginTime INT, nDailyLoginCounter INT, nDailyLoginVip INT, nDailyRechargeTime INT, nDailyRechargeCounter INT",
+      "offset": 63762,
+      "size": 310,
+      "sha256": "ad68aaf2726fa77eefdb5f14f2c3f30c06cdf485691dd024011314a2f48418f6",
+      "duplicate_offset": 64136,
+      "body": "BEGIN\r\n\t\tUPDATE t_player_quest SET QUEST_ONCE = pQuestOnce, QUEST_DAILY = pQuestDaily, LOGINDAILY_TIME=nDailyLoginTime, LOGINDAILY_COUNTER=nDailyLoginCounter, LOGINDAILY_VIP=nDailyLoginVip, RECHARGEDAILY_TIME=nDailyRechargeTime, RECHARGEDAILY_COUNTER=nDailyRechargeCounter WHERE PLAYER_ID = nPlayerID;    \r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_QUEST2",
+      "candidate_parameters": "nPlayerID  INT,\r\n pQuestOnce BLOB, pQuestDaily BLOB, pEvent BLOB, nDailyLoginTime INT, nDailyLoginCounter INT, nDailyLoginVip INT, nDailyRechargeTime INT, nDailyRechargeCounter INT",
+      "offset": 64704,
+      "size": 332,
+      "sha256": "5728cfbda795a6aed0da79db0454208a19806fd786d3a4f8fe977e478f1a7ca5",
+      "duplicate_offset": 65100,
+      "body": "BEGIN\r\n\t\tUPDATE t_player_quest SET QUEST_ONCE = pQuestOnce, QUEST_DAILY = pQuestDaily, QUEST_EVENT = pEvent, LOGINDAILY_TIME=nDailyLoginTime, LOGINDAILY_COUNTER=nDailyLoginCounter, LOGINDAILY_VIP=nDailyLoginVip, RECHARGEDAILY_TIME=nDailyRechargeTime, RECHARGEDAILY_COUNTER=nDailyRechargeCounter WHERE PLAYER_ID = nPlayerID;    \r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_SKILLBOOK",
+      "candidate_parameters": "IN `nPlayerID` int,IN `pSkillBook` blob",
+      "offset": 65554,
+      "size": 96,
+      "sha256": "c9c1df66203d6e8fb96bdb4704056a7903e2659bc030bf21d62e1bbd13ab09a7",
+      "duplicate_offset": 65714,
+      "body": "BEGIN\r\n\tUPDATE t_player_skillbook SET SKILLBOOK = pSkillBook where PLAYER_ID = nPlayerID;\r\n\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_SUS",
+      "candidate_parameters": "nPlayer int, nSus0 int, nSus1 int, nSus2 int, nSus3 int, nSus4 int",
+      "offset": 65948,
+      "size": 202,
+      "sha256": "a24f54624e0baa006f7cabf952b3181c379679c92cd3c48c4fe57623d651536b",
+      "duplicate_offset": 66214,
+      "body": "begin\r\n\tinsert into T_PLAYER_SUS(PLAYER_ID, SUS0,SUS1,SUS2,SUS3,SUS4)values(nPlayer,nSus0,nSus1,nSus2,nSus3,nSus4)\r\n\t\ton duplicate key update SUS0=nSus0,SUS1=nSus1,SUS2=nSus2,SUS3=nSus3,SUS4=nSus4;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_PLAYER_SUS2",
+      "candidate_parameters": "nPlayer int, nSus0 int, nSus1 int, nSus2 int, nSus3 int, nSus4 int,nSus5 int, nSus6 int, nSus7 int",
+      "offset": 66587,
+      "size": 268,
+      "sha256": "cc26a2f06ef78e5b0bd4543489a5636a6a0306d99fafc5a685e9835180e90aa8",
+      "duplicate_offset": 66919,
+      "body": "begin\r\n\tinsert into T_PLAYER_SUS(PLAYER_ID, SUS0,SUS1,SUS2,SUS3,SUS4,SUS5,SUS6,SUS7)values(nPlayer,nSus0,nSus1,nSus2,nSus3,nSus4,nSus5,nSus6,nSus7)\r\n\t\ton duplicate key update SUS0=nSus0,SUS1=nSus1,SUS2=nSus2,SUS3=nSus3,SUS4=nSus4,SUS5=nSus5,SUS6=nSus6,SUS7=nSus7;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_RANKING",
+      "candidate_parameters": "IN `nRankingID` int,IN `pRanking` blob,IN `pLastRanking` blob,IN `nTime` int,IN `nDelete` int",
+      "offset": 67346,
+      "size": 406,
+      "sha256": "ae9a30aef2d964f0f49079cdc3be21064c928571c0e8dbe10be7f408174d145e",
+      "duplicate_offset": 67816,
+      "body": "BEGIN\r\n\t\r\n  IF nDelete = 0 THEN\r\n\t\tINSERT INTO T_RANKING(RANKID, RANKING, LASTRANKING, TIME)\r\n    values(nRankingID, pRanking, pLastRanking, nTime)\r\n\t\ton duplicate key update RANKID = nRankingID, RANKING = pRanking, LASTRANKING = pLastRanking, TIME = nTime;\r\n  ELSE\r\n\t\tUPDATE t_ranking SET TIME = nTime, RANKING = pRanking, LASTRANKING = pLastRanking WHERE RANKID = nRankingID and TIME = 0;\r\n  END IF;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_SM_ID",
+      "candidate_parameters": "nSmID INT",
+      "offset": 68294,
+      "size": 659,
+      "sha256": "551661caacf2999cef51ec606acc761ea320cdb0f309096e000bf0645b5c8a62",
+      "duplicate_offset": 69017,
+      "body": "begin\r\n\tDECLARE n_start_id int;\r\n\tIF nSmID > 100 AND nSmID < 214 THEN\r\n\t\tSET n_start_id = nSmID*10000000;\r\n\tELSE\r\n\t\tSET n_start_id = nSmID*1000000;\r\n\tEND IF;\r\n\r\n\tinsert into T_PLAYER(PLAYER_ID, ACCOUNT, PLAYER_NAME, SEX, JOB_ID, LV)values(n_start_id, 'PlaceHolder_ToInit_PlayerID', 'PlaceHolder', 0, 0, 1)\r\n\t\ton duplicate key update PLAYER_ID=n_start_id, LV=1;\r\n\r\n\tSET n_start_id = nSmID*1000000;\r\n\tinsert into T_GUILD(GUILD_ID, GUILD_NAME, ICON, LV, EXP, CHAIRMAN_ID, ANNOUCEMENT, MONEY, VERIFY_TYPE, ACCEPT_LV_MIN) values (n_start_id, 'PlaceHolder_ToInit_GuildID', 0, 0, 0, 0, '', 0, 0, 0)\r\n\t\ton duplicate key update GUILD_ID=n_start_id, CHAIRMAN_ID=0;\r\nend"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_TABLE_FIELD",
+      "candidate_parameters": "",
+      "offset": 69746,
+      "size": 261,
+      "sha256": "76599aad1a0e933454f71e76e7cef741fea2b5e853ff7306429848271a917bc3",
+      "duplicate_offset": 70071,
+      "body": "BEGIN\r\n\tIF NOT EXISTS (SELECT * FROM information_schema.columns WHERE TABLE_SCHEMA = 'HP_GAME_HEAD' AND TABLE_NAME='t_player' AND COLUMN_NAME='FRIEND_SLOT') THEN\r\n\t\tALTER TABLE t_player ADD COLUMN `FRIEND_SLOT` TINYINT NULL AFTER `CAPSKILL_SLOT`;\r\n\tEND IF;\r\nEND"
+    },
+    {
+      "candidate_schema": "hp_game_head",
+      "candidate_name": "P_UPDATE_TEAM",
+      "candidate_parameters": "IN `nPlayerID` int,IN `nTeamID` int,IN `nMember0` int,IN `nMember1` int,IN  `nMember2` int,IN `nMember3` int,IN `nMember4` int, IN `nSkill0` int, IN `nSkill1` int, IN `nSkill2` int, IN `nSkill3` int, IN `nSkill4` int, IN `nSkillID` int, IN `nSkillLv` int",
+      "offset": 70644,
+      "size": 518,
+      "sha256": "29902d43ecad4a7ce9053d7a49e734486116e2ccc7137f0421527a967b455949",
+      "duplicate_offset": 71226,
+      "body": "BEGIN\r\n\tINSERT INTO t_player_team(PLAYER_ID,ID,MEMBER0, MEMBER1, MEMBER2, MEMBER3, MEMBER4,SKILL0,SKILL1,SKILL2,SKILL3,SKILL4,CAPSKILL,CAPSKILLLV)\r\n\tVALUES(nPlayerID, nTeamID, nMember0, nMember1, nMember2, nMember3,nMember4,nSkill0,nSkill1,nSkill2,nSkill3,nSkill4,nSkillID,nSkillLv)\r\n\ton DUPLICATE KEY UPDATE  MEMBER0=nMember0, MEMBER1=nMember1, MEMBER2=nMember2, MEMBER3=nMember3, MEMBER4=nMember4, SKILL0=nSkill0,SKILL1=nSkill1,SKILL2=nSkill2,SKILL3=nSkill3,SKILL4=nSkill4,CAPSKILL=nSkillID,CAPSKILLLV=nSkillLv;\r\nEND"
+    }
+  ]
+}

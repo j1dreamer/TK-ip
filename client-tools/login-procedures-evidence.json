@@ -1,0 +1,22 @@
+﻿{
+  "source_sha256": "b7c42f705787e587bc06fecf1426e063f46fedec23f454a6833bb47c22c5be39",
+  "procedures": [
+    {
+      "name": "P_LOGINSERVER_CHECKACCOUNT2",
+      "body_offset": 37534,
+      "body_size": 600,
+      "body_sha256": "86c115c0b03cc32c83086bd1fa2da8169945e859ff9c47e025f441b3d5fb6e64",
+      "duplicate_offset": 38198,
+      "body": "BEGIN\r\nDECLARE locktime date;\r\n\r\n\r\n\tselect LOCK_TIME into locktime from t_locked_device where DEVICE_ID=sDeviceID;  \r\n\r\n\tselect ACCOUNT,`PASSWORD`,POINT,POINTTYPE,EXPIRETIME,now(),IP,IPMASK,ADV_PASSWORD,LV,\r\n\t\tCASE\r\n\t\t\tWHEN (sDeviceID is NULL OR locktime is NULL) THEN t_account.LOCK_TIME\r\n\t\t\tWHEN (locktime>t_account.LOCK_TIME OR t_account.LOCK_TIME is NULL) THEN locktime\r\n\t\t\tELSE t_account.LOCK_TIME \r\n\t\tEND AS LOCK_TIME,\r\n\t\r\n\tIFNULL(PHONE_LOCK, 0), IFNULL(ID_CARD, ''), IFNULL(FATIGUE_TYPE, 2),IFNULL(GUARD_PWD,'')\r\n\tfrom T_ACCOUNT where ACCOUNT=sAccount and `PASSWORD`=sMD5Password;\r\n\r\n\r\n\r\n\r\nEND"
+    },
+    {
+      "name": "P_LOGINSERVER_CHECKDEVICEID",
+      "body_offset": 38908,
+      "body_size": 265,
+      "body_sha256": "bcdda8d293ddc44c0303188e3ca629240dc2cfc0b620cf68870bb64a16c56253",
+      "duplicate_offset": 39237,
+      "body": "BEGIN\r\n\t\r\n\r\n\tselect ACCOUNT,`PASSWORD`,POINT,POINTTYPE,EXPIRETIME,now(),IP,IPMASK,ADV_PASSWORD,LV,LOCK_TIME,\r\n\t\tIFNULL(PHONE_LOCK, 0) PHONE_LOCK, IFNULL(ID_CARD, ''), IFNULL(FATIGUE_TYPE, 2),IFNULL(GUARD_PWD,'')\r\n\tfrom T_ACCOUNT where DEVICEID=sDeviceID;\r\n\r\n\r\n\r\nEND"
+    }
+  ],
+  "limitations": "Signature-based extraction; validate with MySQL SHOW CREATE PROCEDURE."
+}
