@@ -1,5 +1,15 @@
 # IPA login and legacy login proxy response evidence
 
+> **Scope correction:** This note's negative conclusion was based on executable
+> SHA-256 `23ab985ac3a703050aa06e6dc00b5f2d3f00bc539eba1bd4e907981fa3e450fa`.
+> It does not apply to `client-tools/vietnam-ios-executable` (SHA-256
+> `10af693413aac7792e6498ad2673a742bfd0c77135ba8887dce6ef1685638550`). Fresh
+> Capstone analysis of that executable found a legacy `error=...;...` parser in
+> the game-login callback. See
+> [`PROXY_PARSER_CURRENT_IPA.md`](PROXY_PARSER_CURRENT_IPA.md) for addresses and
+> the precise parser boundary. The JSON `auth.php` callback remains a separate
+> path.
+
 ## Finding
 
 The IPA v14 binary's recovered account-auth callback parses a JSON response
