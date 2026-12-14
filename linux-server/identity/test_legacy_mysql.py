@@ -20,6 +20,13 @@ class LegacyLoginTests(unittest.TestCase):
         self.assertTrue(self.verify_with_row(self.row))
         self.connection.close.assert_called_once()
 
+    def test_mysql_bit_zero_accepted_and_one_rejected(self):
+        row = self.row.copy()
+        row[11] = b'\x00'
+        self.assertTrue(self.verify_with_row(row))
+        row[11] = b'\x01'
+        self.assertFalse(self.verify_with_row(row))
+
     def test_restricted_accounts_fail_closed(self):
         for index, value in ((4, 'expiry'), (6, 'ip'), (7, 'mask'),
                              (8, 'secondary'), (10, 'lock'), (11, 1),
