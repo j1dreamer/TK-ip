@@ -74,6 +74,13 @@ incorrect password, then deleted its synthetic account. This demonstrates
 the experimental HTTP handler and MySQL adapter work together for that test;
 it does not validate IPA runtime behavior, game login or production security.
 
+The operator also tested commit `9705483` against the isolated restored MySQL
+using a synthetic account. `identity.proxy_bridge.handle_query` returned a
+parseable success response for the correct password, rejected the incorrect
+password, and the synthetic account was deleted. This is an in-process proxy
+handoff check; the proxy is not an HTTP service and no real IPA or gateway
+was connected in this test.
+
 Point the service at a fresh temporary SQLite file with a local trusted test
 certificate. Send a registration request with a synthetic username/password,
 then a login request with the same pair, then an incorrect password and a
