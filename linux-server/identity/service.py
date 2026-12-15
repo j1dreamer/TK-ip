@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 
 from ios_auth_request import parse_auth_query
 from ios_auth_response import encode_auth_response
+from identity.proxy_bridge import handle_query as handle_game_proxy_query
 
 ITERATIONS = 310_000
 SALT_BYTES = 16
@@ -106,31 +107,53 @@ def create_server(database: str, cert_file: str, key_file: str,
 
 
 def create_server_for_store(store, cert_file: str, key_file: str,
-                            host: str = '127.0.0.1', port: int = 8443) -> ThreadingHTTPServer:
+                            host: str = '127.0.0.1', port: int = 8443, *,
+                            game_proxy_center_types: frozenset[str] = frozenset()
+                            ) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
         server_version = 'IdentityService'
         sys_version = ''
 
         def do_GET(self):
             target = urlsplit(self.path)
-            if target.path != '/loginproxy/auth.php':
-                self._send(404, 'Not found')
+            # /a is the compact fallback patched into the fixed-size IPA
+            # CFString. The selected-server path remains /loginproxy/auth.php.
+            if target.path in ('/a', '/loginproxy/auth.php'):
+                try:
+                    status, message = dispatch(store, target.query)
+                except Exception:
+                    # Request targets contain the plaintext password.
+                    status, message = 4, 'Authentication service unavailable'
+                self._send_auth(status, message)
                 return
-            try:
-                status, message = dispatch(store, target.query)
-            except Exception:
-                # Database exceptions can include SQL or driver context. Do
-                # not print them; request targets contain the plaintext pass.
-                status, message = 4, 'Authentication service unavailable'
-            self._send(status, message)
+            if target.path == '/loginproxy/login_query.php':
+                if not game_proxy_center_types:
+                    self._send_proxy(503, b'error=3;')
+                    return
+                body = handle_game_proxy_query(
+                    store, target.query,
+                    allowed_center_types=game_proxy_center_types)
+                self._send_proxy(200, body)
+                return
+            self._send_auth(404, 'Not found')
 
         def do_POST(self):
-            self._send(405, 'Method not allowed')
+            self._send_auth(405, 'Method not allowed', http_status=405)
 
-        def _send(self, status, message):
+        def _send_auth(self, status, message, *, http_status=None):
             body = encode_auth_response(status, message)
-            self.send_response(200 if status != 404 else 404)
+            self.send_response(http_status if http_status is not None else
+                               (404 if status == 404 else 200))
             self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Pragma', 'no-cache')
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _send_proxy(self, http_status, body):
+            self.send_response(http_status)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-store')
             self.send_header('Pragma', 'no-cache')
@@ -157,11 +180,22 @@ def main():
                         default='sqlite-test')
     parser.add_argument('--database')
     parser.add_argument('--mysql-options')
+    parser.add_argument('--enable-game-proxy', action='store_true',
+                        help='enable the IPA login_query.php handoff for the legacy MySQL backend')
+    parser.add_argument('--allow-center-type', action='append', default=[],
+                        help='allowed IPA centerType; may be repeated and is required with --enable-game-proxy')
     parser.add_argument('--cert', required=True)
     parser.add_argument('--key', required=True)
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8443)
     args = parser.parse_args()
+    if args.enable_game_proxy:
+        if args.backend != 'legacy-mysql-test':
+            parser.error('--enable-game-proxy requires --backend legacy-mysql-test')
+        if not args.allow_center_type:
+            parser.error('--enable-game-proxy requires at least one --allow-center-type')
+    elif args.allow_center_type:
+        parser.error('--allow-center-type requires --enable-game-proxy')
     if args.backend == 'sqlite-test':
         if not args.database:
             parser.error('--database is required for sqlite-test')
@@ -186,7 +220,9 @@ def main():
 
         from .legacy_mysql import LegacyMySQLLoginStore
         store = LegacyMySQLLoginStore(connect_mysql)
-    server = create_server_for_store(store, args.cert, args.key, args.host, args.port)
+    server = create_server_for_store(
+        store, args.cert, args.key, args.host, args.port,
+        game_proxy_center_types=frozenset(args.allow_center_type))
     try:
         server.serve_forever()
     except KeyboardInterrupt:

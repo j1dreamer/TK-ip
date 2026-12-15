@@ -4,11 +4,13 @@
 
 ```text
 python client-tools/retarget.py "lol truyền kỳ update_btd.apk" client-moi.apk http://YOUR_HOST/server_apk.xml
-python client-tools/retarget.py LOLTruyenKy_iOS_v14_FullScreen.ipa client-moi.ipa http://YOUR_HOST/server_apk.xml --ios-auth-url http://YOUR_HOST/loginproxy/auth.php
+python client-tools/retarget.py LOLTruyenKy_iOS_v14_FullScreen.ipa client-moi.ipa https://YOUR_HOST/server_apk.xml --ios-auth-url https://YOUR_SHORT_HOST/a
 ```
 
-Hai file đầu ra chưa ký và chưa dùng được để cài trực tiếp. APK cần căn chỉnh và ký bằng Android SDK; IPA cần ký với provisioning phù hợp. Chữ ký cũ của ứng dụng không còn hợp lệ sau khi sửa. Khi thay bằng địa chỉ thực, cần cấu hình dịch vụ danh sách server, đăng nhập và gateway tương thích; thay URL không chứng minh client có thể chơi.
+Hai file đầu ra chưa ký và chưa dùng được để cài trực tiếp. APK cần căn chỉnh và ký bằng Android SDK; IPA cần ký với provisioning phù hợp. Chữ ký cũ của ứng dụng không còn hợp lệ sau khi sửa. Với IPA, URL fallback được ghi tại `/a` để vừa giới hạn CFString cố định vừa dùng HTTPS; URL trong `ucloginproxy` của server-list sẽ tạo đường dẫn `/loginproxy/auth.php` và `/loginproxy/login_query.php` riêng.
 
-APK còn chứa URL của SDK Soha, dịch vụ đăng nhập và thanh toán trong `classes.dex`; script hiện không chỉnh chúng. Chưa xác định đường code thực sự gọi mọi URL đó. Server gốc trong workspace không có `loginproxy/auth.php` tương ứng IPA; cần phục hồi dịch vụ này trước khi đăng nhập trên server riêng.
+`linux-server/identity/service.py` hiện có hai route JSON `/loginproxy/auth.php` và `/a`, cùng route text `/loginproxy/login_query.php`. Route game-proxy tắt mặc định; chỉ bật với legacy MySQL backend và danh sách `centerType` cho phép. Đây là phần identity/handoff, chưa phải gateway/game server hoàn chỉnh và chưa chứng minh IPA vào sảnh hoặc chơi được.
+
+APK còn chứa URL của SDK Soha, dịch vụ đăng nhập và thanh toán trong `classes.dex`; script hiện không chỉnh chúng. Chưa xác định đường code thực sự gọi mọi URL đó.
 
 Script không sửa file gốc và không ghi đè file đầu ra đã tồn tại. Cần bảo vệ các đường dẫn và tài nguyên chứa thông tin đăng nhập khi triển khai server.
