@@ -22,10 +22,12 @@ EXPECTED_SHA256 = "10af693413aac7792e6498ad2673a742bfd0c77135ba8887dce6ef1685638
 CALLBACK = 0x100038AA8
 GUARD_PROCESS = 0x1000476AC
 WRONG_GUARD_PROCESS = 0x100047828
+LOGIN_EVENT_PROCESS = 0x10012A620
 PLAYER_LOGIN = 0x1001333A8
 SET_ONLINE_CLIENT = 0x1000DA2AC
 SEND_GUARD_PASSWORD = 0x1000DA034
 GUARD_VTABLE = 0x1004EC280
+LOGIN_EVENT_VTABLE = 0x1004F1E00
 
 
 def read_executable(path: Path) -> bytes:
@@ -122,9 +124,19 @@ def main() -> None:
     show(wrong_process, [0x100047828, 0x10004792C])
     print(f"wrong-guard registration sets ID 0x29; vtable target: {wrong_target:#x}")
 
-    print("setOnlineClient -> outgoing guard request:")
+    login_registration = disassemble(data, segments, 0x100132524, 0x10)
+    show(login_registration, [0x100132524, 0x10013252C])
+    login_vtable = file_offset(segments, LOGIN_EVENT_VTABLE)
+    login_target = struct.unpack_from("<Q", data, login_vtable)[0]
+    if login_target != LOGIN_EVENT_PROCESS:
+        raise SystemExit(f"player-login receiver vtable mismatch: {login_target:#x}")
+    login_process = disassemble(data, segments, LOGIN_EVENT_PROCESS, 0x150)
+    show(login_process, [0x10012A620, 0x10012A700, 0x10012A718])
+    print(f"login event registration sets ID 0x01; vtable target: {login_target:#x}")
+
+    print("incoming player-login event -> outgoing guard request:")
     login = disassemble(data, segments, PLAYER_LOGIN, 0x90)
-    show(login, [0x1001333D8, 0x1001333DC, 0x100133430])
+    show(login, [0x1001333D8, 0x1001333DC, 0x1001333F8, 0x100133430])
     online = disassemble(data, segments, SET_ONLINE_CLIENT, 0xD8)
     show(online, [0x1000DA2AC, 0x1000DA348, 0x1000DA350])
 

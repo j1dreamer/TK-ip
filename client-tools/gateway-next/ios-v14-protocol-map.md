@@ -24,6 +24,7 @@ procedurers and callbacks:
 
 | ID | iOS class / callback | Evidence address | Meaning supported by current evidence |
 |---:|---|---:|---|
+| `0x01` | `GMC2GW_PLAYER_LOGIN::process` → `COtherServer::onClPlayerLogin` | registration `0x10013252c`; process `0x10012a620`; callback `0x1001333a8` | Login event; callback prepares client state and sends guard request `0x26` |
 | `0x04` | `GMM2C_PLAYER_LOGIN` → `CGame::OnSmLoginSuccess` | registration `0x100047bf8`; process `0x10003f5c8`; callback `0x1000624f0` | Login success / initial player state |
 | `0x10` | `GMM2C_ITEM_LIST` → `CGame::OnSmDataItem` | process `0x10003f898`; callback `0x100063228` | Item state; copies `0x600` bytes from packet `+2` |
 | `0x11` | `GMM2C_QUEST_DATA` → `CGame::OnSmQuestData` | callback `0x10006328c` | Quest state |
@@ -243,17 +244,19 @@ when expected length is zero, so it imposes no fixed/minimum packet length.
 
 The focused IPA trace is reproducible with
 `py -3 client-tools/gateway-next/trace-guard-flow.py ..\LOLTruyenKy_iOS_v14_FullScreen.ipa`
-from the repository root. `COtherServer::onClPlayerLogin` at `0x1001333a8`
-copies eight bytes from its incoming login message `+0x4c` into temporary
-`LoginClientInfo+0x6c`, then calls `PlayerFullData::setOnlineClient` at
-`0x100133430`. That method loads the dword at structure offset `+0x6c` and
-passes it to `sendGuardPwd` at `0x1000da350`. Thus request `+0x0c..+0x0f`
-comes from the low dword of the original login message at `+0x4c`. The request
-is ID `0x26`, exactly 20 bytes: four selected indices in `0..47` at `+2..+5`,
-bytes `+6..+7` not written by this builder, zero at `+8..+0xb`, the dword from
-login `+0x4c` at `+0xc..+0xf`, and client state at `+0x10..+0x13`. The client
-stores the packed random selection at `+0x3429`; index meanings and the other
-two values remain unknown.
+from the repository root. The IPA registers incoming ID `0x01` to
+`GMC2GW_PLAYER_LOGIN::process` at `0x10012a620`; its valid path calls
+`COtherServer::onClPlayerLogin` at `0x1001333a8`. The callback reads through
+packet offset `+0xc1`, with no visible local length check. It copies eight bytes
+from login message `+0x4c` into temporary `LoginClientInfo+0x6c`, then calls
+`PlayerFullData::setOnlineClient` at `0x100133430`. That method loads the dword
+at structure offset `+0x6c` and passes it to `sendGuardPwd` at `0x1000da350`.
+Thus guard request `+0x0c..+0x0f` comes from the low dword of the original
+login message at `+0x4c`. The request is ID `0x26`, exactly 20 bytes: four
+selected indices in `0..47` at `+2..+5`, bytes `+6..+7` not written by this
+builder, zero at `+8..+0xb`, the dword from login `+0x4c` at `+0xc..+0xf`,
+and client state at `+0x10..+0x13`. The client stores the packed random
+selection at `+0x3429`; index meanings and the other two values remain unknown.
 
 The client also registers incoming ID `0x26` at constructor call
 `0x100048af4`. Its vtable points to

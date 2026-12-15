@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import struct
 
 
+LOGIN_EVENT = 0x01
 LOGIN_SUCCESS = 0x04
 ITEM_LIST = 0x10
 QUEST_DATA = 0x11
@@ -47,6 +48,14 @@ class OpaqueServerMessage:
     """A length-checked startup message whose application fields are opaque."""
 
     message_id: int
+    raw: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
+class LoginEvent:
+    """The observed ID-0x01 event with its guard-input dword left opaque."""
+
+    opaque_guard_dword: int
     raw: bytes = field(repr=False)
 
 
@@ -143,6 +152,16 @@ def decode_guard_password_request(raw: bytes) -> GuardPasswordRequest:
         opaque_client_dword=opaque_client_dword,
         raw=bytes(raw),
     )
+
+
+def decode_login_event(raw: bytes) -> LoginEvent:
+    """Validate the observed ID-0x01 packet span read by the IPA callback."""
+    if _message_id(raw) != LOGIN_EVENT:
+        raise ValueError('unexpected player-login event ID')
+    if len(raw) < 0xC2:
+        raise ValueError('player-login event is shorter than the observed read span')
+    opaque_guard_dword, = struct.unpack_from('<I', raw, 0x4C)
+    return LoginEvent(opaque_guard_dword=opaque_guard_dword, raw=bytes(raw))
 
 
 def decode_guard_server_message(raw: bytes) -> GuardServerMessage:

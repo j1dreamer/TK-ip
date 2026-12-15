@@ -5,7 +5,7 @@
 ## ● Xong
 
 - DB cô lập: login, tạo player; ghi/đọc lại 7 blob PvE qua kết nối mới.
-- Map bootstrap và lưu PvE của IPA.
+- Map login/guard, bootstrap và lưu PvE IPA.
 - Source đã lên GitHub.
 
 ## ◐ Đang làm
