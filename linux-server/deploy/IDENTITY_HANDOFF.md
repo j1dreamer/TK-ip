@@ -54,11 +54,13 @@ handle @ipaIdentityHandoff {
 ```
 
 The repository helper `sh deploy/enable-identity-handoff-caddy.sh` inserts the
-route before the existing catch-all, backs up the current site file, validates
-the Caddy configuration, and reloads it. Keep `ucloginproxy` on the same HTTPS hostname
-and point it at either `/login_query.php` or `/loginproxy/login_query.php` so
-the IPA's matching `auth.php` request and the handoff reach the same identity
-service and MySQL database. Registration creates accounts in that database.
+public HTTPS auth route before the existing catch-all, backs up the current
+site file, validates Caddy, and reloads it. The IPA v14 handoff downloader
+appears to accept only `http://`; because its `sid` may contain the password,
+do not expose that handoff on public HTTP. Use
+[`WIREGUARD_HANDOFF.md`](WIREGUARD_HANDOFF.md) for the private route and server
+list configuration. Registration continues to use the public HTTPS auth route
+and the same MySQL database.
 This route does not implement the native game gateway on port `8902`, player
 bootstrap, battle, lobby, or PvE services.
 This is a compatibility-test service without production rate limiting or
