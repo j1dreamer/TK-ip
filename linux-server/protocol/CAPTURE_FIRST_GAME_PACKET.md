@@ -2,9 +2,9 @@
 
 `tcp_capture_first_frame.py` is a one-connection diagnostic listener. It is
 not a game gateway and deliberately closes the connection after the client
-goes idle. It prints framing metadata and offsets where `0x0001` appears in
-the message area after a 4-byte transport header; it never prints or saves
-packet bytes.
+goes idle. It prints framing metadata and uses the IPA v14 transport tables to
+try decoding the first message with zero-initialized connection state. It only
+prints the decoded message ID and length, never packet or login bytes.
 
 On the VPS, after updating `/opt/loltk/linux-server` from this repository and
 confirming port 8902 is free:
@@ -15,19 +15,22 @@ python3 protocol/tcp_capture_first_frame.py --port 8902 --timeout 120
 ```
 
 While it says `CAPTURE_LISTENING`, open the IPA, select `Vietnam-demecia`, and
-attempt login once. Copy the framing fields and `ID_0x0001_OFFSETS_IN_MESSAGE`
-line. Do not copy packet contents or share account credentials.
+attempt login once. Copy the framing fields, `DECODE_STATUS`, and the decoded
+ID/length lines. Do not copy packet contents or share account credentials.
 
-The full bounded read returned 204 TCP bytes: a 4-byte length of 200 followed
-by 200 bytes. The IPA's `OnNetEventConnect` builds a 196-byte ID-1 message;
-the client transport code adds a 4-byte header before sending. Those lengths
-match exactly. The first 16-bit transport word varies between captures, and
-the client has a conditional packet-transform path. This is consistent with
-an encrypted transport wrapper, but the active runtime flag and server-side
-decode have not yet been verified. The current Linux `read_message` function
-cannot parse the message until that wrapper is decoded.
+The latest capture returned 204 TCP bytes: a 4-byte N3 length of 200 followed
+by 200 transport bytes. The IPA's `OnNetEventConnect` builds a 196-byte ID-1
+message. The transport prepends two encrypted 16-bit words and transforms the
+first 198 bytes, leaving the last two bytes clear. The captured `0x4a20` and
+`51619` values are encrypted on-wire words; neither should be interpreted as
+the plaintext control or sequence.
 
-The latest capture utility also reports the second 16-bit transport field and
-scans the full message area for ID 1. It still never prints or saves login
-fields. No guessed reply is sent; gateway replies must follow the recovered
-protocol.
+`ipa_v14_transport.py` reverses the two table transforms and searches the
+16-bit control-word space. The initial path uses zero state words because the
+client initializes these per-connection fields before the later guard reply
+sets them. A successful diagnostic should report `DECODE_STATUS=OK`, message
+ID `0x0001`, and length `196`. This verifies decoding of the first client
+packet only. The listener still closes the socket, so it is not a gateway and
+cannot make the IPA log in. If decoding has no unique match, the zero-state
+assumption or transform activation needs another trace; do not try guessed
+server replies.

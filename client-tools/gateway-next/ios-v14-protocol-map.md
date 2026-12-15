@@ -1,7 +1,8 @@
 # IPA v14 protocol map (iOS executable)
 
-Static analysis only. The executable was extracted from the supplied iOS v14
-IPA; it was not run and no client/server traffic was captured.
+The executable analysis below is static. The IPA was not run by this analysis
+pass. A user-run VPS capture is summarized separately under transport; raw
+traffic was not retained in the repository.
 
 ## Artifact identity
 
@@ -16,6 +17,39 @@ IPA; it was not run and no client/server traffic was captured.
 The Android maps in `client-login-response-handlers.md`, `client-id18-handler.md`,
 and `manager-id18.md` describe other client builds. In particular, Android's
 `0x12 = GMM2C_PLAYER_LOGIN` mapping must not be applied to this IPA.
+
+## iOS v14 transport wrapper
+
+The client send wrapper at `0x1000aadcc` checks a per-connection transform
+flag. When enabled, it adds a 4-byte control/sequence header, copies the
+application message, transforms the first `message_length + 2` bytes, and sends
+the resulting frame with the N3 length prefix. The last two bytes remain clear.
+The two words at the start of the captured frame are ciphertext; they are not
+the plaintext control or sequence.
+
+The byte transform uses tables at `0x100486fd9` (256-byte substitution) and
+`0x1004871d9` (1024-byte XOR stream). For plaintext control `c`, state words
+`s0` and `s1`, and byte index `i`, the client applies:
+
+```text
+k1 = (3 * (s0 + c) + s1) mod 256
+k2 = (s1 + 4 * s0 + 3 * c) mod 1024
+cipher[i] = (S[plain[i]] - k1) XOR X[(k2 + i) mod 1024]
+```
+
+The inverse and table bytes are in
+`linux-server/protocol/ipa_v14_transport.py` and
+`linux-server/protocol/ipa_v14_transport_tables.py`. The decoder only searches
+the control word and checks message ID `0x0001`; it never prints login fields.
+It currently tries zero state words because the constructor at `0x100338d58`
+clears the surrounding state and the guard reply sets state later. That
+zero-state assumption still needs confirmation against a live capture.
+
+The user-run listener captured 204 TCP bytes: a 4-byte N3 length of 200 and
+200 transport bytes, matching a 196-byte `OnNetEventConnect` message plus its
+4-byte transport header. It showed ciphertext words `0x4a20` and `51619`; the
+payload was not logged or saved. This confirms framing and that decoding is
+needed, not that a gateway response or login has succeeded.
 
 ## Client receive registrations in IPA v14
 

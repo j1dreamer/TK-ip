@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """Capture the first game TCP write without printing payload bytes.
 
-This is a bounded diagnostic listener, not a game gateway. It records only
-framing metadata and offsets where a candidate 16-bit message ID appears.
-Payload contents (which may include login fields) are never printed or saved.
-The listener closes after the client goes idle.
+This is a bounded diagnostic listener, not a game gateway. It records framing
+metadata and attempts to decode only the first iOS v14 message ID. Payload
+contents (which may include login fields) are never printed or saved. The
+listener closes after the client goes idle.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
 import struct
+
+try:
+    from .ipa_v14_transport import decode_first_message
+except ImportError:  # direct execution from protocol/ on the VPS
+    from ipa_v14_transport import decode_first_message
 
 
 async def run(bind: str, port: int, timeout: float, idle: float,
@@ -53,11 +58,8 @@ async def run(bind: str, port: int, timeout: float, idle: float,
                 declared = word & 0x7fffffff
                 body = data[4:4 + min(declared, len(data) - 4)]
                 body_bytes = len(data) - 4
-                transport_word = struct.unpack_from("<H", body)[0] if len(body) >= 2 else None
-                transport_sequence = struct.unpack_from("<H", body, 2)[0] if len(body) >= 4 else None
-                message = body[4:] if len(body) >= 4 else b""
-                id1_offsets = [offset for offset in range(max(0, len(message) - 1))
-                               if message[offset:offset + 2] == b"\x01\x00"]
+                encrypted_word0 = struct.unpack_from("<H", body)[0] if len(body) >= 2 else None
+                encrypted_word1 = struct.unpack_from("<H", body, 2)[0] if len(body) >= 4 else None
                 print(f"TCP_BYTES_RECEIVED={len(data)}")
                 print(f"PREFIX_U32_LE={word}")
                 print(f"PREFIX_LENGTH_31BIT={declared}")
@@ -66,13 +68,26 @@ async def run(bind: str, port: int, timeout: float, idle: float,
                 print(f"PREFIX_MINUS_4_EQUALS_REMAINING={declared >= 4 and declared - 4 == body_bytes}")
                 print(f"FRAME_BODY_BYTES_AVAILABLE={len(body)}")
                 print("FRAME_TRUNCATED=" + str(len(body) < declared))
-                if transport_word is not None:
-                    print(f"TRANSPORT_WORD_U16_LE=0x{transport_word:04x}")
-                if transport_sequence is not None:
-                    print(f"TRANSPORT_SEQUENCE_U16_LE={transport_sequence}")
-                print(f"MESSAGE_BYTES_AFTER_4_BYTE_TRANSPORT_HEADER={len(message)}")
-                print("ID_0x0001_OFFSETS_IN_MESSAGE=" +
-                      (",".join(map(str, id1_offsets)) if id1_offsets else "none"))
+                if encrypted_word0 is not None:
+                    print(f"ENCRYPTED_HEADER_WORD0_U16_LE=0x{encrypted_word0:04x}")
+                if encrypted_word1 is not None:
+                    print(f"ENCRYPTED_HEADER_WORD1_U16_LE=0x{encrypted_word1:04x}")
+                print(f"APPLICATION_MESSAGE_BYTES_AFTER_TRANSPORT_HEADER={max(0, len(body) - 4)}")
+                attempt = decode_first_message(body) if len(body) == declared else None
+                if attempt is None:
+                    print("DECODE_STATUS=TRUNCATED_FRAME")
+                elif attempt.status != "ok":
+                    print(f"DECODE_STATUS={attempt.status.upper()}_WITH_ZERO_INITIAL_SEEDS")
+                    print(f"DECODE_CANDIDATES={attempt.candidate_count}")
+                else:
+                    decoded = attempt.decoded
+                    assert decoded is not None
+                    print("DECODE_STATUS=OK")
+                    print(f"DECODED_CONTROL_WORD_U16_LE=0x{decoded.control_word:04x}")
+                    print(f"DECODED_SEQUENCE_U16_LE={decoded.sequence}")
+                    print(f"APPLICATION_MESSAGE_ID=0x{decoded.message_id:04x}")
+                    print(f"APPLICATION_MESSAGE_LENGTH={decoded.message_length}")
+                    print(f"DECODE_CANDIDATES={decoded.candidate_count}")
                 print("PAYLOAD_NOT_LOGGED")
         writer.close()
         await writer.wait_closed()
