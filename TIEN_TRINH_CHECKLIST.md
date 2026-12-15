@@ -1,5 +1,7 @@
 # Tiến trình và checklist: Server Linux + client IPA/APK
 
+![Infographic tổng quan tiến trình](TIEN_TRINH_OVERVIEW.png)
+
 **Cập nhật:** 2026-12-15
 **Trạng thái:** Đang phân tích giao thức. Chưa có game server Linux chạy được; IPA chưa đăng nhập/chơi với server riêng.
 
