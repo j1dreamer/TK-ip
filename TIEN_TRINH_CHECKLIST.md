@@ -15,7 +15,7 @@
 - Windows SYN tới VPS; VPS trả RST vì chưa có tiến trình nghe `8902`.
 - IdentityService ghi nhận `/auth.php`: login thành công (`code=0`), tạo mới thành công (`code=0`), tài khoản trùng (`code=3`).
 - Capture ghi nhận tải `/server_apk.xml`, patch qua `8089`, auth qua TLS `443`; chưa thấy `login_query.php` hoặc kết nối `8902`.
-- Server list hiện quảng bá `103.232.122.74:8902`; tên hiển thị đang là tiếng Trung. Đang thử tên `demecia` theo yêu cầu.
+- Server list quảng bá `103.232.122.74:8902`; Nginx response filter hiện trả `area` và `name` là `demecia`. Chưa xác nhận IPA đã làm mới và hiển thị tên mới.
 - Chưa thấy handoff qua service Linux hoặc TCP game; gateway Linux, handshake, guard, bootstrap và gameplay chưa có.
 - Gateway Linux, handshake, guard, bootstrap và gameplay chưa có.
 
