@@ -72,18 +72,20 @@ flag `session+0x4569` queues callback `0x4a0f80` with a `0xf38`-byte snapshot.
 That callback builds `P_UPDATE_PLAYER_PVE2(%d,?,?,?,?,?,?,?)`, binds seven
 opaque state values, and passes the query to DB helper `0x402dc0`. Activity
 flag `session+0x456b` instead queues callback `0x4a1330` with a `0xf98`-byte
-snapshot for `P_UPDATE_PLAYER_ACTIVITY2`. The PvE procedure body matches the
-recovered candidate that updates `t_player_pve`; the live definition still
-needs confirmation on the isolated VPS database. See
+snapshot for `P_UPDATE_PLAYER_ACTIVITY2`. The PvE procedure candidate updates
+`t_player_pve`. On 2026-12-15, a direct synthetic call in the isolated VPS
+database accepted all seven blob parameters and persisted their expected
+lengths/signatures across new MySQL client connections. See
 [`pve-persistence-next.md`](pve-persistence-next.md) for offsets and details.
 
-This establishes a static PvE-to-database procedure path, but not that the
-`DatabaseThread` queue worker uses the callback: thread entry `0x42a5d0`
-reads the `0x568f18` queue and calls the first record word as a function
-pointer; the producer and selector-zero worker both use the queue member at
-`+0x0c`. SQL success on the restored database, reaching the saver in a live
-session, and progress surviving relog remain unverified. Outcome/reward rules
-also remain unresolved. Do not synthesize the opaque PvE state values.
+Static code connects the producer, `DatabaseThread` queue consumer, callback,
+and procedure call. The isolated DB probe confirms a direct procedure write
+and readback, not that the legacy worker succeeds in a live game session, the
+real `0x3b` path reaches the saver, or player bootstrap reloads the saved PvE
+state. A routine at `0x4a4880` issues a seven-column PvE SELECT and binds the
+blobs into a destination structure; its caller and link to bootstrap remain
+untraced. Outcome/reward rules also remain unresolved. Do not synthesize the
+opaque PvE state values.
 
 Legacy manager ID `0x32` is registered at constructor call `0x4370b8`; its
 handler is `0x4370d0`. The handler validates the message and routes to

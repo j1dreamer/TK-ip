@@ -4,15 +4,15 @@
 
 ## ● Xong
 
-- DB thử: đăng nhập, tạo nhân vật.
+- DB thử: login, tạo nhân vật, ghi/đọc lại blob PvE.
 - Đã map giao thức IPA và đường lưu PvE.
 - Source đã lên GitHub.
 
 ## ◐ Đang làm
 
 - Route HTTPS: chưa thử qua IPA.
-- Lưu PvE: chưa xác nhận ghi và tải lại.
-- Guard `0x26` chưa khép.
+- Đã viết DB PvE + encoder `0x12`; chưa nối listener/bootstrap.
+- PvE trận thật/relog; guard `0x26` chưa khép.
 
 ## ○ Còn lại
 

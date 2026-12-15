@@ -25,12 +25,20 @@ py -3 github-server-work/client-tools/gateway-next/trace-player-row-layout.py
   `+0x11c` to message offset `+4`, and submits `0xa14` bytes through the
   manager send path (`0x443b22`–`0x443b8c`). The two middle bytes at message
   offsets 2–3 are not initialized in this block and remain unexplained.
+- A database routine at `0x4a4880` queries the seven `t_player_pve` columns
+  and binds them into a load record at offsets `+0x1aec`, `+0x1b8c`,
+  `+0x1e04`, `+0x247c`, `+0x24bc`, `+0x24fc`, and `+0x2780`. The player-load
+  callback at `0x4a58c0` copies the matching core span `+0x1aec` to player
+  `+0x11c` (`0xa10` bytes), weekly state `+0x24fc` to player `+0x3bc4`, and
+  market state `+0x2780` to player `+0x3e48` (`0x284` bytes each). These
+  offsets match the ID-`0x12` payload source. The callback scheduling and
+  runtime arrival at the send path remain unverified.
 - The Android client registration maps ID `0x12` to
   `GMM2C_PLAYER_LOGIN` (see `registration-mapping.md`). This manager-side
   constructor independently supports the same ID and payload span. It
-  provides a real copied payload boundary, but the 2,576-byte record is still
-  opaque: its field layout, required values, and initialization rules are not
-  recovered.
+  provides a real copied payload boundary. PvE database blobs are mapped
+  below; other bytes, field meanings, and required initialization rules remain
+  unknown.
 - The `0x443670` routine has direct callers at `0x44458e` and `0x4a8762`.
   The post-load callback `0x4a58c0` does not directly call it in the examined
   path. Therefore this trace does **not** prove that the ID-`0x12` message is
@@ -65,13 +73,14 @@ py -3 github-server-work/client-tools/gateway-next/trace-player-row-layout.py
 
 ## What this advances, and what remains
 
-The first `0x11c` bytes of the manager player object are now mapped from the
-47 SQL result columns, and the separate ID-`0x12` payload source has an exact
-2,576-byte copy correlation. The ID-`0x12` body remains opaque. This does not
-provide a safe payload encoder, establish the two-byte header gap, recover
-network encryption/session setup, or identify the full client-facing success
-sequence. The current Linux code must not fabricate this packet from
-zero-filled bytes.
+The first `0x11c` bytes of the manager player object are mapped from the 47
+SQL result columns. PvE state now has a static data-layout path from the
+database query through the player object to the ID-`0x12` send source. This
+does not prove the runtime callback sequence, recover network
+encryption/session setup, explain the opaque field meanings, or identify the
+full client-facing success flow.
+The new Linux encoder only places database-loaded PvE fields at observed
+offsets; it is not wired into a live server.
 
 ## VPS routine confirmation
 

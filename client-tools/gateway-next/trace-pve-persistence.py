@@ -1,4 +1,4 @@
-"""Reproduce the manager's PvE/activity dirty-flag and SQL callback trace."""
+"""Reproduce manager PvE save/load callbacks and queue dispatch sites."""
 from __future__ import annotations
 
 import hashlib
@@ -46,13 +46,14 @@ def main() -> None:
 
     md = Cs(CS_ARCH_X86, CS_MODE_32)
     print(f"manager_sha256={digest}")
-    for va in (0x5188E4, 0x51894C):
+    for va in (0x5188E4, 0x51894C, 0x51C1B8):
         print(f"string[{va:#x}]={c_string(va)}")
 
     windows = (
         ("batch-saver", 0x452C40, 0x452E8D),
         ("pve-db-callback", 0x4A0F80, 0x4A10F9),
         ("activity-db-callback", 0x4A1330, 0x4A1476),
+        ("pve-db-load-query", 0x4A4880, 0x4A4A19),
     )
     for label, start, end in windows:
         print(f"\n--- {label} [{start:#x}, {end:#x}) ---")
