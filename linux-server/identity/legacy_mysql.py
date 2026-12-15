@@ -15,10 +15,54 @@ class LegacyMySQLLoginStore:
     def __init__(self, connection_factory):
         self._connect = connection_factory
 
-    def register(self, username: str, password: str) -> None:
-        # P_CREATE_ACCOUNT has no reliable result for duplicates and its
-        # uniqueness/race guarantees have not been established.
-        return None
+    def register(self, username: str, password: str) -> bool:
+        """Create an account through the recovered procedure.
+
+        A MySQL named lock serializes registrations made through this service.
+        The account is re-read after the procedure so success means the
+        expected password digest is actually present.
+        """
+        digest = hashlib.md5(password.encode('utf-8'), usedforsecurity=False).hexdigest()
+        lock_suffix = hashlib.sha256(username.casefold().encode('utf-8')).hexdigest()[:40]
+        lock_name = f'tk_register_{lock_suffix}'
+        connection = self._connect()
+        try:
+            cursor = connection.cursor()
+            lock_acquired = False
+            try:
+                cursor.execute('SELECT GET_LOCK(%s, 5)', (lock_name,))
+                lock_row = cursor.fetchone()
+                lock_acquired = bool(lock_row and lock_row[0] == 1)
+                if not lock_acquired:
+                    raise TimeoutError('account registration lock unavailable')
+
+                cursor.execute(
+                    'SELECT COUNT(*) FROM hp_account_head.t_mall_account WHERE ACCOUNT = %s',
+                    (username,))
+                if cursor.fetchone()[0]:
+                    return False
+
+                cursor.execute(
+                    'CALL hp_account_head.P_CREATE_ACCOUNT(%s, %s, %s)',
+                    (username, digest, ''))
+                while cursor.nextset():
+                    pass
+
+                cursor.execute(
+                    'SELECT COUNT(*) FROM hp_account_head.t_mall_account '
+                    'WHERE ACCOUNT = %s AND PASSWORD = %s',
+                    (username, digest))
+                return cursor.fetchone()[0] == 1
+            finally:
+                if lock_acquired:
+                    try:
+                        cursor.execute('SELECT RELEASE_LOCK(%s)', (lock_name,))
+                        cursor.fetchone()
+                    except Exception:
+                        pass
+                cursor.close()
+        finally:
+            connection.close()
 
     def verify(self, username: str, password: str) -> bool:
         digest = hashlib.md5(password.encode('utf-8'), usedforsecurity=False).hexdigest()

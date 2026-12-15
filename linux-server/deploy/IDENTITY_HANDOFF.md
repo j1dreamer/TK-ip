@@ -10,8 +10,9 @@ complete the second.
 The legacy `login_query_a4399.php` validates `sid` with the external 4399
 service. That does not match direct username/password accounts. The Linux
 identity service instead validates `userId` and `sid` against the legacy MySQL
-login procedure and emits the response shape expected by the IPA. It does not
-create accounts or change their passwords.
+login procedure and emits the response shape expected by the IPA. Registration
+uses `P_CREATE_ACCOUNT`, serializes concurrent requests through a MySQL named
+lock, and confirms the stored password digest before returning success.
 
 ## Private service
 
@@ -42,11 +43,11 @@ systemctl enable --now identity-handoff.service
 systemctl status identity-handoff.service --no-pager
 ```
 
-In the HTTPS `loltk.teck.io.vn` Caddy site, route only the handoff endpoints
+In the HTTPS `loltk.teck.io.vn` Caddy site, route auth and handoff endpoints
 before the existing catch-all client routes:
 
 ```caddyfile
-@ipaIdentityHandoff path /login_query.php /loginproxy/login_query.php
+@ipaIdentityHandoff path /auth.php /login_query.php /loginproxy/auth.php /loginproxy/login_query.php
 handle @ipaIdentityHandoff {
     reverse_proxy 127.0.0.1:8444
 }
@@ -56,11 +57,10 @@ The repository helper `sh deploy/enable-identity-handoff-caddy.sh` inserts the
 route before the existing catch-all, backs up the current site file, validates
 the Caddy configuration, and reloads it. Keep `ucloginproxy` on the same HTTPS hostname
 and point it at either `/login_query.php` or `/loginproxy/login_query.php` so
-the IPA's matching `auth.php` request continues to reach the existing account
-service. Keep `/auth.php` and `/loginproxy/auth.php` on that service because
-the legacy MySQL adapter here does not support account registration. This
-route supplies the handoff only. It does not implement the native game gateway
-on port `8902`, player bootstrap, battle, lobby, or PvE services.
+the IPA's matching `auth.php` request and the handoff reach the same identity
+service and MySQL database. Registration creates accounts in that database.
+This route does not implement the native game gateway on port `8902`, player
+bootstrap, battle, lobby, or PvE services.
 This is a compatibility-test service without production rate limiting or
 account recovery. Do not treat it as the finished public identity service. The
 MySQL source must be the intended account database; the isolated recovery copy

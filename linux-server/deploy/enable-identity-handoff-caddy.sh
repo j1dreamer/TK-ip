@@ -23,7 +23,8 @@ if len(route_lines) > 1:
     raise SystemExit(1)
 if route_lines:
     match = route_lines[0]
-    desired = match.group(1) + '@ipaIdentityHandoff path /login_query.php /loginproxy/login_query.php'
+    desired = (match.group(1) + '@ipaIdentityHandoff path /auth.php /login_query.php '
+               '/loginproxy/auth.php /loginproxy/login_query.php')
     if text[match.start():match.end()] == desired:
         print('Identity handoff route already exists.')
     else:
@@ -37,7 +38,8 @@ else:
     indent = marker.group(1)
     nested = indent + '    '
     block = (
-        f'{indent}@ipaIdentityHandoff path /login_query.php /loginproxy/login_query.php\n'
+        f'{indent}@ipaIdentityHandoff path /auth.php /login_query.php '
+        '/loginproxy/auth.php /loginproxy/login_query.php\n'
         f'{indent}handle @ipaIdentityHandoff {{\n'
         f'{nested}reverse_proxy 127.0.0.1:8444\n'
         f'{indent}}}\n\n'
