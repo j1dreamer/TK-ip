@@ -72,13 +72,15 @@ class BattleDataResponse:
 
 @dataclass(frozen=True)
 class BattleResultResponse:
-    """Length-checked result payload; its dynamic tail remains opaque."""
+    """Length-checked result payload with three opaque record lists."""
 
     count_21: int
     count_22: int
     count_23: int
     prefix: bytes = field(repr=False)
-    variable_tail: bytes = field(repr=False)
+    list_21_records: tuple[bytes, ...] = field(repr=False)
+    list_22_records: tuple[bytes, ...] = field(repr=False)
+    list_23_records: tuple[bytes, ...] = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -172,16 +174,31 @@ def decode_battle_result(raw: bytes) -> BattleResultResponse:
         raise ValueError('battle-result response is shorter than its fixed prefix')
 
     count_21, count_22, count_23 = raw[0x21], raw[0x22], raw[0x23]
+    if count_21 > 20 or count_22 > 2:
+        raise ValueError('battle-result list count exceeds the observed maximum')
     expected = (_BATTLE_RESULT_PREFIX + 4 * count_21
                 + 4 * count_22 + 8 * count_23)
     if len(raw) != expected:
         raise ValueError('battle-result length does not match its count fields')
+    list_21_end = _BATTLE_RESULT_PREFIX + 4 * count_21
+    list_22_end = list_21_end + 4 * count_22
     return BattleResultResponse(
         count_21=count_21,
         count_22=count_22,
         count_23=count_23,
         prefix=bytes(raw[:_BATTLE_RESULT_PREFIX]),
-        variable_tail=bytes(raw[_BATTLE_RESULT_PREFIX:]),
+        list_21_records=tuple(
+            bytes(raw[offset:offset + 4])
+            for offset in range(_BATTLE_RESULT_PREFIX, list_21_end, 4)
+        ),
+        list_22_records=tuple(
+            bytes(raw[offset:offset + 4])
+            for offset in range(list_21_end, list_22_end, 4)
+        ),
+        list_23_records=tuple(
+            bytes(raw[offset:offset + 8])
+            for offset in range(list_22_end, expected, 8)
+        ),
     )
 
 

@@ -25,7 +25,7 @@ Các vấn đề còn mở: khả năng phục hồi logic server từ tài li�
 
 1. Viết và chạy được gateway/game services native Linux, có cấu hình an toàn cho VPS và kết nối database riêng.
 2. Khôi phục đúng giao thức client, gồm framing, đăng nhập, chọn/tạo nhân vật và payload trạng thái nhân vật; không phát dữ liệu giả để đánh dấu đăng nhập thành công.
-3. Chỉnh endpoint của IPA tiếng Việt sang `103.232.122.74`, dựng endpoint danh sách máy chủ và đăng nhập tương thích; kiểm tra IPA đã ký/cài được.
+3. Chỉnh endpoint của IPA tiếng Việt sang `103.232.122.74`, dựng endpoint danh sách máy chủ và đăng nhập tương thích; bàn giao IPA retarget có cấu trúc hợp lệ để chủ máy tự ký/cài bằng công cụ sideload.
 4. Kiểm thử thực tế từ IPA: đăng nhập, vào thế giới game, tải được nhân vật và hoàn tất một luồng chơi cơ bản.
 5. Bàn giao lệnh triển khai VPS và hướng dẫn quản trị riêng. Không đánh dấu hoàn tất trước khi đạt bước 4.
 
@@ -37,7 +37,7 @@ IPA ứng viên chưa ký đã được tạo tại workspace, trỏ server-list
 
 Đã đối chiếu trực tiếp executable IPA với serializer manager gốc: ID `0x04` là login success, `0x14` team, `0x10` item, `0x11` quest, `0x12` PvE state. Kích thước serializer manager khớp các receiver iOS. Lưu ý: báo cáo Android cũ gán `0x12` thành player login; ánh xạ đó không đúng cho IPA này. Xem [ios-v14-protocol-map.md](client-tools/gateway-next/ios-v14-protocol-map.md).
 
-Guard vẫn là blocker đăng nhập: IPA gửi ID `0x26`, có callback nhận response đọc các dword ở `+8` và `+0x10`, còn manager đăng ký handler ID `0x27`. Manager kiểm tra challenge theo bốn index và session state, nhưng chưa đối chiếu xong base pointer/framing của các offset. PvE: đã tìm builder `0x33` (prefix `0x1c`, record chính 24 byte, record phụ 12 byte) và builder `0x3b` (prefix tối thiểu `0x78`, ba đuôi biến độ dài theo count). Parser cấu trúc cho hai response đã được thêm. Nguồn tạo battle state, ý nghĩa các trường/đuôi và lưu kết quả vẫn chưa giải quyết.
+Guard vẫn là blocker đăng nhập: IPA gửi ID `0x26`, nhưng các binary server gốc có trong workspace chỉ đăng ký guard `0x27`; gateway giữ nguyên ID và dispatcher tra chính xác. Không có handler `0x26` trong các server binary đã rà. Handler `0x27` kiểm tra type-mask bit 2 nhưng registration đặt expected length 0; framing/base pointer và độ dài an toàn của helper chưa đối chiếu xong. PvE: hai UI callsite tạo `DlgEmbattle` mode 1; serializer đặt `0x32 +0x18=0`, manager đặt cờ active battle rồi gửi `0x33`. Client gửi `0x3a`; manager gọi builder `0x3b` khi cờ còn bật, cập nhật session/player trong bộ nhớ và đánh dấu dirty. Saver độc lập chuyển snapshot trạng thái vào queue, nhưng chưa xác nhận callgraph nối result handler tới saver hay queue consumer ghi SQL. Hàm `0x444040` chỉ xóa scratch của trận. Ý nghĩa status và persist bền vẫn chưa xác minh.
 
 ## Goal update — 2026-12-15
 
@@ -48,15 +48,15 @@ Guard vẫn là blocker đăng nhập: IPA gửi ID `0x26`, có callback nhận 
 1. **Đăng nhập IPA:** xác minh request auth của IPA, framing tại cổng gateway, session ID và chuyển tiếp auth tới game login. Giải quyết payload guard `0x26` gồm độ dài, challenge, vùng byte chưa khởi tạo và response class; không đổi sang `0x27` theo suy đoán.
 2. **Bootstrap/sảnh:** mã hóa response iOS theo thứ tự `0x04`, `0x14`, `0x10`, `0x11`, `0x12`; điền trạng thái từ DB cùng 13 loader đã map. Trace callback/layout trường bắt buộc của từng receiver. `0x112` chỉ triển khai nếu xác minh IPA thực sự đăng ký hoặc chờ nó.
 3. **Dịch vụ native Linux:** triển khai listener gateway TCP 8902, endpoint auth/server-list theo cách IPA thực sự gọi, session/router và DB riêng trên mạng nội bộ; đóng gói Docker/systemd có secret bên ngoài repo và không public MySQL 3306.
-4. **PvE:** xử lý request `0x32` theo đúng nhánh: IPA `DlgLevel::tryBattle` ghi `0x1/0x1` ở offsets `+0x18/+0x19`, manager gốc chuyển thẳng sang response `0x3b` sau kiểm tra state/resource; nhánh `+0x18 == 0` mới tạo battle `0x33`. Giải mã đúng kết quả, nhận battle-end `0x3a` nếu client dùng luồng thường, rồi lưu trạng thái có thể tải lại. Chưa chứng minh nhánh `1/1` có nghĩa hoàn tất thắng PvE và không được tin reward từ client.
-5. **IPA và triển khai:** retarget lại IPA đã có sau khi server protocol/cổng ổn định; ký bằng chứng chỉ iOS hợp lệ. Chỉ phát hành lệnh triển khai VPS sau khi gói server được kiểm tra trên DB sao lưu và có health/readiness check.
+4. **PvE:** xử lý tuyến tương tác của `DlgEmbattle`: mode 1 gửi `0x32` với byte `+0x18 = 0`, khác nút `tryBattle` ghi `1/1` và nhận ngay `0x3b`. Xác minh manager trả `0x33`, client mô phỏng trận rồi gửi `0x3a`; lần theo điều kiện thắng/thua, reward và dirty state tới thao tác DB. Chỉ hỗ trợ một trận cơ bản sau khi các trường và persist đã được xác nhận; không dùng nhánh đánh nhanh làm bằng chứng thắng.
+5. **IPA và triển khai:** retarget IPA sau khi protocol/cổng ổn định, đóng gói và kiểm tra cấu trúc; chủ máy tự ký/cài bằng công cụ sideload như đã yêu cầu. Chỉ đưa lệnh triển khai VPS sau khi gói server được kiểm tra trên DB sao lưu và có health/readiness check.
 6. **Kiểm chứng kết thúc:** IPA được cài và đăng nhập từ iPhone, tạo/chọn nhân vật, vào sảnh, hoàn tất một PvE, thoát/đăng nhập lại vẫn thấy kết quả đã lưu. Sau đó mới kiểm tra APK và hoàn thiện phần quản trị.
 
 ## Tiến độ và bước kế tiếp
 
 - **Đã làm:** xác nhận database/procedure đăng nhập và tạo nhân vật trên bản sao cô lập; nhận diện ID/độ dài bootstrap IPA; tìm serializer `0x33` và `0x3b`; thêm parser chỉ kiểm tra cấu trúc, không tạo packet giả. Chín kiểm tra cục bộ cho kích thước/offset đã qua; đây không phải kiểm thử client/server.
-- **Đang làm:** xác định outcome/save logic của nhánh IPA `0x32` `1/1` → `0x3b`, giải nghĩa ba vùng đuôi kết quả, và kiểm tra nhánh thường `0x33`/`0x3a`.
-- **Tiếp theo:** giải quyết guard `0x26` và phiên đăng nhập; hoàn thiện layout bootstrap; sau đó mới viết Linux TCP gateway/router, endpoint auth/list, và DB adapter.
+- **Đang làm:** lần consumer của dirty byte `+0x456b` và queue `0x42b3c0` tới DB, xác nhận điều kiện status/reward, đồng thời giải quyết guard `0x26`. Đã xác nhận UI tạo mode 1, request `+0x18=0`, client chạy tuyến `0x33 → 0x3a`, manager trả `0x3b` khi battle flag còn bật; queue handoff có bằng chứng nhưng DB commit chưa.
+- **Tiếp theo:** hoàn tất một luồng PvE tương tác từ request tới save/reload; song song khép guard `0x26`/phiên đăng nhập và bootstrap. Khi các payload được xác nhận, triển khai listener Linux, auth/server-list, router và DB adapter; sau đó kiểm tra IPA thực tế.
 - **Sau khi protocol server chạy:** nối payload PvE với dữ liệu game, kiểm tra save/reload, retarget/ký IPA, triển khai staging có health check rồi kiểm tra trên iPhone thật. Sau đó chuyển cấu hình sang APK và làm quản trị.
 
 Bằng chứng và giới hạn protocol được ghi tại [ios-v14-protocol-map.md](client-tools/gateway-next/ios-v14-protocol-map.md). Chưa có server game Linux chạy được, chưa triển khai lên VPS production, và chưa thể đưa lệnh deploy để IPA chơi.

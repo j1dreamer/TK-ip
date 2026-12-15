@@ -49,7 +49,7 @@ The conditional manager `0x112` send is not yet explained.
 | Direction | ID | Observed size / handler | Evidence |
 |---|---:|---|---|
 | Client → server | `0x26` | Guard-password buffer declares 20 bytes | `PlayerFullData::sendGuardPwd` at `0x1000da034` |
-| Client → server | `0x32` | PvE battle-start packet is `0x1c` bytes | `DlgLevel::tryBattle` at `0x1000c0e40`; `DlgEmbattle::sendBattle` at `0x100073010`; `_Z10sendBattlejjjj` at `0x1000d2b34` |
+| Client → server | `0x32` | PvE request is `0x1c` bytes; there are distinct `tryBattle` and embattle constructors | `DlgLevel::tryBattle` at `0x1000c0e40`; `DlgEmbattle::sendBattle` at `0x100073010`; `_Z10sendBattlejjjj` at `0x1000d2b34` |
 | Server → client | `0x33` | Battle payload consumed by `CBattle::OnSmBattle` | receiver/callback above |
 | Client → server | `0x3a` | Variable-size battle-end report | `CBattle::sendBattleResult` at `0x1000d3e24` |
 | Server → client | `0x3b` | Battle-result payload | receiver/callback above |
@@ -58,10 +58,23 @@ The conditional manager `0x112` send is not yet explained.
 The client `0x3a` serializer writes a 20-byte fixed prefix, a six-byte-stride
 event list and a variable event tail. The legacy manager registers ID `0x3a`
 and its handler at `0x437bd0` validates the same total-length equation:
-`0x14 + packet[4] + 6 * packet[3]`. It copies the tail and proceeds into
-result/reward state transitions. This proves the client/server request shape
-correlates, but not that a rewritten server can safely accept arbitrary
-client-reported results.
+`0x14 + packet[4] + 6 * packet[3]`. Its parser at `0x43e8f0` reaches the
+accepted-result path `0x44ea00`; that path calls the `0x3b` result builder only
+when session field `+0x4e0c` is nonzero. The builder mutates in-memory game,
+session and player state, marks session dirty byte `+0x456b`, builds the
+result, then calls `0x444040`. That callee clears transient battle-context
+fields (`+0x4e0c`, `+0x4e70`, `+0x4e10`, `+0x500c`, `+0x5014`, `+0x5048`,
+`+0x4e14..+0x4e1c`, and `+0x4e20..+0x4e60`); it is not a database flush.
+
+An independent batch saver at `0x452dfe` consumes dirty byte `session+0x456b`,
+clears it, allocates a record using header `0x4a1330`, copies `0x7f8` bytes from
+`session+0xba4` and `0x780` bytes from `session+0x4608`, then hands a `0xf98`
+byte record to queue object `0x568f18` through `0x42b3c0`. The queue wrapper
+dispatches through its vtable/IAT and performs queue/timestamp handling; no SQL
+call is visible in this path. Static evidence does not yet establish a direct
+call from the `0x3a` result path to this saver or a queue consumer that commits
+the record to the database. Durable PvE persistence therefore remains
+unverified.
 
 Legacy manager ID `0x32` is registered at constructor call `0x4370b8`; its
 handler is `0x4370d0`. The handler validates the message and routes to
@@ -78,8 +91,33 @@ values, the handler takes the special result path to `0x44b9e0`/ID `0x3b` when
 earlier state/resource checks pass. It does not send ID `0x33` first. The
 branch with raw byte `+0x18 == 0` instead initializes battle state and calls
 the ID-`0x33` builder. Do not assume every IPA battle request expects `0x33`.
-`DlgEmbattle::sendBattle` and the other `_Z10sendBattlejjjj` sender remain
-separate callers whose flags and control paths must be compared.
+`DlgEmbattle::sendBattle` is a separate path into `_Z10sendBattlejjjj`. Its
+mode-1 case emits ID `0x32`; the selected-level record contributes a word from
+`+0x0a` to packet `+0x10..+0x11`, a dword from `+0x0c` to packet
+`+0x12..+0x15`, and a byte from `+0x10` to packet `+0x16`. A caller argument is
+written at `+0x17`, and packet byte `+0x18` is explicitly zeroed. Therefore
+mode 1 selects the manager branch that initializes battle state and sends
+`0x33`; the record field at `+0x0a` is not the branch selector. The remaining
+mode-1 packet bytes should be rechecked against the current disassembly notes
+before an encoder is implemented.
+`DlgEmbattle::setBattle` stores the mode, level and payload arguments at
+`0x10007451c`. Two UI callsites explicitly set mode 1 (`0x1000b7928` and
+`0x1000b8d34`). `DlgEmbattle::ProcessMsg` calls the sender when the dialog is
+not in mode `0x10` and at least one team slot other than slot zero is populated.
+This confirms a real interactive UI route to the manager's `0x33` branch. In
+`0x446860`, that branch first rejects a session whose active-battle field
+`+0x4e0c` is nonzero; otherwise it initializes the battle context, sets mode
+`+0x4e0a=1`,
+increments a global counter into `+0x4e0c`, and sends `0x33`. The later `0x3a`
+result path sees this active-battle flag and can call the `0x3b` builder.
+
+After battle simulation, `CBattle` checks the result at `0x10008f600` through
+`checkStageResult` (`0x10008f228`) for battle type `[this+0x65c] == 3`. Its
+return value selects continuation, a virtual callback with argument 5, or
+`setBattleResult`. In phase 1, `setBattleResult` maps `[this+0x460] <= 2` to
+status `3 - value`, and larger values to 0; these statuses feed the `0x3a`
+report. The semantics of `[this+0x460]`, the status values and the virtual
+callback are not yet established, so none is labeled a win here.
 
 The manager-side builder for server-to-client ID `0x33` was found at `0x444790`
 in `hp_servermanager.exe` (SHA-256
@@ -120,17 +158,56 @@ that builder remains under investigation.
 
 The manager also has a result builder at `0x44b9e0`, ending at `0x44e89b`,
 which writes server-to-client ID `0x3b`. It sends through
-`CPlayer::sendCommonData2Gateway` wrapper `0x442730`. The observed total length
-equation at `0x44e7e4..0x44e80e` is
-`0x78 + 4 * packet[0x21] + 4 * packet[0x22] + 8 * packet[0x23]`; the fixed
-prefix is therefore at least `0x78` bytes. The IPA callback
-`CBattle::OnSmBattleResult` at `0x1000d365c` reads fields from this message,
-including offsets `+0x02`, `+0x0c`, `+0x14`, `+0x18`, `+0x1c`, `+0x20`, and
-`+0x28`, and consumes an additional region beginning at `+0x39` on one branch.
-The first 4-byte tail list begins at `+0x78`. Field meanings and the exact
-three dynamic-tail layouts remain unresolved; the length formula alone is not
-enough to construct a valid result or establish that this request awards a
-successful PvE completion.
+`CPlayer::sendCommonData2Gateway` wrapper `0x442730`. Its fixed header is
+`0x78` bytes; the table distinguishes observed packet values from their
+unknown game meanings.
+
+| Packet offset | Width | Builder observation |
+|---:|---:|---|
+| `+0x00` | 2 | ID `0x3b` |
+| `+0x02` | 1 | Builder argument; `1` in IPA `1/1` route |
+| `+0x03` | 1 | Starts at 0; later mode/status counter |
+| `+0x04` | 4 | Starts at 0; populated from session counter/timestamp in selected paths |
+| `+0x08` | 4 | Selected level (`this+0x4e70`) |
+| `+0x0c` | 4 | 0 in IPA route; assigned from `this+0x5014` only in a gated mode-2 path |
+| `+0x10` | 4 | Value read through `this+0x500c`; 0 on IPA route |
+| `+0x14`, `+0x18`, `+0x1c` | 4 each | Zero in IPA route; populated by other modes |
+| `+0x20` | 1 | Builder argument; fixed value `3` in IPA `1/1` route |
+| `+0x21..+0x23` | 1 each | Counts for the three lists below |
+| `+0x24` | 4 | Aggregate/reward-derived value; exact meaning unknown |
+| `+0x28` | 1 | Mode from `this+0x4e0a`; value `1` in IPA route |
+| `+0x29`, `+0x2a`, `+0x2c` | 1, 2, 4 | Copies from session offsets `+0xbb1`, `+0xb0`, `+0xe18` |
+| `+0x30`, `+0x34` | 4 each | PvE stat and daily-stat lookups |
+| `+0x38`, `+0x3c` | 4 each | Optional second stat pair; zero when no second key exists |
+| `+0x40` | 4 | Mode-specific state/counter |
+| `+0x44..+0x6b` | 0x28 | Explicitly zero-filled |
+| `+0x6c`, `+0x70` | 4 each | Values from data object offsets `+0xe4`, `+0xe8` |
+| `+0x74` | 1 | Derived mode byte |
+
+The total length at `0x44e7e4..0x44e80e` is
+`0x78 + 4 * packet[0x21] + 4 * packet[0x22] + 8 * packet[0x23]`. The three
+sequential lists after the fixed prefix are: list 1 at `+0x78`, 4-byte records,
+maximum 20; list 2 after list 1, 4-byte records over at most two source
+entries; list 3 after both, 8-byte vector/mode-generated records. Their exact
+game meanings are unknown. The IPA callback `CBattle::OnSmBattleResult` at
+`0x1000d365c` consumes a conditional area beginning at `+0x39` on one branch.
+
+For the IPA's `1/1` request, the manager calls the result builder with fixed
+arguments that populate result packet fields `+0x02 = 1`, `+0x0c = 0`,
+`+0x20 = 3`, and `+0x28 = 1`; the client callback takes its `+0x0c == 0`
+branch, reads signed outcome byte `+0x20`, and does not copy the conditional
+region at `+0x39` because `+0x18 == 0`. The builder updates PvE stats and marks
+state dirty, but the inspected code does not prove a database write or that
+outcome value `3` means a win/completed stage. It exposes no battle simulation
+or win predicate before sending the result. Before building the response,
+the manager checks resource/config limits, and on the `1/1` path debits
+`this+0x90` by the global amount at `0x54992c` through `0x449870`. That helper
+marks resource state dirty and emits a resource-change notification; it does
+not issue SQL in the inspected path. A separate flush routine `0x452c40`
+serializes dirty PvE/resource state and submits queue records through
+`0x42b3c0`, but the eventual DB commit and stage-completion persistence remain
+unverified. Do not equate receiving this response with a successful,
+persistent PvE completion.
 
 ## Guard mismatch
 
@@ -139,17 +216,24 @@ legacy manager registers `GMC2M_CHECK_GUARD_PWD` at ID `0x27` (constructor
 `0x4bb1b0`, handler `0x4bb200`). Gateway and manager common-envelope code
 preserve the nested ID, and the dispatcher performs exact ID lookup. The
 legacy manager's `0x27` handler therefore cannot be reached by this IPA's
-`0x26` request through the observed path.
+`0x26` request through the observed path. An exact-build registrar inventory
+found the single `0x27` constructor and no direct `0x26` registration in the
+manager; bounded scans of the available gateway, battle, log and mail services
+also found no direct `0x26` registration. No distinct alternate server build
+is present in the workspace to pair with this IPA.
 
 The iOS builder also leaves bytes `+6..+7` unwritten in the visible code and
 writes the four selected challenge bytes at `+2..+5`, zero at `+8..+11`, the
-argument at `+12..+15`, and a state dword at `+16..+19`. The legacy validator
-reads request/session fields at offsets that have not yet been reconciled with
-the client's declared-length and framing conventions. Do not change the
-request ID or accept a fabricated guard response until those offsets and the
-server's challenge generation are mapped. A Linux implementation must handle
-the actual IPA ID `0x26` and reproduce the intended validation after this
-layout is resolved.
+argument at `+12..+15`, and a state dword at `+16..+19`. The manager's `0x27`
+procedure object sets expected length to zero, mode to zero and type mask to
+bit 2. Its common validator checks that flag bit and skips exact/minimum length
+comparisons when expected length is zero; this does not prove the helper's
+actual safe minimum length. The helper's request/session offsets still have
+not been reconciled with the IPA buffer and lower transport framing. Do not
+change the request ID or accept a fabricated guard response until that layout
+and the server challenge generation are mapped. A Linux implementation must
+handle the actual IPA ID `0x26` and reproduce intended validation only after
+these fields are resolved.
 
 More client-side evidence is now available. The ID-`0x26` registration object
 has an unconfigured expected length/mask in its constructor, and its receive

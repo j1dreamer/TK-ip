@@ -83,12 +83,20 @@ class IOSV14StructureTests(unittest.TestCase):
         self.assertEqual((parsed.count_21, parsed.count_22, parsed.count_23),
                          (2, 1, 3))
         self.assertEqual(parsed.prefix, bytes(prefix))
-        self.assertEqual(parsed.variable_tail, tail)
+        self.assertEqual(parsed.list_21_records, (tail[:4], tail[4:8]))
+        self.assertEqual(parsed.list_22_records, (tail[8:12],))
+        self.assertEqual(parsed.list_23_records, (tail[12:20], tail[20:28], tail[28:36]))
 
     def test_battle_result_rejects_inconsistent_dynamic_length(self):
         packet = bytearray(0x78)
         struct.pack_into('<H', packet, 0, BATTLE_RESULT)
         packet[0x21] = 1
+        with self.assertRaises(ValueError):
+            decode_battle_result(packet)
+
+        packet = bytearray(0x78)
+        struct.pack_into('<H', packet, 0, BATTLE_RESULT)
+        packet[0x22] = 3
         with self.assertRaises(ValueError):
             decode_battle_result(packet)
 
