@@ -13,9 +13,9 @@
 
 - IPA tạo được tài khoản nhưng vào game bị timeout.
 - Windows SYN tới VPS; VPS trả RST vì chưa có tiến trình nghe `8902`.
-- Capture trước đó chưa thấy kết nối xác nhận từ IPA tới `8902`.
-- IdentityService trước đây tắt log request; đang thêm log route an toàn để kiểm tra IPA có gọi auth/handoff không.
-- Cần bắt 6 byte đầu từ một lần đăng nhập IPA để xác nhận client có gọi gateway và nhận diện framing.
+- IdentityService ghi nhận `/auth.php`: login thành công (`code=0`), tạo mới thành công (`code=0`), tài khoản trùng (`code=3`).
+- Chưa có log `login_query.php` và probe `8902` chưa thấy kết nối IPA; đang dừng sau auth, trước handoff/TCP game.
+- Cần xác minh IPA nhận đúng server list (`url`, `port`, `ucloginproxy`) và đích TCP nó thực sự gọi.
 - Gateway Linux, handshake, guard, bootstrap và gameplay chưa có.
 
 ## ○ Còn lại
