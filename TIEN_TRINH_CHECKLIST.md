@@ -9,6 +9,7 @@
 - `patch.xml` và `notice.txt` trả HTTP 200.
 - Hai file `.rvp` trả đúng kích thước và CRC trong manifest.
 - Service handoff Linux chạy ở loopback; truy vấn giả tới MySQL trả `error=2` đúng nhánh từ chối.
+- Tài khoản giả đăng ký và đăng nhập được qua IdentityService trên loopback.
 - Người dùng báo auth log có user/pass và `log ok`.
 - Source đã lên GitHub.
 
@@ -17,9 +18,8 @@
 - IPA timeout sau auth; probe cổng `8902` không thấy client kết nối.
 - `ttyx-wine-core.service` đã tắt; hiện chưa có gateway/game server Linux chạy ở `8902`.
 - Capture lúc thử IPA ghi nhận 0 packet tới `8902`.
-- Hiện auth cũ báo sai mật khẩu/đăng ký thất bại; service Linux đang chạy bản chưa hỗ trợ đăng ký MySQL.
-- Đã thêm đăng ký qua `P_CREATE_ACCOUNT` và kiểm tra hash; chưa deploy bản mới hoặc thử bằng IPA.
-- Caddy cần chuyển auth và handoff về cùng service/DB clone sau khi cập nhật service.
+- Xác minh matcher Caddy và auth/handoff qua HTTPS công khai; helper vừa đổi route, chưa thử IPA sau thay đổi.
+- Handoff và account mới dùng DB clone; cần capture IPA xem request đã tới `8902` chưa.
 - Handoff `login_query.php` trả `error=2` với centerType giả. Script gốc `a4399` xác thực SID qua dịch vụ 4399 bên ngoài, khác đăng nhập tài khoản/mật khẩu trực tiếp.
 - Xác minh route HTTPS công khai và thử lại IPA; capture xem client đã tới `8902` chưa.
 - Connect: map tĩnh `0xda`→`0xdb`→`0xdc`→`0xdd`; chiều `0xdd` chưa rõ.

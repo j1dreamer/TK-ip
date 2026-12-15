@@ -30,7 +30,7 @@ if route_lines:
     else:
         text = text[:match.start()] + desired + text[match.end():]
         path.write_text(text, encoding='utf-8')
-        print('Updated Caddy to leave auth and registration routes on the existing backend.')
+        print('Updated Caddy to route auth and handoff through IdentityService.')
 elif not marker:
     print('Could not find the client route insertion point; no change made.', file=sys.stderr)
     raise SystemExit(1)
