@@ -7,6 +7,7 @@
 - DB cô lập: login/player; 7 blob PvE ghi và đọc lại qua kết nối mới.
 - VPS trả server list qua HTTP `:80`; IPA đã thấy server.
 - `patch.xml` và `notice.txt` trả HTTP 200.
+- Hai file `.rvp` trả đúng kích thước và CRC trong manifest.
 - Người dùng báo auth log có user/pass và `log ok`.
 - Source đã lên GitHub.
 
@@ -14,7 +15,8 @@
 
 - IPA timeout sau auth; probe cổng `8902` không thấy client kết nối.
 - `ttyx-wine-core.service` đã tắt; hiện chưa có gateway/game server Linux chạy ở `8902`.
-- Xác định IPA có gửi SYN tới `8902` và kiểm tra manifest/tài nguyên patch.
+- Capture lúc thử IPA ghi nhận 0 packet tới `8902`.
+- Phân biệt auth JSON với handoff `login_query.php`; xác minh phản hồi trước bước game TCP.
 - Connect: map tĩnh `0xda`→`0xdb`→`0xdc`→`0xdd`; chiều `0xdd` chưa rõ.
 - Login/guard/bootstrap chưa chạy qua IPA đến sảnh.
 - Gateway gốc: cổng `8902`, dùng DLL N3; framing/mã hóa chưa xác minh.
