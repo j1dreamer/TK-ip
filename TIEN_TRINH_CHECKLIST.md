@@ -8,10 +8,11 @@
 - Auth HTTPS đăng ký/đăng nhập chạy trên IdentityService và MySQL clone.
 - Đã xác nhận XML có một server; giao diện hiện trùng ở hai mục.
 - XML mới trỏ handoff HTTP tới VPS; Caddy trả `error=2` cho tài khoản chẩn đoán giả.
+- IPA đã mở TCP tới `8902`; probe thấy khung 200 byte, mã đầu `0x53B7`.
 
 ## ◐ Đang xử lí
 
-- Xác minh handoff từ IPA thật; request chẩn đoán giả chưa xác nhận đăng nhập client.
+- Đọc/đáp ứng khung đầu từ IPA thật; probe chẩn đoán đã đóng socket sau 6 byte.
 - HTTP công khai được chấp nhận tạm thời theo yêu cầu; `sid` có thể lộ mật khẩu.
 
 ## ○ Chưa làm
