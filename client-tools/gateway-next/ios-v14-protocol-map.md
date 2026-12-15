@@ -226,14 +226,8 @@ The iOS builder also leaves bytes `+6..+7` unwritten in the visible code and
 writes the four selected challenge bytes at `+2..+5`, zero at `+8..+11`, the
 argument at `+12..+15`, and a state dword at `+16..+19`. The manager's `0x27`
 procedure object sets expected length to zero, mode to zero and type mask to
-bit 2. Its common validator checks that flag bit and skips exact/minimum length
-comparisons when expected length is zero; this does not prove the helper's
-actual safe minimum length. The helper's request/session offsets still have
-not been reconciled with the IPA buffer and lower transport framing. Do not
-change the request ID or accept a fabricated guard response until that layout
-and the server challenge generation are mapped. A Linux implementation must
-handle the actual IPA ID `0x26` and reproduce intended validation only after
-these fields are resolved.
+bit 2. Its common validator checks that flag bit and skips length comparisons
+when expected length is zero, so it imposes no fixed/minimum packet length.
 
 More client-side evidence is now available. The ID-`0x26` registration object
 has an unconfigured expected length/mask in its constructor, and its receive
@@ -249,15 +243,22 @@ from `NetInfo+0x10040` and `+0x10044`, checks a session state byte at `+0x37`,
 then validates four selected challenge indices. For each index it checks a
 server-side challenge array at player/session-object `+0x3bb1..+0x3bb4` against
 the range `0..47`, and compares the corresponding server byte from
-`+0x3b80[index]` with a supplied byte read from its packet pointer at
+`+0x3b80[index]` with a supplied byte read from its request pointer at
 `+0x14..+0x17`. On success it transitions state via `0x459560(..., 3)` and
-calls the startup serializer `0x443670` with a dword read at packet `+0x18`;
-failure follows the error path through `0x45a850`. The exact pointer base for
-those helper offsets has not been proven to be the 20-byte client message
-start, so the apparent offset mismatch is still open. The exact ID mismatch
-(`0x26` from IPA versus `0x27` manager registration) independently prevents
-this observed handler from receiving the IPA command through the exact-ID
-dispatcher path.
+calls startup serializer `0x443670` with a dword read at request `+0x18`;
+failure follows the error path through `0x45a850`.
+
+The pointer base is now reconciled: manager dispatcher `0x100151e0` loads the
+ID from the inner payload and passes that same pointer to the registered
+procedure; gateway code strips only the 12-byte outer envelope and copies the
+declared inner body unchanged. Thus helper offsets are relative to the start of
+the IPA message. The IPA declares 20 bytes, ending at `+0x13`, while the old
+manager reads challenge bytes at `+0x14..+0x17` and a dword at `+0x18..+0x1b`.
+These are out-of-bounds for the declared request, in addition to the exact ID
+mismatch. No frame adjustment or simple ID alias reconciles this build pair.
+The Linux server must implement the IPA's actual 20-byte `0x26` flow from its
+client-side semantics; it must not call the old helper against this payload.
+The client's `arg`/state meanings and the required `0x26` reply remain unknown.
 
 ## Implementation status implied by this map
 
