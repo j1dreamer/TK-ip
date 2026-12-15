@@ -60,6 +60,20 @@ def main() -> None:
         for ins in md.disasm(data[offset:offset + end - start], start):
             print(f"{ins.address:08x}: {ins.mnemonic:8} {ins.op_str}")
 
+    print("\n--- DatabaseThread queue dispatch ---")
+    print("IAT 0x4dc664=tsMemoryQueueEx::read; 0x4dc668=tsMemoryQueueEx::write")
+    focus = {
+        0x42A5D0, 0x42A654, 0x42A743, 0x42A747, 0x42A749,
+        0x42A754, 0x42A75A, 0x42A767, 0x42A770, 0x42A776,
+        0x42A797, 0x42A79D, 0x42A7A6, 0x42A86F, 0x42A873,
+        0x42A879, 0x42A87B, 0x42AF66, 0x42AFBF,
+    }
+    for start, end in ((0x42A5D0, 0x42A880), (0x42AF50, 0x42B0E0)):
+        offset = file_offset(start, end - start)
+        for ins in md.disasm(data[offset:offset + end - start], start):
+            if ins.address in focus:
+                print(f"{ins.address:08x}: {ins.mnemonic:8} {ins.op_str}")
+
     print("\n--- dirty flags in ID-0x3b result builder ---")
     offset = file_offset(0x44B9E0, 0x44E89B - 0x44B9E0)
     for ins in md.disasm(data[offset:offset + 0x44E89B - 0x44B9E0], 0x44B9E0):

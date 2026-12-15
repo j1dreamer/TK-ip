@@ -78,10 +78,12 @@ needs confirmation on the isolated VPS database. See
 [`pve-persistence-next.md`](pve-persistence-next.md) for offsets and details.
 
 This establishes a static PvE-to-database procedure path, but not that the
-queue worker invokes the callback, SQL succeeds on the restored database, the
-result path reaches this saver at runtime, or progress survives relog.
-Outcome/reward rules also remain unresolved. Do not synthesize the opaque PvE
-state values.
+`DatabaseThread` queue worker uses the callback: thread entry `0x42a5d0`
+reads the `0x568f18` queue and calls the first record word as a function
+pointer; the producer and selector-zero worker both use the queue member at
+`+0x0c`. SQL success on the restored database, reaching the saver in a live
+session, and progress surviving relog remain unverified. Outcome/reward rules
+also remain unresolved. Do not synthesize the opaque PvE state values.
 
 Legacy manager ID `0x32` is registered at constructor call `0x4370b8`; its
 handler is `0x4370d0`. The handler validates the message and routes to

@@ -55,8 +55,8 @@ Guard có mismatch giao thức cần xử lý; tác động của nó lên khả
 ## Tiến độ và bước kế tiếp
 
 - **Đã làm:** xác nhận database/procedure đăng nhập và tạo nhân vật trên bản sao cô lập; nhận diện ID/độ dài bootstrap IPA; tìm serializer `0x33` và `0x3b`; thêm parser chỉ kiểm tra cấu trúc, không tạo packet giả. Chín kiểm tra cục bộ cho kích thước/offset đã qua; đây không phải kiểm thử client/server.
-- **Đang làm:** xác minh callback `P_UPDATE_PLAYER_PVE2` và queue worker trên bản DB thử; xác nhận outcome/reward; giải quyết guard `0x26`. Trace tĩnh hiện phân biệt cờ PvE `+0x4569` với activity `+0x456b`; chưa có bằng chứng SQL commit hoặc save/reload khi chạy thật.
-- **Tiếp theo:** xác nhận `SHOW CREATE PROCEDURE P_UPDATE_PLAYER_PVE2` trên DB thử, lần queue worker và luồng kết quả tới save/reload. Sau đó nối listener Linux, bootstrap và DB adapter; kiểm tra IPA trên iPhone.
+- **Đang làm:** xác nhận procedure PvE trên DB thử, outcome/reward và guard `0x26`. Trace tĩnh đã nối cờ PvE `+0x4569` qua DatabaseThread tới `P_UPDATE_PLAYER_PVE2`; SQL write/save-reload khi chạy thật chưa kiểm chứng.
+- **Tiếp theo:** xác nhận `SHOW CREATE PROCEDURE P_UPDATE_PLAYER_PVE2` trên DB thử, rồi kiểm tra save/reload trên một nhân vật tổng hợp. Sau đó nối listener Linux, bootstrap và DB adapter; kiểm tra IPA trên iPhone.
 - **Sau khi protocol server chạy:** nối payload PvE với dữ liệu game, kiểm tra save/reload, retarget/ký IPA, triển khai staging có health check rồi kiểm tra trên iPhone thật. Sau đó chuyển cấu hình sang APK và làm quản trị.
 
 Bằng chứng và giới hạn protocol được ghi tại [ios-v14-protocol-map.md](client-tools/gateway-next/ios-v14-protocol-map.md). Chưa có server game Linux chạy được, chưa triển khai lên VPS production, và chưa thể đưa lệnh deploy để IPA chơi.
