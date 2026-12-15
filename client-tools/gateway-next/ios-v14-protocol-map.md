@@ -244,7 +244,10 @@ the response dword at `+0x10` into a global field `+0x805c`, duplicates the
 dword at `+8` into client state `+0x10064`, calls a `login.loading` cleanup
 helper and clears client halfword `+0xf4`. This identifies state updates but
 does not establish success semantics, field meanings or the accepted minimum
-response length. The required ID-`0x26` reply schema remains unresolved.
+response length. A bounded scan found no direct reads of the two target state
+fields and no direct call from this callback to the bootstrap receiver; this
+does not rule out indirect use. Therefore the reply schema remains unresolved,
+and the static evidence does not prove this callback is a hard login gate.
 
 The manager-side helper at `0x4a8620` obtains the current session using values
 from `NetInfo+0x10040` and `+0x10044`, checks a session state byte at `+0x37`,
