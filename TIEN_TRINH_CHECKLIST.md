@@ -11,7 +11,8 @@
 ## ◐ Đang làm
 
 - Guard `0x26`/20 byte, reply đúng `0x26`, lỗi `0x29`; field reply chưa rõ.
-- `DATAOK 0x18`: gói ID-only là ứng viên tĩnh; listener/bootstrap chưa chạy.
+- Handshake `0xDA → 0xDD` đã map tĩnh; route server chưa rõ.
+- Bootstrap: `0x04` map một phần; `0x18` ID-only là ứng viên tĩnh; listener chưa chạy.
 - HTTPS, trận PvE thật và relog chưa thử qua IPA.
 
 ## ○ Còn lại

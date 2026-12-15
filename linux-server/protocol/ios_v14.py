@@ -18,6 +18,8 @@ QUEST_DATA = 0x11
 PVE_DATA = 0x12
 TEAM_LIST = 0x14
 DATA_READY = 0x18
+SERVER_CONNECT = 0xDA
+CLIENT_CONNECT_ACK = 0xDD
 GUARD_PASSWORD = 0x26
 GUARD_PASSWORD_REPLY = 0x26
 GUARD_PASSWORD_WRONG = 0x29
@@ -58,6 +60,15 @@ class LoginEvent:
     """The observed ID-0x01 event with its guard-input dword left opaque."""
 
     opaque_guard_dword: int
+    raw: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
+class ConnectAck:
+    """The 24-byte ID-0xDD client reply; both dwords remain opaque."""
+
+    client_value: int
+    echoed_server_value: int
     raw: bytes = field(repr=False)
 
 
@@ -141,6 +152,33 @@ def build_data_ready_candidate() -> bytes:
     callback does not inspect the body. Live acceptance is still unverified.
     """
     return _U16.pack(DATA_READY)
+
+
+def build_connect_event_candidate(server_value: int) -> bytes:
+    """Build a 12-byte ID-0xDA event containing the field read by the IPA.
+
+    The receiver directly reads a dword at packet offset +8. Other fields and
+    live acceptance of this minimal packet remain unknown.
+    """
+    if isinstance(server_value, bool) or not isinstance(server_value, int) or not 0 <= server_value <= 0xFFFFFFFF:
+        raise ValueError('server value must be an unsigned 32-bit integer')
+    packet = bytearray(0x0C)
+    _U16.pack_into(packet, 0, SERVER_CONNECT)
+    struct.pack_into('<I', packet, 8, server_value)
+    return bytes(packet)
+
+
+def decode_connect_ack(raw: bytes) -> ConnectAck:
+    """Decode the client's observed 24-byte ID-0xDD connect acknowledgement."""
+    if _message_id(raw) != CLIENT_CONNECT_ACK:
+        raise ValueError('unexpected connect-acknowledgement ID')
+    if len(raw) != 0x18:
+        raise ValueError('connect acknowledgement must be 0x18 bytes')
+    return ConnectAck(
+        client_value=struct.unpack_from('<I', raw, 4)[0],
+        echoed_server_value=struct.unpack_from('<I', raw, 8)[0],
+        raw=bytes(raw),
+    )
 
 
 def decode_guard_password_request(raw: bytes) -> GuardPasswordRequest:

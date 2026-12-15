@@ -72,11 +72,35 @@ The conditional manager `0x112` send is not yet explained.
 | Direction | ID | Observed size / handler | Evidence |
 |---|---:|---|---|
 | Client → server | `0x26` | Guard-password buffer declares 20 bytes | `PlayerFullData::sendGuardPwd` at `0x1000da034` |
+| Server → client | `0xda` | Connect event; callback reads a dword at `+8` | registration `0x1001324fc`; callback `0x100133460` |
+| Client → server | `0xdd` | 24-byte connect acknowledgement | `COtherServer::onClPlayerConnect`; sent via `PlayerFullData::send` at `0x1000d8b54` |
 | Client → server | `0x32` | PvE request is `0x1c` bytes; there are distinct `tryBattle` and embattle constructors | `DlgLevel::tryBattle` at `0x1000c0e40`; `DlgEmbattle::sendBattle` at `0x100073010`; `_Z10sendBattlejjjj` at `0x1000d2b34` |
 | Server → client | `0x33` | Battle payload consumed by `CBattle::OnSmBattle` | receiver/callback above |
 | Client → server | `0x3a` | Variable-size battle-end report | `CBattle::sendBattleResult` at `0x1000d3e24` |
 | Server → client | `0x3b` | Battle-result payload | receiver/callback above |
 | Client → server | `0x14b` | Two-byte packet emitted from a separate state branch | `CBattle::sendBattleResult` at `0x1000d3e24`; exact control meaning unknown |
+
+### Connect event and acknowledgement
+
+The IPA registers incoming `GMC2GW_PLAYER_CONNECT` as ID `0xda` at
+`0x1001324fc`; its registration configuration is zero. The callback
+`COtherServer::onClPlayerConnect` at `0x100133460` reads one dword from packet
+offset `+8`, builds ID `0xdd` with total length `0x18`, and sends it through
+`PlayerFullData::send`. The client writes a generated dword at `+4`, copies
+the server event's `+8` dword into acknowledgement `+8`, and zeroes bytes
+`+0x0c..+0x17`. The `+4` value's time/global inputs are not decoded. The
+callback stores that generated value into its `NetInfo` object after sending.
+
+This gives a static minimum for the server event's directly read span: 12
+bytes. `linux-server/protocol/ios_v14.py` exposes a 12-byte server-event
+candidate and a 24-byte acknowledgement decoder. Neither has been accepted by
+a live IPA connection. The available legacy gateway registration inventory
+does not show a direct ID-`0xdd` handler, so the corresponding server-side
+route remains unidentified. Reproduce the IPA trace with:
+
+```powershell
+py -3 client-tools/gateway-next/trace-ios-connect-event.py ..\LOLTruyenKy_iOS_v14_FullScreen.ipa
+```
 
 The client `0x3a` serializer writes a 20-byte fixed prefix, a six-byte-stride
 event list and a variable event tail. The legacy manager registers ID `0x3a`

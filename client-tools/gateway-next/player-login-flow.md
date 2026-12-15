@@ -12,6 +12,7 @@ under `analysis-deps`:
 ```powershell
 py -3 github-server-work/client-tools/gateway-next/trace-player-login-flow.py
 py -3 github-server-work/client-tools/gateway-next/trace-player-row-layout.py
+py -3 github-server-work/client-tools/gateway-next/trace-ios-login-success.py LOLTruyenKy_iOS_v14_FullScreen.ipa
 ```
 
 ## Findings
@@ -71,12 +72,36 @@ py -3 github-server-work/client-tools/gateway-next/trace-player-row-layout.py
   `0x738`-byte length. That is a different message construction from the
   ID-`0x12` login payload; do not substitute one for the other.
 
+## ID-`0x04` login-success packet
+
+The manager's `0x443670` startup routine writes ID `0x04` at packet offset
+`+0`, copies two dwords dereferenced from session offset `+0x3ab0` to packet
+`+4..+0xb`, then copies `0x11c` bytes from the player object at session offset
+`+0` to packet `+0x0c..+0x127`. It sends a total of `0x1e4` bytes through the
+manager send path. The iOS IPA registers `GMM2C_PLAYER_LOGIN` as ID `0x04` at
+`0x100047bf0` and dispatches to `CGame::OnSmLoginSuccess` at `0x1000624f0`.
+
+The callback's direct packet reads include offsets `+0x04`, `+0x12a`,
+`+0x12c`, `+0x130`, `+0x134`, `+0x138`, `+0x140`, `+0x144`, `+0x148`,
+`+0x1cc`, and `+0x1e0`. The manager writes several of these from session or
+global/helper values after the player-row copy. For example, `+0x134` comes
+from session `+0x3ab8`, and `+0x138` from session `+0x4e0c`. The remaining
+session values, helper outputs, string region, and padding are not fully
+decoded. The direct-read tracer does not follow helper calls made by the
+callback, so its offset list is not a complete field schema.
+
+This establishes a partial wire-layout match between the manager builder and
+the exact iOS receiver. It is not enough to construct a safe login-success
+packet from database columns alone; the other session-derived fields and live
+acceptance remain unresolved. Reproduce both sides with the scripts above.
+
 ## What this advances, and what remains
 
 The first `0x11c` bytes of the manager player object are mapped from the 47
-SQL result columns. PvE state now has a static data-layout path from the
-database query through the player object to the ID-`0x12` send source. This
-does not prove the runtime callback sequence, recover network
+SQL result columns, and that row is now connected to the ID-`0x04` packet.
+PvE state has a static data-layout path from the database query through the
+player object to the ID-`0x12` send source. This does not prove the runtime
+callback sequence, recover network
 encryption/session setup, explain the opaque field meanings, or identify the
 full client-facing success flow.
 The new Linux encoder only places database-loaded PvE fields at observed
