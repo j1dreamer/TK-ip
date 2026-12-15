@@ -45,6 +45,7 @@ def mach_segments_and_symbols(data: bytes):
     ncmds = struct.unpack_from("<I", data, 16)[0]
     pos = 32
     segments = []
+    text_section = None
     symtab = None
     for _ in range(ncmds):
         command, command_size = struct.unpack_from("<II", data, pos)
@@ -54,6 +55,15 @@ def mach_segments_and_symbols(data: bytes):
             name = data[pos + 8:pos + 24].split(b"\0", 1)[0].decode("ascii", "replace")
             vmaddr, vmsize, fileoff, filesize = struct.unpack_from("<QQQQ", data, pos + 24)
             segments.append((name, vmaddr, vmsize, fileoff, filesize))
+            nsects = struct.unpack_from("<I", data, pos + 64)[0]
+            for section_index in range(nsects):
+                section = pos + 72 + section_index * 80
+                section_name = data[section:section + 16].split(b"\0", 1)[0]
+                section_segment = data[section + 16:section + 32].split(b"\0", 1)[0]
+                section_address, section_size = struct.unpack_from("<QQ", data, section + 32)
+                section_offset = struct.unpack_from("<I", data, section + 48)[0]
+                if section_name == b"__text" and section_segment == b"__TEXT":
+                    text_section = (section_address, section_size, section_offset)
         elif command == 0x2:  # LC_SYMTAB
             symtab = struct.unpack_from("<IIII", data, pos + 8)
         pos += command_size
@@ -72,7 +82,7 @@ def mach_segments_and_symbols(data: bytes):
         name = strings[string_index:end].decode("utf-8", "replace")
         if name and value:
             symbols.append((name, value, n_type, section, desc))
-    return segments, symbols
+    return segments, symbols, text_section
 
 
 def file_offset(segments, address: int) -> int:
@@ -85,12 +95,14 @@ def file_offset(segments, address: int) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path, help="supplied IPA, extracted executable, or .app")
+    parser.add_argument("--scan-registration", action="store_true",
+                        help="search __text for exact references to DATAOK's static procedure object")
     args = parser.parse_args()
     data = read_executable(args.executable)
     digest = hashlib.sha256(data).hexdigest()
     if digest != EXPECTED_SHA256:
         raise SystemExit(f"unexpected IPA executable SHA-256: {digest}")
-    segments, symbols = mach_segments_and_symbols(data)
+    segments, symbols, text_section = mach_segments_and_symbols(data)
     matches = list({(item[0], item[1]): item for item in symbols
                     if any(term in item[0] for term in TERMS)}.values())
     if not matches:
@@ -117,6 +129,35 @@ def main() -> None:
                 print(f"... truncated after {limit} instructions")
                 break
             print(f"{ins.address:#x}: {ins.mnemonic:8} {ins.op_str}")
+
+    if args.scan_registration:
+        procedure_global = next((value for name, value, *_ in matches if "_procedurerE" in name), None)
+        if procedure_global is None or text_section is None:
+            raise SystemExit("DATAOK procedure global or __text section not found")
+        text_address, text_size, text_offset = text_section
+        instructions = list(engine.disasm(data[text_offset:text_offset + text_size], text_address))
+        page = procedure_global & ~0xFFF
+        low = procedure_global & 0xFFF
+        references = []
+        for index, ins in enumerate(instructions):
+            if ins.mnemonic != "adrp":
+                continue
+            try:
+                reference_page = int(ins.op_str.split(",", 1)[1].strip().lstrip("#"), 16)
+            except (IndexError, ValueError):
+                continue
+            if reference_page != page:
+                continue
+            window = instructions[index:min(index + 10, len(instructions))]
+            if any(f"#0x{low:x}" in candidate.op_str.lower() for candidate in window[1:]):
+                references.append(index)
+        print(f"\nReferences to DATAOK _procedurer: {len(references)}")
+        for index in references[:20]:
+            start = max(0, index - 4)
+            end = min(len(instructions), index + 12)
+            for ins in instructions[start:end]:
+                print(f"{ins.address:#x}: {ins.mnemonic:8} {ins.op_str}")
+            print()
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
 """Structure checks for the supplied iOS v14 client protocol.
 
-This module only validates fields whose offsets and lengths were recovered
-from the IPA and the matching legacy manager. It does not synthesize login or
-battle responses, authenticate users, or claim that a service is playable.
+This module only handles fields whose offsets and lengths were recovered
+from the IPA and the matching legacy manager. The ID-only DATA_READY helper is
+a static candidate; login/battle responses and live authentication are not
+implemented, and this module does not claim a service is playable.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ ITEM_LIST = 0x10
 QUEST_DATA = 0x11
 PVE_DATA = 0x12
 TEAM_LIST = 0x14
+DATA_READY = 0x18
 GUARD_PASSWORD = 0x26
 GUARD_PASSWORD_REPLY = 0x26
 GUARD_PASSWORD_WRONG = 0x29
@@ -130,6 +132,15 @@ def _message_id(raw: bytes) -> int:
     if not isinstance(raw, (bytes, bytearray, memoryview)) or len(raw) < 2:
         raise ValueError('message must contain a 16-bit ID')
     return _U16.unpack_from(raw)[0]
+
+
+def build_data_ready_candidate() -> bytes:
+    """Build the statically supported ID-only DATAOK candidate.
+
+    The IPA registers ID 0x18 with zero length/type-mask settings and its
+    callback does not inspect the body. Live acceptance is still unverified.
+    """
+    return _U16.pack(DATA_READY)
 
 
 def decode_guard_password_request(raw: bytes) -> GuardPasswordRequest:

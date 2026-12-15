@@ -11,7 +11,7 @@
 ## ◐ Đang làm
 
 - Guard `0x26`/20 byte, reply đúng `0x26`, lỗi `0x29`; field reply chưa rõ.
-- `DATAOK` callback đã map; độ dài gói và listener/bootstrap chưa rõ/chưa chạy.
+- `DATAOK 0x18`: gói ID-only là ứng viên tĩnh; listener/bootstrap chưa chạy.
 - HTTPS, trận PvE thật và relog chưa thử qua IPA.
 
 ## ○ Còn lại
