@@ -230,13 +230,21 @@ bit 2. Its common validator checks that flag bit and skips length comparisons
 when expected length is zero, so it imposes no fixed/minimum packet length.
 
 More client-side evidence is now available. The ID-`0x26` registration object
-has an unconfigured expected length/mask in its constructor, and its receive
-callback at `0x100038aa8` reads response dwords at `+8..+0xb` and `+0x10..+0x13`
-before updating client state. This is a minimum observed read set, not a proven
-accepted packet length or a response schema. The send wrapper at
-`0x10033cb6c` reads the ID and forwards the same 20-byte buffer/length pointer
-to a virtual transport method; no message rewrite is visible at this layer,
-while lower framing remains unresolved.
+has an unconfigured expected length/mask in its constructor. `sendGuardPwd`
+has one direct caller at `0x1000da350`; its request `+0x0c..+0x0f` value is the
+low dword from an incoming buffer at `+0x4c`, while request `+0x10..+0x13`
+comes from client object `+0x4614`. The builder randomly selects four byte
+indices in `0..47`, writes them at `+2..+5`, and stores the packed selection
+at client `+0x3429`; the index meanings remain unknown. The send wrapper
+`0x10033cb6c` forwards the same 20-byte buffer/length pointer to a virtual
+transport method.
+
+Receive callback `0x100038aa8` does not branch on response values. It copies
+the response dword at `+0x10` into a global field `+0x805c`, duplicates the
+dword at `+8` into client state `+0x10064`, calls a `login.loading` cleanup
+helper and clears client halfword `+0xf4`. This identifies state updates but
+does not establish success semantics, field meanings or the accepted minimum
+response length. The required ID-`0x26` reply schema remains unresolved.
 
 The manager-side helper at `0x4a8620` obtains the current session using values
 from `NetInfo+0x10040` and `+0x10044`, checks a session state byte at `+0x37`,
