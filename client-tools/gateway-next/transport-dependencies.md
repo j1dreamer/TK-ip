@@ -14,6 +14,7 @@
 - The gateway's ID-`0xdc` path calls `0x4034e0`, which builds an ID-`0xdd` message of `0x18` bytes.
 - The IPA's ID-`0xda` callback also builds an ID-`0xdd` message of `0x18` bytes. The matching IDs do not establish direction or handshake order; capture is still needed.
 - The gateway registrar scan found no direct ID-`0xdd` registration among its 16 `rvNMsgDispatcher::registProcedurer` sites. This scan does not cover every client-side dispatch path.
+- Workspace IPA variants fetch the server list before game TCP: one uses `http://103.232.122.74/server_apk.xml`, another uses `http://103.232.122.74:8888/server-list.xml`. The former legacy XML still advertises private `10.0.2.2`; the active VPS web response has not been checked.
 - The Linux `protocol/transport.py` length-prefix reader remains a candidate. It is not verified against the IPA or the Windows gateway.
 
 ## Next trace
