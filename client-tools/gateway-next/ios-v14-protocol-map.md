@@ -102,6 +102,21 @@ route remains unidentified. Reproduce the IPA trace with:
 py -3 client-tools/gateway-next/trace-ios-connect-event.py ..\LOLTruyenKy_iOS_v14_FullScreen.ipa
 ```
 
+The exact legacy manager has 130 calls through its imported
+`registProcedurer`; the bounded scan finds no immediate `0xdd` in the preceding
+16 instructions at those sites. The same scan detects the known `0x27` guard
+registration. This leaves the old manager's `0xdd` route unsupported by the
+current evidence; an indirect/computed registration is still possible. See
+`trace-manager-registrations.py` for the reproducible scan.
+
+After the connect phase, the IPA's ID-`0x01` login-event callback reads through
+offset `+0xc1`, so the event must be at least `0xc2` bytes. It copies eight
+bytes from `+0x4c` into its local login state; the low dword is then copied
+into the outgoing guard request at `+0x0c`. Other direct reads occur at
+`+0x5c`, `+0x6c`, `+0x7c`, `+0x8b`, `+0x8f`, `+0x9f`, and `+0xaf`. Their
+meanings remain opaque. The static path does not show the saved `0xdd +4`
+client value being checked by this callback.
+
 The client `0x3a` serializer writes a 20-byte fixed prefix, a six-byte-stride
 event list and a variable event tail. The legacy manager registers ID `0x3a`
 and its handler at `0x437bd0` validates the same total-length equation:

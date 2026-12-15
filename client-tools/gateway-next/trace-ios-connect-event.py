@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trace the iOS v14 gateway-connect event's registration and packet reads.
+"""Trace iOS v14 connect/login callbacks and the connect acknowledgement.
 
 Static Capstone analysis only; this does not capture live gateway traffic.
 """
@@ -24,6 +24,7 @@ CONNECT_PROCESS = "GMC2GW_PLAYER_CONNECT7process"
 CONNECT_CALLBACK = "onClPlayerConnect"
 CONNECT_PROCEDURER = "GMC2GW_PLAYER_CONNECT"  # Static object symbol is found by its class-name prefix.
 CONNECT_REPLY_SEND = 0x1000D8B54
+PLAYER_LOGIN_CALLBACK = 0x1001333A8
 
 
 def main() -> None:
@@ -54,6 +55,10 @@ def main() -> None:
         offset = LOGIN_TRACE.DATAOK.file_offset(segments, callback[1])
         for ins in Cs(CS_ARCH_ARM64, CS_MODE_ARM).disasm(data[offset:offset + callback_end - callback[1]], callback[1]):
             print(f"{ins.address:#x}: {ins.mnemonic:8} {ins.op_str}")
+    print("\nPlayer-login callback instructions:")
+    login_offset = LOGIN_TRACE.DATAOK.file_offset(segments, PLAYER_LOGIN_CALLBACK)
+    for ins in Cs(CS_ARCH_ARM64, CS_MODE_ARM).disasm(data[login_offset:login_offset + 0xB8], PLAYER_LOGIN_CALLBACK):
+        print(f"{ins.address:#x}: {ins.mnemonic:8} {ins.op_str}")
     send_names = [name for name, value, *_ in symbols if value == CONNECT_REPLY_SEND]
     print(f"\n0xdd send target {CONNECT_REPLY_SEND:#x}: {send_names}")
     send_offset = LOGIN_TRACE.DATAOK.file_offset(segments, CONNECT_REPLY_SEND)
