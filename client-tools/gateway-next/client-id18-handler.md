@@ -1,4 +1,9 @@
-# Client-side handling of ID 0x12
+# Android client-side handling of ID 0x12
+
+> Android-only mapping. Do not apply this ID/class association to IPA v14:
+> the iOS executable maps server ID `0x04` to `GMM2C_PLAYER_LOGIN` and ID
+> `0x12` to `GMM2C_PLAYER_PVEDATA`. See
+> [ios-v14-protocol-map.md](ios-v14-protocol-map.md).
 
 Static analysis only; no client was run and no server response was captured.
 

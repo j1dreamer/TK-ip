@@ -1,0 +1,217 @@
+"""Structure checks for the supplied iOS v14 client protocol.
+
+This module only validates fields whose offsets and lengths were recovered
+from the IPA and the matching legacy manager. It does not synthesize login or
+battle responses, authenticate users, or claim that a service is playable.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import struct
+
+
+LOGIN_SUCCESS = 0x04
+ITEM_LIST = 0x10
+QUEST_DATA = 0x11
+PVE_DATA = 0x12
+TEAM_LIST = 0x14
+GUARD_PASSWORD = 0x26
+BATTLE_START = 0x32
+BATTLE_DATA = 0x33
+BATTLE_END = 0x3A
+BATTLE_RESULT = 0x3B
+
+# Total message sizes emitted by hp_servermanager.exe for the matching startup
+# sequence. The first word (message ID) is included in each size.
+LEGACY_BOOTSTRAP_TOTAL_LENGTHS = {
+    LOGIN_SUCCESS: 0x1E4,
+    TEAM_LIST: 0x112,
+    ITEM_LIST: 0x602,
+    QUEST_DATA: 0x7C,
+    PVE_DATA: 0xA14,
+}
+
+_U16 = struct.Struct('<H')
+_BATTLE_END_PREFIX = 0x14
+_BATTLE_END_EVENT_SIZE = 6
+_BATTLE_DATA_PREFIX = 0x1C
+_BATTLE_DATA_PRIMARY_SIZE = 0x18
+_BATTLE_DATA_AUXILIARY_SIZE = 0x0C
+_BATTLE_RESULT_PREFIX = 0x78
+
+
+@dataclass(frozen=True)
+class OpaqueServerMessage:
+    """A length-checked startup message whose application fields are opaque."""
+
+    message_id: int
+    raw: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
+class BattleStartRequest:
+    """The 28-byte client request with only observed scalar offsets decoded."""
+
+    word_02: int
+    byte_17: int
+    byte_18: int
+    byte_19: int
+    raw: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
+class BattleDataResponse:
+    """Length-checked battle layout; record fields remain opaque."""
+
+    primary_count: int
+    auxiliary_count: int
+    prefix: bytes = field(repr=False)
+    primary_records: tuple[bytes, ...] = field(repr=False)
+    auxiliary_records: tuple[bytes, ...] = field(repr=False)
+
+
+@dataclass(frozen=True)
+class BattleResultResponse:
+    """Length-checked result payload; its dynamic tail remains opaque."""
+
+    count_21: int
+    count_22: int
+    count_23: int
+    prefix: bytes = field(repr=False)
+    variable_tail: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
+class BattleEndRequest:
+    """Structurally decoded client report; event records remain opaque."""
+
+    result_byte: int
+    event_count: int
+    event_area: bytes = field(repr=False)
+    event_records: tuple[bytes, ...] = field(repr=False)
+    prefix: bytes = field(repr=False)
+
+
+def _message_id(raw: bytes) -> int:
+    if not isinstance(raw, (bytes, bytearray, memoryview)) or len(raw) < 2:
+        raise ValueError('message must contain a 16-bit ID')
+    return _U16.unpack_from(raw)[0]
+
+
+def validate_bootstrap_message(raw: bytes) -> OpaqueServerMessage:
+    """Check a known iOS bootstrap ID against the legacy total send length."""
+    message_id = _message_id(raw)
+    expected = LEGACY_BOOTSTRAP_TOTAL_LENGTHS.get(message_id)
+    if expected is None:
+        raise ValueError('message ID is not a mapped iOS bootstrap response')
+    if len(raw) != expected:
+        raise ValueError('bootstrap message length does not match the mapped send size')
+    return OpaqueServerMessage(message_id=message_id, raw=bytes(raw))
+
+
+def decode_battle_start(raw: bytes) -> BattleStartRequest:
+    """Validate only the observed ID and fixed 0x1c-byte request size."""
+    if _message_id(raw) != BATTLE_START:
+        raise ValueError('unexpected battle-start message ID')
+    if len(raw) != 0x1C:
+        raise ValueError('battle-start request must be 0x1c bytes')
+    return BattleStartRequest(
+        word_02=struct.unpack_from('<H', raw, 2)[0],
+        byte_17=raw[0x17],
+        byte_18=raw[0x18],
+        byte_19=raw[0x19],
+        raw=bytes(raw),
+    )
+
+
+def decode_battle_data(raw: bytes) -> BattleDataResponse:
+    """Validate the ID-0x33 layout emitted by the legacy manager.
+
+    The IPA consumes a 0x1c-byte prefix, 24-byte primary records and 12-byte
+    auxiliary records. Scalar meanings and gameplay validity are not inferred.
+    """
+    if _message_id(raw) != BATTLE_DATA:
+        raise ValueError('unexpected battle-data message ID')
+    if len(raw) < _BATTLE_DATA_PREFIX:
+        raise ValueError('battle-data response is shorter than its prefix')
+
+    primary_count = raw[0x18]
+    auxiliary_count = raw[0x1A]
+    expected = (_BATTLE_DATA_PREFIX
+                + primary_count * _BATTLE_DATA_PRIMARY_SIZE
+                + auxiliary_count * _BATTLE_DATA_AUXILIARY_SIZE)
+    if primary_count > 5:
+        raise ValueError('battle-data primary count exceeds the observed maximum')
+    if len(raw) != expected:
+        raise ValueError('battle-data response length does not match its counts')
+
+    primary_end = _BATTLE_DATA_PREFIX + primary_count * _BATTLE_DATA_PRIMARY_SIZE
+    primary = tuple(
+        bytes(raw[offset:offset + _BATTLE_DATA_PRIMARY_SIZE])
+        for offset in range(_BATTLE_DATA_PREFIX, primary_end,
+                            _BATTLE_DATA_PRIMARY_SIZE)
+    )
+    auxiliary = tuple(
+        bytes(raw[offset:offset + _BATTLE_DATA_AUXILIARY_SIZE])
+        for offset in range(primary_end, expected, _BATTLE_DATA_AUXILIARY_SIZE)
+    )
+    return BattleDataResponse(
+        primary_count=primary_count,
+        auxiliary_count=auxiliary_count,
+        prefix=bytes(raw[:_BATTLE_DATA_PREFIX]),
+        primary_records=primary,
+        auxiliary_records=auxiliary,
+    )
+
+
+def decode_battle_result(raw: bytes) -> BattleResultResponse:
+    """Validate the manager's observed ID-0x3b total-length equation."""
+    if _message_id(raw) != BATTLE_RESULT:
+        raise ValueError('unexpected battle-result message ID')
+    if len(raw) < _BATTLE_RESULT_PREFIX:
+        raise ValueError('battle-result response is shorter than its fixed prefix')
+
+    count_21, count_22, count_23 = raw[0x21], raw[0x22], raw[0x23]
+    expected = (_BATTLE_RESULT_PREFIX + 4 * count_21
+                + 4 * count_22 + 8 * count_23)
+    if len(raw) != expected:
+        raise ValueError('battle-result length does not match its count fields')
+    return BattleResultResponse(
+        count_21=count_21,
+        count_22=count_22,
+        count_23=count_23,
+        prefix=bytes(raw[:_BATTLE_RESULT_PREFIX]),
+        variable_tail=bytes(raw[_BATTLE_RESULT_PREFIX:]),
+    )
+
+
+def decode_battle_end(raw: bytes) -> BattleEndRequest:
+    """Apply the legacy manager's exact ID-0x3a length equation.
+
+    The verified equation is `0x14 + raw[4] + 6 * raw[3]`. Bytes in the
+    six-byte event records are deliberately not assigned gameplay meanings.
+    """
+    if _message_id(raw) != BATTLE_END:
+        raise ValueError('unexpected battle-end message ID')
+    if len(raw) < _BATTLE_END_PREFIX:
+        raise ValueError('battle-end request is shorter than its fixed prefix')
+
+    event_count = raw[3]
+    event_area_size = raw[4]
+    expected = (_BATTLE_END_PREFIX + event_area_size
+                + _BATTLE_END_EVENT_SIZE * event_count)
+    if len(raw) != expected:
+        raise ValueError('battle-end request length does not match its count fields')
+
+    event_area_end = _BATTLE_END_PREFIX + event_area_size
+    records = tuple(
+        bytes(raw[offset:offset + _BATTLE_END_EVENT_SIZE])
+        for offset in range(event_area_end, expected, _BATTLE_END_EVENT_SIZE)
+    )
+    return BattleEndRequest(
+        result_byte=raw[2],
+        event_count=event_count,
+        event_area=bytes(raw[_BATTLE_END_PREFIX:event_area_end]),
+        event_records=records,
+        prefix=bytes(raw[:_BATTLE_END_PREFIX]),
+    )

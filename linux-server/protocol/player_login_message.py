@@ -1,7 +1,8 @@
-"""Opaque ID-18 message layout recovered from the legacy manager.
+"""Android-only opaque ID-18 message layout recovered from the legacy manager.
 
-No player fields are interpreted; obtaining the 2576-byte payload remains an
-unsolved prerequisite for reproducing a successful game login.
+The ID/class binding was inferred from Android artifacts. IPA v14 registers
+ID 0x12 as PvE data, so this module must not be used to build the IPA login
+response. No fields in this experimental Android layout are interpreted.
 """
 from dataclasses import dataclass, field
 import struct

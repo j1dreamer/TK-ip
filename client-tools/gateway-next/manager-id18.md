@@ -1,4 +1,8 @@
-# Manager packet ID 18 constructor evidence
+# Android-correlated manager packet ID 18 constructor evidence
+
+> This class association relies on Android client registrations. For IPA v14,
+> the manager's ID `0x12`/`0xa14` buffer matches PvE state, not player-login
+> success. See [ios-v14-protocol-map.md](ios-v14-protocol-map.md).
 
 ## Artifact and method
 

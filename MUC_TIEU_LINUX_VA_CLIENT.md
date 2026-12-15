@@ -31,4 +31,32 @@ Các vấn đề còn mở: khả năng phục hồi logic server từ tài li�
 
 ## Trạng thái hiện tại
 
-Chưa có gateway/game service Linux chạy được. ID đăng nhập ban đầu và một phần ánh xạ DB đã được khảo sát; bố cục gói ID `0x12` mà client dùng cho dữ liệu đăng nhập nhân vật vẫn đang được giải mã. Vì vậy hiện chưa có lệnh deploy server chơi được và chưa thể xác nhận IPA vào game.
+Chưa có gateway/game service Linux chạy được. Bản đồ hiện tại lấy IPA v14 arm64 làm chuẩn; các báo cáo Android trước đây chỉ dùng để đối chiếu.
+
+IPA ứng viên chưa ký đã được tạo tại workspace, trỏ server-list/auth tới `103.232.122.74:8888` và gateway tới `103.232.122.74:8902`. ZIP hợp lệ; đã thay URL cũ và bỏ chữ ký gốc. IPA chưa được cài/chạy thử.
+
+Đã đối chiếu trực tiếp executable IPA với serializer manager gốc: ID `0x04` là login success, `0x14` team, `0x10` item, `0x11` quest, `0x12` PvE state. Kích thước serializer manager khớp các receiver iOS. Lưu ý: báo cáo Android cũ gán `0x12` thành player login; ánh xạ đó không đúng cho IPA này. Xem [ios-v14-protocol-map.md](client-tools/gateway-next/ios-v14-protocol-map.md).
+
+Guard vẫn là blocker đăng nhập: IPA gửi ID `0x26`, có callback nhận response đọc các dword ở `+8` và `+0x10`, còn manager đăng ký handler ID `0x27`. Manager kiểm tra challenge theo bốn index và session state, nhưng chưa đối chiếu xong base pointer/framing của các offset. PvE: đã tìm builder `0x33` (prefix `0x1c`, record chính 24 byte, record phụ 12 byte) và builder `0x3b` (prefix tối thiểu `0x78`, ba đuôi biến độ dài theo count). Parser cấu trúc cho hai response đã được thêm. Nguồn tạo battle state, ý nghĩa các trường/đuôi và lưu kết quả vẫn chưa giải quyết.
+
+## Goal update — 2026-12-15
+
+Ưu tiên hoàn tất IPA v14 tiếng Việt trước, rồi đưa cấu hình tương ứng sang APK. Định nghĩa “chơi được” cho đợt này: từ iPhone đăng nhập vào server riêng, tạo/chọn nhân vật, vào được sảnh, hoàn thành ít nhất một trận PvE và thấy kết quả được lưu sau khi đăng nhập lại. Server chạy native Linux trên VPS; không dùng Windows runtime để thay cho bản viết lại.
+
+## Plan
+
+1. **Đăng nhập IPA:** xác minh request auth của IPA, framing tại cổng gateway, session ID và chuyển tiếp auth tới game login. Giải quyết payload guard `0x26` gồm độ dài, challenge, vùng byte chưa khởi tạo và response class; không đổi sang `0x27` theo suy đoán.
+2. **Bootstrap/sảnh:** mã hóa response iOS theo thứ tự `0x04`, `0x14`, `0x10`, `0x11`, `0x12`; điền trạng thái từ DB cùng 13 loader đã map. Trace callback/layout trường bắt buộc của từng receiver. `0x112` chỉ triển khai nếu xác minh IPA thực sự đăng ký hoặc chờ nó.
+3. **Dịch vụ native Linux:** triển khai listener gateway TCP 8902, endpoint auth/server-list theo cách IPA thực sự gọi, session/router và DB riêng trên mạng nội bộ; đóng gói Docker/systemd có secret bên ngoài repo và không public MySQL 3306.
+4. **PvE:** xử lý request `0x32` theo đúng nhánh: IPA `DlgLevel::tryBattle` ghi `0x1/0x1` ở offsets `+0x18/+0x19`, manager gốc chuyển thẳng sang response `0x3b` sau kiểm tra state/resource; nhánh `+0x18 == 0` mới tạo battle `0x33`. Giải mã đúng kết quả, nhận battle-end `0x3a` nếu client dùng luồng thường, rồi lưu trạng thái có thể tải lại. Chưa chứng minh nhánh `1/1` có nghĩa hoàn tất thắng PvE và không được tin reward từ client.
+5. **IPA và triển khai:** retarget lại IPA đã có sau khi server protocol/cổng ổn định; ký bằng chứng chỉ iOS hợp lệ. Chỉ phát hành lệnh triển khai VPS sau khi gói server được kiểm tra trên DB sao lưu và có health/readiness check.
+6. **Kiểm chứng kết thúc:** IPA được cài và đăng nhập từ iPhone, tạo/chọn nhân vật, vào sảnh, hoàn tất một PvE, thoát/đăng nhập lại vẫn thấy kết quả đã lưu. Sau đó mới kiểm tra APK và hoàn thiện phần quản trị.
+
+## Tiến độ và bước kế tiếp
+
+- **Đã làm:** xác nhận database/procedure đăng nhập và tạo nhân vật trên bản sao cô lập; nhận diện ID/độ dài bootstrap IPA; tìm serializer `0x33` và `0x3b`; thêm parser chỉ kiểm tra cấu trúc, không tạo packet giả. Chín kiểm tra cục bộ cho kích thước/offset đã qua; đây không phải kiểm thử client/server.
+- **Đang làm:** xác định outcome/save logic của nhánh IPA `0x32` `1/1` → `0x3b`, giải nghĩa ba vùng đuôi kết quả, và kiểm tra nhánh thường `0x33`/`0x3a`.
+- **Tiếp theo:** giải quyết guard `0x26` và phiên đăng nhập; hoàn thiện layout bootstrap; sau đó mới viết Linux TCP gateway/router, endpoint auth/list, và DB adapter.
+- **Sau khi protocol server chạy:** nối payload PvE với dữ liệu game, kiểm tra save/reload, retarget/ký IPA, triển khai staging có health check rồi kiểm tra trên iPhone thật. Sau đó chuyển cấu hình sang APK và làm quản trị.
+
+Bằng chứng và giới hạn protocol được ghi tại [ios-v14-protocol-map.md](client-tools/gateway-next/ios-v14-protocol-map.md). Chưa có server game Linux chạy được, chưa triển khai lên VPS production, và chưa thể đưa lệnh deploy để IPA chơi.
