@@ -1,21 +1,18 @@
 # Tiến trình
 
-**Mục tiêu:** IPA vào game và chơi PvE trên Linux.
+**Mục tiêu:** IPA tiếng Việt vào game và chơi PvE trên Linux.
 
 ## ● Xong
 
-- DB cô lập: login/player; schema và ghi/đọc lại 7 blob PvE qua kết nối mới.
-- Map login/guard, bootstrap và lưu PvE IPA.
+- DB cô lập: login/player; 7 blob PvE ghi và đọc lại qua kết nối mới.
 - Source đã lên GitHub.
 
 ## ◐ Đang làm
 
-- Guard `0x26`/20 byte, reply đúng `0x26`, lỗi `0x29`; field reply chưa rõ.
-- Handshake `0xDA → 0xDD` đã map tĩnh; route server chưa rõ.
-- Bootstrap: `0x04` map một phần; `0x18` ID-only là ứng viên tĩnh; listener chưa chạy.
-- HTTPS, trận PvE thật và relog chưa thử qua IPA.
+- Login/bootstrap: map tĩnh; phản hồi guard `0x26` và gói khởi tạo chưa xác minh.
+- Gateway gốc dùng DLL N3; framing/mã hóa và route tới login chưa xác minh.
 
 ## ○ Còn lại
 
-- IPA đăng nhập, vào sảnh, chơi PvE và tải lại tiến trình.
-- Deploy server; sau đó APK và trang quản trị.
+- Listener Linux, deploy, thử login/sảnh/PvE/relog bằng IPA.
+- APK local và trang quản trị.
