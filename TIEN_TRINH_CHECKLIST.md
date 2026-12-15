@@ -9,10 +9,11 @@
 
 ## ◐ Đang làm
 
-- Login/bootstrap: map tĩnh; phản hồi guard `0x26` và gói khởi tạo chưa xác minh.
-- Gateway gốc dùng DLL N3; framing/mã hóa và route tới login chưa xác minh.
+- Connect: map tĩnh `0xda`→`0xdb`→`0xdc`→`0xdd`; chiều `0xdd` chưa rõ.
+- Login/guard/bootstrap chưa chạy qua IPA.
+- Gateway gốc: cổng `8902`, dùng DLL N3; framing/mã hóa chưa xác minh.
 
 ## ○ Còn lại
 
-- Listener Linux, deploy, thử login/sảnh/PvE/relog bằng IPA.
+- Listener Linux, server list tới VPS, deploy; thử login/sảnh/PvE/relog bằng IPA.
 - APK local và trang quản trị.

@@ -59,10 +59,17 @@ def main() -> None:
     print(f"\n--- procedure at {procedure:#x} ---")
     for ins in engine.disasm(data[offset:offset + 0x100], procedure):
         print(f"{ins.address:08x}: {ins.mnemonic:8} {ins.op_str}")
-    for address in (0x4088F0, 0x402FE0):
+    for address in (0x4088F0, 0x402FE0, 0x402B60, 0x402180, 0x4034E0):
         offset = file_offset(address)
         print(f"\n--- helper at {address:#x} ---")
         for ins in engine.disasm(data[offset:offset + 0x100], address):
+            print(f"{ins.address:08x}: {ins.mnemonic:8} {ins.op_str}")
+    for object_address in (0x412C10, 0x412C18):
+        vtable = struct.unpack_from("<I", data, file_offset(object_address))[0]
+        procedure = struct.unpack_from("<I", data, file_offset(vtable))[0]
+        offset = file_offset(procedure)
+        print(f"\n--- registered object {object_address:#x}, vtable {vtable:#x}, first procedure {procedure:#x} ---")
+        for ins in engine.disasm(data[offset:offset + 0x100], procedure):
             print(f"{ins.address:08x}: {ins.mnemonic:8} {ins.op_str}")
 
 
