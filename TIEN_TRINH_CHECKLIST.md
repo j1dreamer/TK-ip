@@ -10,8 +10,9 @@
 
 ## Đang làm
 
-- ● Nối `auth.php` và `login_query.php` vào dịch vụ HTTPS.
-- ● Khép guard `0x26` và lưu kết quả PvE.
+- ● Code hai route HTTPS; chưa chạy qua IPA.
+- ● Trace cờ PvE `+0x4569` tới `P_UPDATE_PLAYER_PVE2`; chưa xác nhận save/reload.
+- ● Khép guard `0x26`.
 
 ## Còn lại
 

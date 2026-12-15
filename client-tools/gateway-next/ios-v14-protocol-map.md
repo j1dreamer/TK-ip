@@ -61,20 +61,27 @@ and its handler at `0x437bd0` validates the same total-length equation:
 `0x14 + packet[4] + 6 * packet[3]`. Its parser at `0x43e8f0` reaches the
 accepted-result path `0x44ea00`; that path calls the `0x3b` result builder only
 when session field `+0x4e0c` is nonzero. The builder mutates in-memory game,
-session and player state, marks session dirty byte `+0x456b`, builds the
-result, then calls `0x444040`. That callee clears transient battle-context
-fields (`+0x4e0c`, `+0x4e70`, `+0x4e10`, `+0x500c`, `+0x5014`, `+0x5048`,
-`+0x4e14..+0x4e1c`, and `+0x4e20..+0x4e60`); it is not a database flush.
+session and player state, and marks dirty session bytes `+0x4569` and
+`+0x456b` on observed branches. It builds the result, then calls `0x444040`.
+That callee clears transient battle-context fields (`+0x4e0c`, `+0x4e70`,
+`+0x4e10`, `+0x500c`, `+0x5014`, `+0x5048`, `+0x4e14..+0x4e1c`, and
+`+0x4e20..+0x4e60`); it is not a database flush.
 
-An independent batch saver at `0x452dfe` consumes dirty byte `session+0x456b`,
-clears it, allocates a record using header `0x4a1330`, copies `0x7f8` bytes from
-`session+0xba4` and `0x780` bytes from `session+0x4608`, then hands a `0xf98`
-byte record to queue object `0x568f18` through `0x42b3c0`. The queue wrapper
-dispatches through its vtable/IAT and performs queue/timestamp handling; no SQL
-call is visible in this path. Static evidence does not yet establish a direct
-call from the `0x3a` result path to this saver or a queue consumer that commits
-the record to the database. Durable PvE persistence therefore remains
-unverified.
+The independent batch saver at `0x452c40` treats these bytes separately. PvE
+flag `session+0x4569` queues callback `0x4a0f80` with a `0xf38`-byte snapshot.
+That callback builds `P_UPDATE_PLAYER_PVE2(%d,?,?,?,?,?,?,?)`, binds seven
+opaque state values, and passes the query to DB helper `0x402dc0`. Activity
+flag `session+0x456b` instead queues callback `0x4a1330` with a `0xf98`-byte
+snapshot for `P_UPDATE_PLAYER_ACTIVITY2`. The PvE procedure body matches the
+recovered candidate that updates `t_player_pve`; the live definition still
+needs confirmation on the isolated VPS database. See
+[`pve-persistence-next.md`](pve-persistence-next.md) for offsets and details.
+
+This establishes a static PvE-to-database procedure path, but not that the
+queue worker invokes the callback, SQL succeeds on the restored database, the
+result path reaches this saver at runtime, or progress survives relog.
+Outcome/reward rules also remain unresolved. Do not synthesize the opaque PvE
+state values.
 
 Legacy manager ID `0x32` is registered at constructor call `0x4370b8`; its
 handler is `0x4370d0`. The handler validates the message and routes to
