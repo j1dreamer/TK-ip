@@ -2,9 +2,9 @@
 """Capture the first game TCP write without printing payload bytes.
 
 This is a bounded diagnostic listener, not a game gateway. It records only
-length/header interpretations and offsets where a candidate 16-bit message ID
-appears. Payload contents (which may include login fields) are never printed
-or saved. The listener closes after the client goes idle.
+framing metadata and offsets where a candidate 16-bit message ID appears.
+Payload contents (which may include login fields) are never printed or saved.
+The listener closes after the client goes idle.
 """
 from __future__ import annotations
 
@@ -51,20 +51,27 @@ async def run(bind: str, port: int, timeout: float, idle: float,
             else:
                 word, = struct.unpack_from("<I", data)
                 declared = word & 0x7fffffff
+                body = data[4:4 + min(declared, len(data) - 4)]
                 body_bytes = len(data) - 4
-                first_u16 = struct.unpack_from("<H", data, 4)[0] if len(data) >= 6 else None
-                scan_end = min(len(data) - 1, 4 + 64)
-                id1_offsets = [offset for offset in range(4, scan_end)
-                               if data[offset:offset + 2] == b"\x01\x00"]
+                transport_word = struct.unpack_from("<H", body)[0] if len(body) >= 2 else None
+                transport_sequence = struct.unpack_from("<H", body, 2)[0] if len(body) >= 4 else None
+                message = body[4:] if len(body) >= 4 else b""
+                id1_offsets = [offset for offset in range(max(0, len(message) - 1))
+                               if message[offset:offset + 2] == b"\x01\x00"]
                 print(f"TCP_BYTES_RECEIVED={len(data)}")
                 print(f"PREFIX_U32_LE={word}")
                 print(f"PREFIX_LENGTH_31BIT={declared}")
                 print(f"BYTES_AFTER_4_BYTE_PREFIX={body_bytes}")
                 print(f"PREFIX_EQUALS_REMAINING={declared == body_bytes}")
                 print(f"PREFIX_MINUS_4_EQUALS_REMAINING={declared >= 4 and declared - 4 == body_bytes}")
-                if first_u16 is not None:
-                    print(f"FIRST_U16_AFTER_PREFIX=0x{first_u16:04x}")
-                print("ID_0x0001_OFFSETS_IN_FIRST_64=" +
+                print(f"FRAME_BODY_BYTES_AVAILABLE={len(body)}")
+                print("FRAME_TRUNCATED=" + str(len(body) < declared))
+                if transport_word is not None:
+                    print(f"TRANSPORT_WORD_U16_LE=0x{transport_word:04x}")
+                if transport_sequence is not None:
+                    print(f"TRANSPORT_SEQUENCE_U16_LE={transport_sequence}")
+                print(f"MESSAGE_BYTES_AFTER_4_BYTE_TRANSPORT_HEADER={len(message)}")
+                print("ID_0x0001_OFFSETS_IN_MESSAGE=" +
                       (",".join(map(str, id1_offsets)) if id1_offsets else "none"))
                 print("PAYLOAD_NOT_LOGGED")
         writer.close()
