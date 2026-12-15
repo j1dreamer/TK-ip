@@ -30,6 +30,10 @@ Một phân tích độc lập tại `0x1000d0360` nhận diện chuỗi `&cente
 
 Đã giải quyết phần chọn dấu `/` bằng bảng indirect symbols của Mach-O: stub `0x1004013fc` là `std::string::rfind(char, size_t)`, `0x100401504` là constructor lấy substring, còn `0x100401480` là `append(const char*)`. Code truyền ký tự `/`, vị trí `npos`, lấy substring từ 0 đến vị trí tìm được cộng 1, rồi nối `auth.php`. Do đó với `ucloginproxy` dạng `https://host/loginproxy/login_query.php?...` không chứa dấu `/` trong query, URL suy ra là `https://host/loginproxy/auth.php`. Giá trị chứa `/` trong query có thể dẫn đến kết quả khác; chưa xác minh bằng runtime.
 
+**Điểm nghẽn handoff HTTPS (phân tích tĩnh):** `CAppPlatform::onLoginSuccess` tại `0x1001297b8` gọi `APPSDKHelper::httpGet` (`0x1001298bc`). Helper dựng URL từ `ucloginproxy` đã chọn rồi gọi `HttpGet` (`0x1000d058c`), triển khai qua `CHTTPDownloadFile::AnalyzeURL` (`0x1002b72cc`). Parser chỉ tìm literal `http://` (file offset `0x411905`) và khởi tạo port `80`; không thấy nhánh TLS/HTTPS trong HTTP client này. Vì vậy `ucloginproxy=https://...` hiện tại có khả năng làm hỏng bước handoff dù `/auth.php` HTTPS chạy qua `NSURLSession` thành công. Điều này phù hợp với capture chỉ có auth và không có `login_query.php`, nhưng cần kiểm chứng runtime sau khi xử lý.
+
+Không đổi handoff sang HTTP công khai: `sid` được dựng từ mật khẩu và nằm trong query. Cần dùng HTTPS-capable client trong IPA hoặc bọc HTTP trong VPN; chỉ sửa XML sang `http://` sẽ để lộ thông tin đăng nhập trên mạng nếu không có VPN.
+
 CFString URL có record tại file offset `0x538c40`, chiều dài lưu ở offset `0x538c58`. Script `retarget.py` xác nhận Mach-O, tìm đúng literal và record CFString, rồi cập nhật độ dài cùng nội dung. Kết quả phải ký lại và kiểm chứng trên iPhone. Việc vá URL không chứng minh các endpoint khác hoặc đăng nhập đã tương thích.
 
 Đối tượng: `ios-port/android-libs/libhpclient.so` từ APK Trung Quốc. Đây là bằng chứng tĩnh, chưa xác nhận rằng APK tiếng Việt và IPA sử dụng cùng phiên bản giao thức.
