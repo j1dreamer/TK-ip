@@ -4,18 +4,17 @@
 
 ## ● Xong
 
-- DB thử: login, tạo nhân vật, ghi/đọc lại blob PvE.
-- Đã map giao thức IPA và đường lưu PvE.
+- DB cô lập: login, tạo player; ghi/đọc lại 7 blob PvE qua kết nối mới.
+- Map bootstrap và lưu PvE của IPA.
 - Source đã lên GitHub.
 
 ## ◐ Đang làm
 
-- Route HTTPS: chưa thử qua IPA.
-- Đã viết DB PvE + encoder `0x12`; chưa nối listener/bootstrap.
-- PvE trận thật/relog; guard `0x26` chưa khép.
+- Guard `0x26`/20 byte, reply đúng `0x26`, lỗi `0x29`; field reply chưa rõ.
+- Listener Linux và bootstrap chưa chạy.
+- HTTPS, trận PvE thật và relog chưa thử qua IPA.
 
 ## ○ Còn lại
 
-- Gateway/game server Linux.
-- IPA vào sảnh, chơi PvE, lưu/tải lại.
-- Deploy VPS, APK và trang quản trị.
+- IPA đăng nhập, vào sảnh, chơi PvE và tải lại tiến trình.
+- Deploy server; sau đó APK và trang quản trị.

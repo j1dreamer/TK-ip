@@ -16,6 +16,8 @@ QUEST_DATA = 0x11
 PVE_DATA = 0x12
 TEAM_LIST = 0x14
 GUARD_PASSWORD = 0x26
+GUARD_PASSWORD_REPLY = 0x26
+GUARD_PASSWORD_WRONG = 0x29
 BATTLE_START = 0x32
 BATTLE_DATA = 0x33
 BATTLE_END = 0x3A
@@ -94,10 +96,72 @@ class BattleEndRequest:
     prefix: bytes = field(repr=False)
 
 
+@dataclass(frozen=True)
+class GuardPasswordRequest:
+    """The fixed-size IPA guard request; dword meanings remain opaque."""
+
+    selected_indices: tuple[int, int, int, int]
+    reserved: bytes = field(repr=False)
+    opaque_login_dword: int
+    opaque_client_dword: int
+    raw: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
+class GuardServerMessage:
+    """A guard reply ID with opaque bytes and observed success fields, if any."""
+
+    message_id: int
+    field_at_8: int | None
+    field_at_16: int | None
+    raw: bytes = field(repr=False)
+
+
 def _message_id(raw: bytes) -> int:
     if not isinstance(raw, (bytes, bytearray, memoryview)) or len(raw) < 2:
         raise ValueError('message must contain a 16-bit ID')
     return _U16.unpack_from(raw)[0]
+
+
+def decode_guard_password_request(raw: bytes) -> GuardPasswordRequest:
+    """Decode the observed 20-byte ID-0x26 request without guessing field meaning."""
+    if _message_id(raw) != GUARD_PASSWORD:
+        raise ValueError('unexpected guard-password request ID')
+    if len(raw) != 0x14:
+        raise ValueError('guard-password request must be 0x14 bytes')
+    indices = tuple(raw[2:6])
+    if any(index >= 48 for index in indices):
+        raise ValueError('guard-password index is outside the observed 0..47 range')
+    if len(set(indices)) != 4:
+        raise ValueError('guard-password indices must be distinct')
+    opaque_login_dword, = struct.unpack_from('<I', raw, 0x0C)
+    opaque_client_dword, = struct.unpack_from('<I', raw, 0x10)
+    return GuardPasswordRequest(
+        selected_indices=indices,
+        reserved=bytes(raw[6:8]),
+        opaque_login_dword=opaque_login_dword,
+        opaque_client_dword=opaque_client_dword,
+        raw=bytes(raw),
+    )
+
+
+def decode_guard_server_message(raw: bytes) -> GuardServerMessage:
+    """Decode the observed 0x26 success or 0x29 wrong-guard response shape.
+
+    The iOS success callback reads dwords at +8 and +0x10, so its packet must
+    cover those bytes. The values are returned without assigning semantics.
+    The wrong-guard callback does not read response fields in the traced path.
+    """
+    message_id = _message_id(raw)
+    if message_id == GUARD_PASSWORD_REPLY:
+        if len(raw) < 0x14:
+            raise ValueError('guard-password reply must cover the observed fields through byte 0x13')
+        field_at_8, = struct.unpack_from('<I', raw, 8)
+        field_at_16, = struct.unpack_from('<I', raw, 0x10)
+        return GuardServerMessage(message_id, field_at_8, field_at_16, bytes(raw))
+    if message_id == GUARD_PASSWORD_WRONG:
+        return GuardServerMessage(message_id, None, None, bytes(raw))
+    raise ValueError('unexpected guard-server message ID')
 
 
 def validate_bootstrap_message(raw: bytes) -> OpaqueServerMessage:

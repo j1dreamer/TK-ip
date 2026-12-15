@@ -30,7 +30,8 @@ procedurers and callbacks:
 | `0x12` | `GMM2C_PLAYER_PVEDATA` → `CGame::OnSmDataPVE` | process `0x10003fa08`; callback `0x10006325c` | PvE state; copies `0xa10` bytes from packet `+4` |
 | `0x14` | `GMM2C_TEAM_LIST` | process `0x10003fe58` | Team state |
 | `0x18` | `GMM2C_PLAYER_DATAOK` | constructor registration | Data-ready marker; callback/layout still needs tracing |
-| `0x26` | registered guard-response procedure | constructor call `0x100048af4`; callback `0x100038aa8` | Callback reads dwords at `+8` and `+0x10`; response schema/meaning remains unknown |
+| `0x26` | `GMM2C_PLAYER_LOGIN_GUARD_PWD::process` | constructor `0x100048af4`; process `0x1000476ac`; callback `0x100038aa8` | Guard reply path; callback reads dwords at `+8` and `+0x10`; field meanings remain unknown |
+| `0x29` | `GMM2C_GUARD_PWD_WRONG::process` | constructor `0x100048b20`; process `0x100047828`; callback `0x100038b00` | Wrong-guard response; sets client guard flag and clears loading |
 | `0x33` | `GMM2C_PLAYER_BATTLE` → `CBattle::OnSmBattle` | process `0x100040dd8`; callback `0x1000d2d88` | Battle presentation/state |
 | `0x3b` | `GMM2C_PLAYER_BATTLE_RESULT` → `CBattle::OnSmBattleResult` | process `0x1000410b8`; callback `0x1000d365c` | Battle outcome and result UI/state |
 
@@ -240,25 +241,48 @@ procedure object sets expected length to zero, mode to zero and type mask to
 bit 2. Its common validator checks that flag bit and skips length comparisons
 when expected length is zero, so it imposes no fixed/minimum packet length.
 
-More client-side evidence is now available. The ID-`0x26` registration object
-has an unconfigured expected length/mask in its constructor. `sendGuardPwd`
-has one direct caller at `0x1000da350`; its request `+0x0c..+0x0f` value is the
-low dword from an incoming buffer at `+0x4c`, while request `+0x10..+0x13`
-comes from client object `+0x4614`. The builder randomly selects four byte
-indices in `0..47`, writes them at `+2..+5`, and stores the packed selection
-at client `+0x3429`; the index meanings remain unknown. The send wrapper
-`0x10033cb6c` forwards the same 20-byte buffer/length pointer to a virtual
-transport method.
+The focused IPA trace is reproducible with
+`py -3 client-tools/gateway-next/trace-guard-flow.py ..\LOLTruyenKy_iOS_v14_FullScreen.ipa`
+from the repository root. `COtherServer::onClPlayerLogin` at `0x1001333a8`
+copies eight bytes from its incoming login message `+0x4c` into temporary
+`LoginClientInfo+0x6c`, then calls `PlayerFullData::setOnlineClient` at
+`0x100133430`. That method loads the dword at structure offset `+0x6c` and
+passes it to `sendGuardPwd` at `0x1000da350`. Thus request `+0x0c..+0x0f`
+comes from the low dword of the original login message at `+0x4c`. The request
+is ID `0x26`, exactly 20 bytes: four selected indices in `0..47` at `+2..+5`,
+bytes `+6..+7` not written by this builder, zero at `+8..+0xb`, the dword from
+login `+0x4c` at `+0xc..+0xf`, and client state at `+0x10..+0x13`. The client
+stores the packed random selection at `+0x3429`; index meanings and the other
+two values remain unknown.
+
+The client also registers incoming ID `0x26` at constructor call
+`0x100048af4`. Its vtable points to
+`GMM2C_PLAYER_LOGIN_GUARD_PWD::process` at `0x1000476ac`, which dispatches to
+`CLogin::OnL2CLoginGuardPwd` at `0x100038aa8`. The registration sets no fixed
+expected size. The callback unconditionally reads dwords at `+8` and `+0x10`,
+so a reply must contain at least 20 bytes for those reads to stay within the
+message. This is a memory-safe lower bound, not proof of the accepted minimum
+or of a successful reply schema. Reproduce these addresses with the trace
+script above; its artifact hash is checked against the supplied IPA.
+
+A separate incoming ID `0x29` is registered to
+`GMM2C_GUARD_PWD_WRONG::process` at `0x100047828`, which calls
+`CLogin::OnL2CWrongGuardPwd` at `0x100038b00`. That callback sets the client
+guard flag and clears loading without reading response fields. The IPA thus has
+distinct guard-success (`0x26`) and wrong-guard (`0x29`) receive paths. This
+identifies the response command IDs, but not the values required in a `0x26`
+reply or whether that reply alone starts the bootstrap.
 
 Receive callback `0x100038aa8` does not branch on response values. It copies
 the response dword at `+0x10` into a global field `+0x805c`, duplicates the
 dword at `+8` into client state `+0x10064`, calls a `login.loading` cleanup
 helper and clears client halfword `+0xf4`. This identifies state updates but
-does not establish success semantics, field meanings or the accepted minimum
-response length. A bounded scan found no direct reads of the two target state
-fields and no direct call from this callback to the bootstrap receiver; this
-does not rule out indirect use. Therefore the reply schema remains unresolved,
-and the static evidence does not prove this callback is a hard login gate.
+does not establish success semantics or field meanings. A bounded scan found
+no direct reads of the two target state fields and no direct call from this
+callback to the bootstrap receiver; this does not rule out indirect use. The
+callback itself is not shown to gate login. Separately, the legacy manager's
+successful ID-`0x27` guard path changes session state and calls startup
+serializer `0x443670`, so that manager path gates bootstrap on guard success.
 
 The manager-side helper at `0x4a8620` obtains the current session using values
 from `NetInfo+0x10040` and `+0x10044`, checks a session state byte at `+0x37`,
@@ -269,6 +293,10 @@ the range `0..47`, and compares the corresponding server byte from
 `+0x14..+0x17`. On success it transitions state via `0x459560(..., 3)` and
 calls startup serializer `0x443670` with a dword read at request `+0x18`;
 failure follows the error path through `0x45a850`.
+That legacy failure helper initializes response ID `0x03` and submits a
+`0x18`-byte packet through manager send helper `0x4a5ff0`. This differs from the
+IPA's registered wrong-guard response ID `0x29`; no mapping between those
+responses is present in the examined code.
 
 The pointer base is now reconciled: manager dispatcher `0x100151e0` loads the
 ID from the inner payload and passes that same pointer to the registered
@@ -280,7 +308,12 @@ These are out-of-bounds for the declared request, in addition to the exact ID
 mismatch. No frame adjustment or simple ID alias reconciles this build pair.
 The Linux server must implement the IPA's actual 20-byte `0x26` flow from its
 client-side semantics; it must not call the old helper against this payload.
-The client's `arg`/state meanings and the required `0x26` reply remain unknown.
+The client's `arg`/state meanings and required `0x26` reply-field values remain
+unknown. Static code identifies `0x26` as the client's successful guard-reply
+path and `0x29` as its wrong-guard path, but does not establish whether a
+20-byte zero-filled `0x26` reply is accepted or whether it alone starts the
+bootstrap. The old manager's failure response is ID `0x03`, so its success and
+failure packet sequence cannot be copied as-is for this IPA.
 
 ## Implementation status implied by this map
 
