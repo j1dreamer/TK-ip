@@ -80,6 +80,14 @@ two later MySQL client connections read back the expected lengths and first
 byte signatures. The test cleaned up the synthetic rows. The SQL definition
 itself was not included in the pasted output.
 
+The operator also supplied `SHOW CREATE TABLE hp_game_head.t_player_pve` from
+the isolated restore. It confirms `LEVEL_SCORE`, `TOKEN`, and `COMBOSK` are
+`TINYBLOB`, while `STAT_ONCE`, `STAT_DAILY`, `STAT_WEEKLY`, and `STAT_MARKET`
+are `BLOB`. These types match the recovered widths: 160/64/64 bytes for the
+tiny blobs and 632/632/644/644 bytes for the blobs. This confirms the schema
+can hold the mapped values; it does not prove the live server's save or load
+path is connected.
+
 ## Limits
 
 This corrects the earlier flag attribution: `+0x456b` is the activity update;

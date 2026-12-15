@@ -42,6 +42,24 @@ The legacy manager's startup serializer at `0x443670` sends `0x04` (length
 and PvE receiver registrations above. This is strong static cross-correlation;
 it does not prove the app's startup callback ordering or live acceptance.
 
+### DATAOK callback
+
+The IPA's `GMM2C_PLAYER_DATAOK::process` is at `0x10003ffb8` and calls
+`CGame::OnSmDataOk` at `0x10006337c` on its accepted path. In the callback,
+the incoming payload pointer is not dereferenced; the callback instead updates
+game state and runs UI/setup helpers. The generic procedural wrapper still
+checks message metadata and length before dispatch, so this does **not** prove
+that an ID-only (`0x18 00`) message is accepted. The configured length and
+message-type mask are not yet recovered. The static disassembly can be
+reproduced with:
+
+```powershell
+py -3 client-tools/gateway-next/trace-ios-dataok.py ..\LOLTruyenKy_iOS_v14_FullScreen.ipa
+```
+
+This narrows the callback semantics but does not establish that `0x18` alone
+completes bootstrap or makes the live client enter the lobby.
+
 No `0x112` registration was found in the scanned iOS initialization
 registrations. That bounded search does not rule out registration elsewhere.
 The conditional manager `0x112` send is not yet explained.

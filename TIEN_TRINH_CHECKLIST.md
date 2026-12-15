@@ -4,14 +4,14 @@
 
 ## ● Xong
 
-- DB cô lập: login, tạo player; ghi/đọc lại 7 blob PvE qua kết nối mới.
+- DB cô lập: login/player; schema và ghi/đọc lại 7 blob PvE qua kết nối mới.
 - Map login/guard, bootstrap và lưu PvE IPA.
 - Source đã lên GitHub.
 
 ## ◐ Đang làm
 
 - Guard `0x26`/20 byte, reply đúng `0x26`, lỗi `0x29`; field reply chưa rõ.
-- Listener Linux và bootstrap chưa chạy.
+- `DATAOK` callback đã map; độ dài gói và listener/bootstrap chưa rõ/chưa chạy.
 - HTTPS, trận PvE thật và relog chưa thử qua IPA.
 
 ## ○ Còn lại
