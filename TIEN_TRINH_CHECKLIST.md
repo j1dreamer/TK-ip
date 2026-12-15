@@ -8,6 +8,8 @@
 - VPS trả server list qua HTTP `:80`; IPA đã thấy server.
 - `patch.xml` và `notice.txt` trả HTTP 200.
 - Hai file `.rvp` trả đúng kích thước và CRC trong manifest.
+- Service handoff Linux chạy ở loopback; truy vấn giả tới MySQL trả `error=2` đúng nhánh từ chối.
+- Route Caddy cho `/auth.php` và `login_query.php` đã được thêm, validate và reload.
 - Người dùng báo auth log có user/pass và `log ok`.
 - Source đã lên GitHub.
 
@@ -17,7 +19,7 @@
 - `ttyx-wine-core.service` đã tắt; hiện chưa có gateway/game server Linux chạy ở `8902`.
 - Capture lúc thử IPA ghi nhận 0 packet tới `8902`.
 - Handoff `login_query.php` trả `error=2` với centerType giả. Script gốc `a4399` xác thực SID qua dịch vụ 4399 bên ngoài, khác đăng nhập tài khoản/mật khẩu trực tiếp.
-- Đã chuẩn bị route handoff Linux kiểm tra tài khoản nội bộ; chưa deploy hoặc xác minh bằng IPA.
+- Xác minh route HTTPS công khai và thử lại IPA; capture xem client đã tới `8902` chưa.
 - Connect: map tĩnh `0xda`→`0xdb`→`0xdc`→`0xdd`; chiều `0xdd` chưa rõ.
 - Login/guard/bootstrap chưa chạy qua IPA đến sảnh.
 - Gateway gốc: cổng `8902`, dùng DLL N3; framing/mã hóa chưa xác minh.
