@@ -17,9 +17,19 @@ import sys
 path = Path(sys.argv[1])
 text = path.read_text(encoding='utf-8')
 marker = re.search(r'(?m)^([ \t]*)handle @clientRoutes \{', text)
-
-if '@ipaIdentityHandoff path ' in text:
-    print('Identity handoff route already exists.')
+route_lines = list(re.finditer(r'(?m)^([ \t]*)@ipaIdentityHandoff path .*$', text))
+if len(route_lines) > 1:
+    print('Multiple identity handoff matchers found; no change made.', file=sys.stderr)
+    raise SystemExit(1)
+if route_lines:
+    match = route_lines[0]
+    desired = match.group(1) + '@ipaIdentityHandoff path /login_query.php /loginproxy/login_query.php'
+    if text[match.start():match.end()] == desired:
+        print('Identity handoff route already exists.')
+    else:
+        text = text[:match.start()] + desired + text[match.end():]
+        path.write_text(text, encoding='utf-8')
+        print('Updated Caddy to leave auth and registration routes on the existing backend.')
 elif not marker:
     print('Could not find the client route insertion point; no change made.', file=sys.stderr)
     raise SystemExit(1)
@@ -27,8 +37,7 @@ else:
     indent = marker.group(1)
     nested = indent + '    '
     block = (
-        f'{indent}@ipaIdentityHandoff path /auth.php /login_query.php '
-        '/loginproxy/auth.php /loginproxy/login_query.php\n'
+        f'{indent}@ipaIdentityHandoff path /login_query.php /loginproxy/login_query.php\n'
         f'{indent}handle @ipaIdentityHandoff {{\n'
         f'{nested}reverse_proxy 127.0.0.1:8444\n'
         f'{indent}}}\n\n'
