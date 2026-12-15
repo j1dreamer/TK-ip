@@ -1,0 +1,20 @@
+[Unit]
+Description=Private Linux identity and IPA login handoff
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/loltk/linux-server
+EnvironmentFile=/etc/loltk/identity.env
+ExecStart=/bin/sh /opt/loltk/linux-server/deploy/run-identity-handoff.sh
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

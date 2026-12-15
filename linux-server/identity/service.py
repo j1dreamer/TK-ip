@@ -1,4 +1,4 @@
-"""Experimental HTTPS endpoint for IPA-shaped identity requests.
+"""Experimental HTTP or HTTPS endpoint for IPA-shaped identity requests.
 
 The SQLite and legacy-MySQL backends have separate limits documented alongside
 their implementations; neither establishes full IPA compatibility.
@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import os
 import secrets
 import sqlite3
@@ -101,14 +102,18 @@ class _QuietHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
 
 
-def create_server(database: str, cert_file: str, key_file: str,
-                  host: str = '127.0.0.1', port: int = 8443) -> ThreadingHTTPServer:
-    return create_server_for_store(IdentityStore(database), cert_file, key_file, host, port)
+def create_server(database: str, cert_file: str | None = None,
+                  key_file: str | None = None,
+                  host: str = '127.0.0.1', port: int = 8443, *,
+                  tls: bool = True) -> ThreadingHTTPServer:
+    return create_server_for_store(IdentityStore(database), cert_file, key_file,
+                                   host, port, tls=tls)
 
 
-def create_server_for_store(store, cert_file: str, key_file: str,
+def create_server_for_store(store, cert_file: str | None, key_file: str | None,
                             host: str = '127.0.0.1', port: int = 8443, *,
-                            game_proxy_center_types: frozenset[str] = frozenset()
+                            game_proxy_center_types: frozenset[str] = frozenset(),
+                            tls: bool = True
                             ) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
         server_version = 'IdentityService'
@@ -118,7 +123,7 @@ def create_server_for_store(store, cert_file: str, key_file: str,
             target = urlsplit(self.path)
             # /a is the compact fallback patched into the fixed-size IPA
             # CFString. The selected-server path remains /loginproxy/auth.php.
-            if target.path in ('/a', '/loginproxy/auth.php'):
+            if target.path in ('/a', '/auth.php', '/loginproxy/auth.php'):
                 try:
                     status, message = dispatch(store, target.query)
                 except Exception:
@@ -126,7 +131,7 @@ def create_server_for_store(store, cert_file: str, key_file: str,
                     status, message = 4, 'Authentication service unavailable'
                 self._send_auth(status, message)
                 return
-            if target.path == '/loginproxy/login_query.php':
+            if target.path in ('/login_query.php', '/loginproxy/login_query.php'):
                 if not game_proxy_center_types:
                     self._send_proxy(503, b'error=3;')
                     return
@@ -166,29 +171,46 @@ def create_server_for_store(store, cert_file: str, key_file: str,
             return
 
     server = _QuietHTTPServer((host, port), Handler)
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.minimum_version = ssl.TLSVersion.TLSv1_2
-    context.load_cert_chain(certfile=cert_file, keyfile=key_file)
-    server.socket = context.wrap_socket(server.socket, server_side=True)
+    if tls:
+        if not cert_file or not key_file:
+            raise ValueError('TLS requires both certificate and key files')
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.load_cert_chain(certfile=cert_file, keyfile=key_file)
+        server.socket = context.wrap_socket(server.socket, server_side=True)
     return server
 
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description='IPA-shaped standalone HTTPS identity service')
+    parser = argparse.ArgumentParser(description='IPA-shaped identity service')
     parser.add_argument('--backend', choices=('sqlite-test', 'legacy-mysql-test'),
                         default='sqlite-test')
     parser.add_argument('--database')
     parser.add_argument('--mysql-options')
+    parser.add_argument('--mysql-socket',
+                        help='Unix socket path; overrides host/socket values from the client options file')
     parser.add_argument('--enable-game-proxy', action='store_true',
                         help='enable the IPA login_query.php handoff for the legacy MySQL backend')
     parser.add_argument('--allow-center-type', action='append', default=[],
                         help='allowed IPA centerType; may be repeated and is required with --enable-game-proxy')
-    parser.add_argument('--cert', required=True)
-    parser.add_argument('--key', required=True)
+    parser.add_argument('--cert')
+    parser.add_argument('--key')
+    parser.add_argument('--http', action='store_true',
+                        help='serve plain HTTP; allowed only on a loopback IP behind a TLS proxy')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8443)
     args = parser.parse_args()
+    if args.http:
+        try:
+            if not ipaddress.ip_address(args.host).is_loopback:
+                parser.error('--http requires a loopback IP address such as 127.0.0.1')
+        except ValueError:
+            parser.error('--http requires a literal loopback IP address such as 127.0.0.1')
+        if args.cert or args.key:
+            parser.error('--cert and --key cannot be used with --http')
+    elif not args.cert or not args.key:
+        parser.error('--cert and --key are required unless --http is selected')
     if args.enable_game_proxy:
         if args.backend != 'legacy-mysql-test':
             parser.error('--enable-game-proxy requires --backend legacy-mysql-test')
@@ -214,15 +236,24 @@ def main():
             parser.error('MySQL options file must be mode 600 or stricter')
 
         def connect_mysql():
-            return pymysql.connect(read_default_file=str(options_file),
-                                   read_default_group='client', autocommit=True,
-                                   connect_timeout=5, read_timeout=5, write_timeout=5)
+            connection_options = {
+                'read_default_file': str(options_file),
+                'read_default_group': 'client',
+                'autocommit': True,
+                'connect_timeout': 5,
+                'read_timeout': 5,
+                'write_timeout': 5,
+            }
+            if args.mysql_socket:
+                connection_options['unix_socket'] = args.mysql_socket
+            return pymysql.connect(**connection_options)
 
         from .legacy_mysql import LegacyMySQLLoginStore
         store = LegacyMySQLLoginStore(connect_mysql)
     server = create_server_for_store(
         store, args.cert, args.key, args.host, args.port,
-        game_proxy_center_types=frozenset(args.allow_center_type))
+        game_proxy_center_types=frozenset(args.allow_center_type),
+        tls=not args.http)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

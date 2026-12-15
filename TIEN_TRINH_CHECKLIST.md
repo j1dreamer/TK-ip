@@ -16,7 +16,8 @@
 - IPA timeout sau auth; probe cổng `8902` không thấy client kết nối.
 - `ttyx-wine-core.service` đã tắt; hiện chưa có gateway/game server Linux chạy ở `8902`.
 - Capture lúc thử IPA ghi nhận 0 packet tới `8902`.
-- Phân biệt auth JSON với handoff `login_query.php`; xác minh phản hồi trước bước game TCP.
+- Handoff `login_query.php` trả `error=2` với centerType giả. Script gốc `a4399` xác thực SID qua dịch vụ 4399 bên ngoài, khác đăng nhập tài khoản/mật khẩu trực tiếp.
+- Đã chuẩn bị route handoff Linux kiểm tra tài khoản nội bộ; chưa deploy hoặc xác minh bằng IPA.
 - Connect: map tĩnh `0xda`→`0xdb`→`0xdc`→`0xdd`; chiều `0xdd` chưa rõ.
 - Login/guard/bootstrap chưa chạy qua IPA đến sảnh.
 - Gateway gốc: cổng `8902`, dùng DLL N3; framing/mã hóa chưa xác minh.
