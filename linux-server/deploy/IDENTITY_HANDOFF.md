@@ -56,10 +56,11 @@ handle @ipaIdentityHandoff {
 The repository helper `sh deploy/enable-identity-handoff-caddy.sh` inserts the
 public HTTPS auth route before the existing catch-all, backs up the current
 site file, validates Caddy, and reloads it. The IPA v14 handoff downloader
-appears to accept only `http://`; because its `sid` may contain the password,
-do not expose that handoff on public HTTP. Use
-[`WIREGUARD_HANDOFF.md`](WIREGUARD_HANDOFF.md) for the private route and server
-list configuration. Registration continues to use the public HTTPS auth route
+appears to accept only `http://`. Public HTTP is not the secure default because
+`sid` may contain the password. The operator has explicitly chosen this
+temporary route to prioritize the game connection; see
+[`PUBLIC_HTTP_HANDOFF.md`](PUBLIC_HTTP_HANDOFF.md). The WireGuard alternative
+remains available. Registration continues to use the public HTTPS auth route
 and the same MySQL database.
 This route does not implement the native game gateway on port `8902`, player
 bootstrap, battle, lobby, or PvE services.

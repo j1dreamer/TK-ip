@@ -12,7 +12,8 @@ parser.add_argument('--host', required=True, help='game endpoint DNS name or IPv
 parser.add_argument('--web-origin', required=True, help='public HTTP(S) origin including port if needed')
 parser.add_argument('--gateway-port', type=int, default=8902)
 parser.add_argument('--patch-url', required=True, help='verified patch manifest URL for the target client')
-parser.add_argument('--handoff-url', help='IPA handoff URL; plain HTTP is accepted only for a private IPv4 address (for example, a WireGuard address)')
+parser.add_argument('--handoff-url', help='IPA handoff URL; public HTTP requires the explicit --allow-public-http-handoff flag')
+parser.add_argument('--allow-public-http-handoff', action='store_true', help='allow plaintext handoff to a public address; the IPA may send sid in the query string')
 parser.add_argument('--name', default='Máy chủ riêng')
 parser.add_argument('--area', default='Việt Nam')
 parser.add_argument('--output', required=True, type=Path)
@@ -38,14 +39,27 @@ if args.handoff_url:
             handoff.username or handoff.password or handoff.query or handoff.fragment or
             handoff.path.rstrip('/') != '/loginproxy/login_query.php'):
         parser.error('handoff-url must end in /loginproxy/login_query.php and have no credentials, query, or fragment')
+    public_http_handoff = False
     if handoff.scheme == 'http':
         try:
             handoff_address = ipaddress.IPv4Address(handoff.hostname)
         except ValueError:
-            parser.error('plain HTTP handoff requires a private IPv4 address, such as a WireGuard IP')
-        if not handoff_address.is_private or handoff_address.is_loopback or handoff_address.is_link_local:
-            parser.error('plain HTTP handoff requires a private, non-loopback IPv4 address')
+            if not args.allow_public_http_handoff:
+                parser.error('plain HTTP handoff requires a private IPv4 address unless --allow-public-http-handoff is specified')
+            public_http_handoff = True
+        else:
+            is_private_endpoint = (handoff_address.is_private and not handoff_address.is_loopback
+                                   and not handoff_address.is_link_local)
+            if not is_private_endpoint:
+                if not args.allow_public_http_handoff:
+                    parser.error('public HTTP handoff requires --allow-public-http-handoff')
+                public_http_handoff = True
+    elif args.allow_public_http_handoff:
+        parser.error('--allow-public-http-handoff applies only to an HTTP handoff URL')
 else:
+    if args.allow_public_http_handoff:
+        parser.error('--allow-public-http-handoff requires an explicit --handoff-url')
+    public_http_handoff = False
     handoff_url = base + '/loginproxy/login_query.php?sid=%s&userId=%s&centerType=%s'
 if args.output.exists():
     parser.error('output already exists')
@@ -61,3 +75,5 @@ ET.indent(root)
 with args.output.open('xb') as output:
     ET.ElementTree(root).write(output, encoding='utf-8', xml_declaration=True)
 print('Generated', args.output)
+if public_http_handoff:
+    print('WARNING: public HTTP handoff may expose sid and account credentials.')

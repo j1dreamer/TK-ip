@@ -12,8 +12,7 @@
 ## ◐ Đang xử lí
 
 - Handoff: IPA có vẻ chỉ phân tích `http://`, XML đang trỏ `https://`.
-- Không đổi handoff sang HTTP công khai: `sid` có thể chứa mật khẩu.
-- Đã chuẩn bị cấu hình handoff và game qua WireGuard; chưa deploy lên VPS.
+- Theo yêu cầu hiện tại, chuyển handoff sang HTTP công khai; chưa deploy lên VPS.
 
 ## ○ Chưa làm
 
@@ -22,4 +21,4 @@
 - Tương thích guard: IPA gửi ID `0x26`/20 byte; binary server cũ đăng ký ID `0x27` và đọc vượt kích thước đó.
 - Build, ký và cài IPA mới; xác minh bằng capture tới cổng game.
 
-**Trạng thái:** chưa có IPA chơi được; chưa có lệnh deploy hoàn chỉnh.
+**Trạng thái:** chưa có IPA chơi được; gateway Linux `8902` chưa có.

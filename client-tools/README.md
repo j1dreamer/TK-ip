@@ -11,7 +11,7 @@ Hai file đầu ra chưa ký và chưa dùng được để cài trực tiếp. 
 
 `linux-server/identity/service.py` hiện có hai route JSON `/loginproxy/auth.php` và `/a`, cùng route text `/loginproxy/login_query.php`. Route game-proxy tắt mặc định; chỉ bật với legacy MySQL backend và danh sách `centerType` cho phép. Đây là phần identity/handoff, chưa phải gateway/game server hoàn chỉnh và chưa chứng minh IPA vào sảnh hoặc chơi được.
 
-IPA v14's handoff HTTP parser appears to accept `http://` only. Since its `sid` may contain the password, use the private WireGuard route documented in `linux-server/deploy/WIREGUARD_HANDOFF.md`; do not point it at public HTTP.
+IPA v14's handoff parser appears to accept `http://` only. The safer option is the WireGuard route in `linux-server/deploy/WIREGUARD_HANDOFF.md`. The operator has also authorized a temporary public HTTP handoff; that route may expose `sid` and is documented in `linux-server/deploy/PUBLIC_HTTP_HANDOFF.md`.
 
 APK còn chứa URL của SDK Soha, dịch vụ đăng nhập và thanh toán trong `classes.dex`; script hiện không chỉnh chúng. Chưa xác định đường code thực sự gọi mọi URL đó.
 
