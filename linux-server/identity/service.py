@@ -129,15 +129,28 @@ def create_server_for_store(store, cert_file: str | None, key_file: str | None,
                 except Exception:
                     # Request targets contain the plaintext password.
                     status, message = 4, 'Authentication service unavailable'
+                action = 'unknown'
+                for part in target.query.split('&'):
+                    key, separator, value = part.partition('=')
+                    if separator and key == 'action':
+                        action = value[:16]
+                        break
+                print(f'identity_access path={target.path} action={action} code={status}',
+                      flush=True)
                 self._send_auth(status, message)
                 return
             if target.path in ('/login_query.php', '/loginproxy/login_query.php'):
                 if not game_proxy_center_types:
+                    print(f'identity_access path={target.path} route=game_proxy disabled',
+                          flush=True)
                     self._send_proxy(503, b'error=3;')
                     return
                 body = handle_game_proxy_query(
                     store, target.query,
                     allowed_center_types=game_proxy_center_types)
+                result = body.split(b';', 1)[0].decode('ascii', errors='replace')
+                print(f'identity_access path={target.path} route=game_proxy result={result}',
+                      flush=True)
                 self._send_proxy(200, body)
                 return
             self._send_auth(404, 'Not found')
@@ -166,8 +179,8 @@ def create_server_for_store(store, cert_file: str | None, key_file: str | None,
             self.wfile.write(body)
 
         def log_message(self, _format, *args):
-            # BaseHTTPRequestHandler would log request targets, which contain
-            # the password query parameter. Never write requests to logs.
+            # The access lines above omit query strings because auth URLs carry
+            # plaintext credentials and handoff URLs carry SIDs.
             return
 
     server = _QuietHTTPServer((host, port), Handler)

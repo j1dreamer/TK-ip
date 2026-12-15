@@ -54,6 +54,8 @@ actual IPA. The recovered MySQL instance on the VPS is an isolated test copy,
 not a production database. Do not point a public IPA at this service until the
 gateway is complete and the full login flow has been captured and verified.
 
-The service suppresses request logging and sends `no-store` headers. It binds
-to loopback by default, has no rate limiting or password recovery, and is not a
-production-ready account service.
+The service emits a sanitized `identity_access` line with the route, auth
+action, and result code. It never logs query strings, usernames, passwords, or
+SIDs. The HTTP server's default request logger remains disabled. It sends
+`no-store` headers and binds to loopback by default; it has no rate limiting or
+password recovery and is not a production-ready account service.
