@@ -11,7 +11,8 @@
 
 ## ◐ Đang làm
 
-- Đưa patch `2.4.63` vào patch store của VPS và thêm entry vào `/patch/patch.xml`.
+- Patch `2.4.63` đã có trên VPS và trong manifest; endpoint file trả 404 do route API thiếu allowlist.
+- Thêm `2.4.63` vào allowlist, build lại `route_api`, xác minh tải được đúng SHA-256.
 - Khởi động lại IPA để kiểm tra tên ở đội trưởng, rương và màn ải.
 
 ## ○ Chưa làm
@@ -19,4 +20,4 @@
 - Chưa thêm viền đen/thu nhỏ vùng game cho Dynamic Island. IPA hiện có là binary; `ios-port/ios-app` chỉ là prototype, không có mã nguồn giao diện/engine của game để sửa vùng vẽ và tọa độ chạm.
 - Chưa xác nhận hoàn tất PvE trên server.
 
-**Tiếp theo:** xác định mount/path của `backend-game_http-1`, deploy patch và cập nhật manifest.
+**Tiếp theo:** chạy `linux-server/deploy/install-hero-name-patch.sh` trên VPS, rồi force-close/mở lại IPA để tải patch và xác minh tên tướng.
