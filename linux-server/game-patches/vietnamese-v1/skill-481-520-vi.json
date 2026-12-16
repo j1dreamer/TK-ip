@@ -1,0 +1,244 @@
+{
+  "entries": [
+    {
+      "index": 481,
+      "id": "606",
+      "name": "Lưỡi kiếm rune",
+      "desc": ""
+    },
+    {
+      "index": 482,
+      "id": "610",
+      "name": "Đòn đánh thường",
+      "desc": ""
+    },
+    {
+      "index": 483,
+      "id": "611",
+      "name": "Cú đánh chấn động",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công hoặc dùng kỹ năng có xác suất gây đóng băng kẻ địch trong chốc lát"
+    },
+    {
+      "index": 484,
+      "id": "616",
+      "name": "Đóng băng",
+      "desc": ""
+    },
+    {
+      "index": 485,
+      "id": "612",
+      "name": "Cắn xé mùa đông",
+      "desc": "\\ce0dfdcKích hoạt băng trong khiên, gây \\n\\ce28a0dsát thương phép\\ce0dfdc lên kẻ địch, gây thêm sát thương chuẩn theo phần trăm máu bản thân\\ce0dfdc và giảm tốc độ đánh"
+    },
+    {
+      "index": 486,
+      "id": "617",
+      "name": "Giảm tốc độ đánh",
+      "desc": "Giảm tốc độ đánh"
+    },
+    {
+      "index": 487,
+      "id": "613",
+      "name": "Đứng lên bảo vệ",
+      "desc": "\\ce0dfdcĐã đến lúc đứng lên bảo vệ đồng minh, tăng \\c47bfe2giáp\\ce0dfdc và \\ce28a0dkháng phép\\ce0dfdc cho đồng đội, đồng thời gây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 488,
+      "id": "618",
+      "name": "Tăng giáp và kháng phép",
+      "desc": ""
+    },
+    {
+      "index": 489,
+      "id": "614",
+      "name": "Bất khả xâm phạm",
+      "desc": "\\ce0dfdcKích hoạt sức mạnh chiếc khiên, dựng tường chắn trước bản thân và đồng minh để giảm sát thương sắp phải nhận"
+    },
+    {
+      "index": 490,
+      "id": "619",
+      "name": "Tường khiên của Braum",
+      "desc": ""
+    },
+    {
+      "index": 491,
+      "id": "615",
+      "name": "Khe nứt băng hà",
+      "desc": "\\ce0dfdcDùng khiên đập mạnh xuống đất, hất tung mọi kẻ địch trên đường thẳng phía trước, gây \\ce28a0dsát thương phép\\ce0dfdc và đóng băng chúng"
+    },
+    {
+      "index": 492,
+      "id": "620",
+      "name": "Đòn đánh thường",
+      "desc": ""
+    },
+    {
+      "index": 493,
+      "id": "621",
+      "name": "Khoái cảm tội lỗi",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công có xác suất tăng mạnh tốc độ đánh và hút máu vật lý"
+    },
+    {
+      "index": 494,
+      "id": "628",
+      "name": "Khoái cảm tội lỗi (thật)",
+      "desc": "【Bị động】Khi tấn công có xác suất tăng tốc độ đánh và hút máu vật lý"
+    },
+    {
+      "index": 495,
+      "id": "622",
+      "name": "Khúc giao hưởng súng đạn",
+      "desc": "\\ce0dfdcDùng súng Pow-Pow và Fishbones bắn kẻ địch gần nhất, gây \\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 496,
+      "id": "623",
+      "name": "Sóng điện từ chấn động",
+      "desc": "\\ce0dfdcBắn ra một luồng sóng chấn động, gây \\c47bfe2sát thương vật lý\\ce0dfdc và sát thương điện từ, đồng thời câm lặng mục tiêu trúng đòn"
+    },
+    {
+      "index": 497,
+      "id": "626",
+      "name": "Sát thương điện từ",
+      "desc": ""
+    },
+    {
+      "index": 498,
+      "id": "627",
+      "name": "Mất máu theo thời gian",
+      "desc": ""
+    },
+    {
+      "index": 499,
+      "id": "624",
+      "name": "Lựu đạn bẫy lửa",
+      "desc": "\\ce0dfdcNém lựu đạn bẫy, phát nổ khi chạm kẻ địch, trói chân chúng và gây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 500,
+      "id": "625",
+      "name": "Tên lửa tử thần",
+      "desc": "\\ce0dfdcBắn nhiều tên lửa vào khu vực mục tiêu, gây \\ce2c62bsát thương chuẩn"
+    },
+    {
+      "index": 501,
+      "id": "629",
+      "name": "Tăng chí mạng và sát thương chí mạng",
+      "desc": ""
+    },
+    {
+      "index": 502,
+      "id": "630",
+      "name": "Đòn đánh thường",
+      "desc": ""
+    },
+    {
+      "index": 503,
+      "id": "631",
+      "name": "Lướt trên sóng",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công hoặc dùng kỹ năng có xác suất tăng mạnh tỉ lệ né của bản thân và bỏ qua né tránh của địch"
+    },
+    {
+      "index": 504,
+      "id": "636",
+      "name": "Lướt trên sóng (né tránh)",
+      "desc": ""
+    },
+    {
+      "index": 505,
+      "id": "632",
+      "name": "Ngục bong bóng xanh",
+      "desc": "\\ce0dfdcPhóng ba bong bóng lớn vào kẻ địch, gây \\ce28a0dsát thương phép\\ce0dfdc và làm choáng"
+    },
+    {
+      "index": 506,
+      "id": "633",
+      "name": "Thủy triều xung kích",
+      "desc": "\\ce0dfdcPhóng dòng nước luân chuyển giữa các kẻ địch, gây \\ce28a0dsát thương phép\\ce0dfdc; sát thương giảm dần ở mỗi mục tiêu tiếp theo"
+    },
+    {
+      "index": 507,
+      "id": "639",
+      "name": "Giảm tỉ lệ chí mạng",
+      "desc": "Giảm tỉ lệ chí mạng"
+    },
+    {
+      "index": 508,
+      "id": "634",
+      "name": "Ân huệ thủy triều",
+      "desc": "\\ce0dfdcHồi máu cho bản thân và đồng minh yếu nhất, tăng \\c47bfe2giáp\\ce0dfdc cùng \\ce28a0dkháng phép\\ce0dfdc toàn đội; có xác suất giúp một số đồng minh né \\c47bfe2sát thương vật lý\\ce0dfdc. Nếu chỉ hồi máu cho bản thân, hiệu quả tăng gấp đôi"
+    },
+    {
+      "index": 509,
+      "id": "637",
+      "name": "Nami tăng giáp",
+      "desc": ""
+    },
+    {
+      "index": 510,
+      "id": "638",
+      "name": "Nami tăng kháng phép",
+      "desc": ""
+    },
+    {
+      "index": 511,
+      "id": "635",
+      "name": "Tiếng gầm sóng dữ",
+      "desc": "\\ce0dfdcSóng biển dữ dội hất tung kẻ địch trên đường đi, gây \\ce28a0dsát thương phép\\ce0dfdc và làm chúng đóng băng trong chốc lát"
+    },
+    {
+      "index": 512,
+      "id": "640",
+      "name": "Đòn đánh thường",
+      "desc": ""
+    },
+    {
+      "index": 513,
+      "id": "641",
+      "name": "Hút linh hồn",
+      "desc": "\\ce0dfdc【Bị động】Nhận hút máu phép; sát thương phép của cô ấy hồi lại một phần máu"
+    },
+    {
+      "index": 514,
+      "id": "642",
+      "name": "Trói buộc bóng tối",
+      "desc": "\\ce0dfdcPhóng ngẫu nhiên một quả cầu phép bóng tối vào kẻ địch, gây \\ce28a0dsát thương phép\\ce0dfdc và câm lặng mục tiêu trong chốc lát"
+    },
+    {
+      "index": 515,
+      "id": "4401",
+      "name": "Tăng tốc độ đánh bản thân 25%",
+      "desc": ""
+    },
+    {
+      "index": 516,
+      "id": "643",
+      "name": "Năng lượng bùng nổ",
+      "desc": "\\ce0dfdcKích nổ kẻ địch gần nhất, gây \\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 517,
+      "id": "644",
+      "name": "Năng lượng bùng nổ",
+      "desc": "\\ce0dfdcKích nổ kẻ địch gần nhất, gây \\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 518,
+      "id": "645",
+      "name": "Năng lượng bùng nổ",
+      "desc": "\\ce0dfdcKích nổ kẻ địch gần nhất, gây \\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 519,
+      "id": "650",
+      "name": "Đòn đánh thường",
+      "desc": ""
+    },
+    {
+      "index": 520,
+      "id": "651",
+      "name": "Khế ước máu",
+      "desc": "\\ce0dfdc【Bị động】Tăng máu và \\ce28a0dsát thương phép"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "314": {
+    "name": "Rương Hồn Ngộ Không",
+    "desc": "Mở nhận tướng Ngộ Không 3 sao hoặc 1 Mảnh Hồn Ngộ Không!"
+  },
+  "511": {
+    "name": "Rương Bí Thuật Ánh Sáng",
+    "desc": "Có thể mở nhận 1 Nguồn Ánh Sáng hoặc 5 Mảnh Bí Thuật. Hết hạn: 12:00 ngày 25/09/2015."
+  },
+  "548": {
+    "name": "Găng Tay Hoàn Mỹ"
+  },
+  "549": {
+    "name": "Kẻ Thu Hoạch"
+  },
+  "550": {
+    "name": "Giáp Bá Vương"
+  },
+  "551": {
+    "name": "Tiếng Vọng Hư Không"
+  },
+  "552": {
+    "name": "Kiếm Long Uyên"
+  },
+  "553": {
+    "name": "Kiếm Bích Thủy"
+  },
+  "554": {
+    "name": "Kẻ Rút Máu"
+  },
+  "555": {
+    "name": "Chùy Dời Núi"
+  },
+  "556": {
+    "name": "Phách Băng Tinh"
+  },
+  "557": {
+    "name": "Rìu Khai Sơn"
+  },
+  "558": {
+    "name": "Đao Khai Thiên"
+  },
+  "559": {
+    "name": "Mũ Pháp Sư"
+  },
+  "560": {
+    "name": "Thương Thiêu Hồn"
+  },
+  "561": {
+    "name": "Đao Vô Cực"
+  },
+  "562": {
+    "name": "Quạt Lăng Phong"
+  },
+  "563": {
+    "name": "Rìu Phá Hồn"
+  },
+  "564": {
+    "name": "Lõi Bất Tường"
+  },
+  "565": {
+    "name": "Đàn Đạp Sóng"
+  },
+  "608": {
+    "name": "Bản Vẽ Găng Tay Hoàn Mỹ"
+  },
+  "609": {
+    "name": "Bản Vẽ Kẻ Thu Hoạch"
+  },
+  "610": {
+    "name": "Bản Vẽ Giáp Bá Vương"
+  },
+  "611": {
+    "name": "Bản Vẽ Tiếng Vọng Hư Không"
+  },
+  "612": {
+    "name": "Bản Vẽ Kiếm Long Uyên"
+  },
+  "613": {
+    "name": "Bản Vẽ Kiếm Bích Thủy"
+  },
+  "614": {
+    "name": "Bản Vẽ Kẻ Rút Máu"
+  },
+  "615": {
+    "name": "Bản Vẽ Chùy Dời Núi"
+  },
+  "616": {
+    "name": "Bản Vẽ Phách Băng Tinh"
+  },
+  "617": {
+    "name": "Bản Vẽ Rìu Khai Sơn"
+  },
+  "618": {
+    "name": "Bản Vẽ Đao Khai Thiên"
+  },
+  "619": {
+    "name": "Bản Vẽ Mũ Pháp Sư"
+  },
+  "620": {
+    "name": "Bản Vẽ Thương Thiêu Hồn"
+  },
+  "621": {
+    "name": "Bản Vẽ Đao Vô Cực"
+  },
+  "622": {
+    "name": "Bản Vẽ Quạt Lăng Phong"
+  },
+  "623": {
+    "name": "Bản Vẽ Rìu Phá Hồn"
+  },
+  "624": {
+    "name": "Bản Vẽ Lõi Bất Tường"
+  },
+  "625": {
+    "name": "Bản Vẽ Đàn Đạp Sóng"
+  },
+  "668": {
+    "name": "Mảnh Bản Vẽ Găng Tay Hoàn Mỹ"
+  },
+  "669": {
+    "name": "Mảnh Bản Vẽ Kẻ Thu Hoạch"
+  },
+  "670": {
+    "name": "Mảnh Bản Vẽ Giáp Bá Vương"
+  },
+  "671": {
+    "name": "Mảnh Bản Vẽ Tiếng Vọng Hư Không"
+  },
+  "672": {
+    "name": "Mảnh Bản Vẽ Kiếm Long Uyên"
+  },
+  "673": {
+    "name": "Mảnh Bản Vẽ Kiếm Bích Thủy"
+  },
+  "674": {
+    "name": "Mảnh Bản Vẽ Kẻ Rút Máu"
+  },
+  "675": {
+    "name": "Mảnh Bản Vẽ Chùy Dời Núi"
+  },
+  "676": {
+    "name": "Mảnh Bản Vẽ Phách Băng Tinh"
+  },
+  "677": {
+    "name": "Mảnh Bản Vẽ Rìu Khai Sơn"
+  },
+  "678": {
+    "name": "Mảnh Bản Vẽ Đao Khai Thiên"
+  },
+  "679": {
+    "name": "Mảnh Bản Vẽ Mũ Pháp Sư"
+  },
+  "680": {
+    "name": "Mảnh Bản Vẽ Thương Thiêu Hồn"
+  },
+  "681": {
+    "name": "Mảnh Bản Vẽ Đao Vô Cực"
+  },
+  "682": {
+    "name": "Mảnh Bản Vẽ Quạt Lăng Phong"
+  },
+  "683": {
+    "name": "Mảnh Bản Vẽ Rìu Phá Hồn"
+  },
+  "684": {
+    "name": "Mảnh Bản Vẽ Lõi Bất Tường"
+  },
+  "685": {
+    "name": "Mảnh Bản Vẽ Đàn Đạp Sóng"
+  }
+}

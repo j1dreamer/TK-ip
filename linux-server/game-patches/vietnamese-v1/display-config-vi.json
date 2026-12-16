@@ -1,0 +1,540 @@
+{
+  "asset_00757.xml": {
+    "entries": [
+      {
+        "index": 2,
+        "id": "4000",
+        "str": "Vui sướng"
+      },
+      {
+        "index": 3,
+        "id": "4001",
+        "str": "Mỉm cười"
+      },
+      {
+        "index": 4,
+        "id": "4002",
+        "str": "Nghiến răng"
+      },
+      {
+        "index": 5,
+        "id": "4003",
+        "str": "Cười lớn"
+      },
+      {
+        "index": 6,
+        "id": "4004",
+        "str": "Ngạc nhiên"
+      },
+      {
+        "index": 7,
+        "id": "4005",
+        "str": "Tủi thân"
+      },
+      {
+        "index": 8,
+        "id": "4006",
+        "str": "Đắc ý"
+      },
+      {
+        "index": 9,
+        "id": "4007",
+        "str": "Buồn bã"
+      },
+      {
+        "index": 10,
+        "id": "4008",
+        "str": "Biết ơn"
+      },
+      {
+        "index": 11,
+        "id": "4009",
+        "str": "Trúng đạn"
+      },
+      {
+        "index": 12,
+        "id": "4010",
+        "str": "Thất vọng"
+      },
+      {
+        "index": 13,
+        "id": "4011",
+        "str": "Tự tin"
+      },
+      {
+        "index": 14,
+        "id": "4012",
+        "str": "Bị bệnh"
+      },
+      {
+        "index": 15,
+        "id": "4013",
+        "str": "Nổi giận"
+      },
+      {
+        "index": 16,
+        "id": "4014",
+        "str": "Bị thương"
+      },
+      {
+        "index": 17,
+        "id": "4015",
+        "str": "Cấm chat"
+      },
+      {
+        "index": 18,
+        "id": "4045",
+        "str": "Đáng yêu"
+      },
+      {
+        "index": 19,
+        "id": "4069",
+        "str": "Khóc"
+      }
+    ]
+  },
+  "asset_00763.xml": {
+    "entries": [
+      {
+        "index": 26,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 10 để mở Đấu trường Bậc thang"
+      },
+      {
+        "index": 30,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 14 để mở Phó bản Đi rừng"
+      },
+      {
+        "index": 31,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 15 để mở Cửa hàng"
+      },
+      {
+        "index": 32,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 20 để mở Ma hóa trang bị"
+      },
+      {
+        "index": 33,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 25 để mở Phó bản Hẻm núi Vũ Khí"
+      },
+      {
+        "index": 34,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 30 để mở Ngai Băng"
+      },
+      {
+        "index": 35,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 31 để mở Bang hội"
+      },
+      {
+        "index": 36,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 40 để mở Đoàn cổ vũ"
+      },
+      {
+        "index": 38,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 27 để mở Thử thách anh hùng"
+      },
+      {
+        "index": 39,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 35 để mở Boss Thế giới"
+      },
+      {
+        "index": 41,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 60 để mở Đấu trường Bậc thang Tối thượng"
+      },
+      {
+        "index": 44,
+        "id": "",
+        "prompt": "Đạt cấp Triệu hồi sư 16 để mở Bảng xếp hạng"
+      }
+    ]
+  },
+  "asset_00767.xml": {
+    "entries": [
+      {
+        "index": 2,
+        "id": "",
+        "name": "Sát thương cận chiến"
+      },
+      {
+        "index": 3,
+        "id": "",
+        "name": "Sát thương phép"
+      },
+      {
+        "index": 4,
+        "id": "",
+        "name": "Sát thương lửa"
+      },
+      {
+        "index": 5,
+        "id": "",
+        "name": "Sát thương băng"
+      },
+      {
+        "index": 6,
+        "id": "",
+        "name": "Sát thương sét"
+      },
+      {
+        "index": 7,
+        "id": "",
+        "name": "Sát thương độc"
+      },
+      {
+        "index": 8,
+        "id": "",
+        "name": "Sát thương ánh sáng"
+      },
+      {
+        "index": 9,
+        "id": "",
+        "name": "Sát thương bóng tối"
+      },
+      {
+        "index": 10,
+        "id": "",
+        "name": "Cái chết"
+      }
+    ]
+  },
+  "asset_00774.xml": {
+    "entries": [
+      {
+        "index": 3,
+        "id": "",
+        "name": "Sát thương vật lý"
+      },
+      {
+        "index": 4,
+        "id": "",
+        "name": "Sát thương phép"
+      },
+      {
+        "index": 5,
+        "id": "",
+        "name": "Sát thương chuẩn"
+      },
+      {
+        "index": 6,
+        "id": "",
+        "name": "Hồi máu"
+      },
+      {
+        "index": 7,
+        "id": "",
+        "name": "Xóa năng lượng"
+      },
+      {
+        "index": 8,
+        "id": "",
+        "name": "Hồi năng lượng"
+      },
+      {
+        "index": 9,
+        "id": "",
+        "name": "Cái chết"
+      },
+      {
+        "index": 10,
+        "id": "",
+        "name": "Né tránh",
+        "effecttext": "Né tránh"
+      },
+      {
+        "index": 11,
+        "id": "",
+        "name": "Đánh hụt",
+        "effecttext": "Đánh hụt"
+      },
+      {
+        "index": 12,
+        "id": "",
+        "name": "Đỡ đòn"
+      },
+      {
+        "index": 13,
+        "id": "",
+        "name": "Phản lại sát thương"
+      },
+      {
+        "index": 14,
+        "id": "",
+        "name": "Hấp thụ sát thương",
+        "effecttext": "Hấp thụ %d"
+      },
+      {
+        "index": 15,
+        "id": "",
+        "name": "Chí mạng vật lý",
+        "effecttext": "Chí mạng -%d"
+      },
+      {
+        "index": 16,
+        "id": "",
+        "name": "Chí mạng phép",
+        "effecttext": "Chí mạng -%d"
+      },
+      {
+        "index": 17,
+        "id": "",
+        "name": "Chí mạng hồi máu",
+        "effecttext": "Chí mạng -%d"
+      },
+      {
+        "index": 18,
+        "id": "",
+        "name": "Miễn nhiễm vật lý",
+        "effecttext": "Miễn nhiễm vật lý"
+      },
+      {
+        "index": 19,
+        "id": "",
+        "name": "Miễn nhiễm phép",
+        "effecttext": "Miễn nhiễm phép"
+      },
+      {
+        "index": 20,
+        "id": "",
+        "name": "Miễn nhiễm",
+        "effecttext": "Miễn nhiễm sát thương"
+      },
+      {
+        "index": 21,
+        "id": "",
+        "name": "Hút máu",
+        "effecttext": "Hút máu +%d"
+      },
+      {
+        "index": 22,
+        "id": "",
+        "name": "Nhận vàng"
+      },
+      {
+        "index": 23,
+        "id": "",
+        "name": "Nhận kinh nghiệm"
+      },
+      {
+        "index": 24,
+        "id": "",
+        "name": "Hạ gục nhận nộ khí",
+        "effecttext": "Hạ gục nhận năng lượng +%d"
+      },
+      {
+        "index": 25,
+        "id": "",
+        "name": "Miễn khống chế",
+        "effecttext": "Miễn nhiễm khống chế"
+      }
+    ]
+  },
+  "asset_00783.xml": {
+    "entries": [
+      {
+        "index": 34,
+        "id": "",
+        "sender": "Trung tâm sự kiện",
+        "title": "Thưởng xếp hạng Đấu trường Tối thượng",
+        "content": "Người đứng đầu bảng xếp hạng Đấu trường Tối thượng hôm nay sẽ nhận khung đại diện Đấu trường Tối thượng. Triệu hồi sư hãy nhớ nhận thưởng nhé!"
+      }
+    ]
+  },
+  "asset_00789.xml": {
+    "entries": [
+      {
+        "index": 2,
+        "id": "",
+        "name": "Cử tạ"
+      },
+      {
+        "index": 3,
+        "id": "",
+        "name": "Khiêu vũ"
+      },
+      {
+        "index": 4,
+        "id": "",
+        "name": "Đọc sách"
+      },
+      {
+        "index": 5,
+        "id": "",
+        "name": "Đấu võ"
+      },
+      {
+        "index": 6,
+        "id": "",
+        "name": "Săn bắn"
+      },
+      {
+        "index": 7,
+        "id": "",
+        "name": "Tranh luận"
+      }
+    ]
+  },
+  "asset_00804.xml": {
+    "entries": [
+      {
+        "index": 1,
+        "id": "",
+        "s": "Nạp tổng cộng [^c=f1c918FF]%d[^c=ffffffff] kim cương để hưởng đặc quyền này."
+      },
+      {
+        "index": 2,
+        "id": "",
+        "s": "Bao gồm mọi đặc quyền của cấp [^g=VIP_label^d=28,20][^c=f1c918FF]%d[^c=ffffffff]."
+      },
+      {
+        "index": 3,
+        "id": "",
+        "s": "Mở khóa tính năng [^c=f1c918FF]%s[^c=ffffffff]."
+      },
+      {
+        "index": 5,
+        "id": "",
+        "s": "Mỗi ngày có thể mua thể lực [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 6,
+        "id": "",
+        "s": "Mỗi ngày có thể đấu miễn phí [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 7,
+        "id": "",
+        "s": "Mỗi ngày có thể mua vé Đấu trường Bậc thang [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 8,
+        "id": "",
+        "s": "Mỗi ngày có thể tặng thể lực [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 9,
+        "id": "",
+        "s": "Mỗi ngày có thể nhận thể lực [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 10,
+        "id": "",
+        "s": "Mỗi ngày có thể mua điểm kỹ năng [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 11,
+        "id": "",
+        "s": "Mỗi ngày có thể mua vàng [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 12,
+        "id": "",
+        "s": "Mỗi ngày có thể quét miễn phí [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 13,
+        "id": "",
+        "s": "Mỗi ngày có thể đặt lại Ngai Băng [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 14,
+        "id": "",
+        "s": "Mỗi ngày có thể đặt lại phó bản tinh anh và anh hùng [^c=f1c918FF]%d[^c=ffffffff] lần."
+      },
+      {
+        "index": 15,
+        "id": "",
+        "s": "Giới hạn điểm kỹ năng tăng lên [^c=f1c918FF]%d[^c=ffffffff] điểm."
+      },
+      {
+        "index": 16,
+        "id": "",
+        "s": "Mỗi ngày có thể mua vé Đấu trường Bậc thang Tối thượng [^c=f1c918FF]%d[^c=ffffffff] lần."
+      }
+    ]
+  },
+  "asset_00805.xml": {
+    "entries": [
+      {
+        "index": 2,
+        "id": "7",
+        "name": "Thẻ tháng vàng",
+        "cost": "50 tệ",
+        "desc": "Nhận 600 kim cương và thêm 300 kim cương mỗi ngày trong 30 ngày"
+      },
+      {
+        "index": 3,
+        "id": "6",
+        "name": "Thẻ tháng bạc",
+        "cost": "25 tệ",
+        "desc": "Nhận 300 kim cương và thêm 150 kim cương mỗi ngày trong 30 ngày"
+      },
+      {
+        "index": 4,
+        "id": "8",
+        "name": "20.000 kim cương",
+        "cost": "2.000 tệ",
+        "desc": "Tặng thêm 5.000 kim cương"
+      },
+      {
+        "index": 5,
+        "id": "9",
+        "name": "Thẻ kim cương",
+        "cost": "60 tệ",
+        "desc": "Nhận 600 kim cương, sau khi mua nhận thêm 100 kim cương mỗi ngày"
+      },
+      {
+        "index": 6,
+        "id": "0",
+        "name": "4.880 kim cương",
+        "cost": "488 tệ",
+        "desc": "Tặng thêm 1.220 kim cương",
+        "first_desc": "Tặng thêm 4.880 kim cương (giới hạn mua 1 lần)"
+      },
+      {
+        "index": 7,
+        "id": "1",
+        "name": "3.280 kim cương",
+        "cost": "328 tệ",
+        "desc": "Tặng thêm 600 kim cương"
+      },
+      {
+        "index": 8,
+        "id": "2",
+        "name": "1.980 kim cương",
+        "cost": "198 tệ",
+        "desc": "Tặng thêm 240 kim cương",
+        "first_desc": "Tặng thêm 1.980 kim cương (giới hạn mua 1 lần)"
+      },
+      {
+        "index": 9,
+        "id": "3",
+        "name": "980 kim cương",
+        "cost": "98 tệ",
+        "desc": "Tặng thêm 80 kim cương"
+      },
+      {
+        "index": 10,
+        "id": "4",
+        "name": "300 kim cương",
+        "cost": "30 tệ",
+        "desc": "Tặng thêm 15 kim cương",
+        "first_desc": "Tặng thêm 300 kim cương (giới hạn mua 1 lần)"
+      },
+      {
+        "index": 11,
+        "id": "5",
+        "name": "60 kim cương",
+        "cost": "6 tệ"
+      }
+    ]
+  }
+}

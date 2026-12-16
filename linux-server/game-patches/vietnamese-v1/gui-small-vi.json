@@ -1,0 +1,522 @@
+{
+  "asset_03738.xml": {
+    "entries": [
+      {
+        "index": 1,
+        "id": "login.account.curr",
+        "caption": "Tài khoản hiện tại",
+        "tag": "label"
+      },
+      {
+        "index": 1,
+        "id": "login.account.switch",
+        "caption": "Đổi tài khoản",
+        "tag": "button"
+      },
+      {
+        "index": 2,
+        "caption": "Đổi mật khẩu",
+        "tag": "label"
+      },
+      {
+        "index": 3,
+        "caption": "Tài khoản:",
+        "tag": "label"
+      },
+      {
+        "index": 4,
+        "caption": "Mật khẩu cũ:",
+        "tag": "label"
+      },
+      {
+        "index": 5,
+        "caption": "Mật khẩu mới:",
+        "tag": "label"
+      },
+      {
+        "index": 6,
+        "caption": "Xác nhận:",
+        "tag": "label"
+      },
+      {
+        "index": 2,
+        "id": "login.modifypw.button.cancel",
+        "caption": "Hủy",
+        "tag": "button"
+      },
+      {
+        "index": 3,
+        "id": "login.modifypw.button.confirm",
+        "caption": "Xác nhận",
+        "tag": "button"
+      },
+      {
+        "index": 1,
+        "id": "login.modifypw.edit.account",
+        "prompt": "Nhập tài khoản",
+        "tag": "edit"
+      },
+      {
+        "index": 2,
+        "id": "login.modifypw.edit.confirmpw",
+        "prompt": "Nhập lại mật khẩu mới",
+        "tag": "edit"
+      },
+      {
+        "index": 3,
+        "id": "login.modifypw.edit.newpw",
+        "prompt": "Nhập mật khẩu mới",
+        "tag": "edit"
+      },
+      {
+        "index": 4,
+        "id": "login.modifypw.edit.oldpaw",
+        "prompt": "Nhập mật khẩu cũ",
+        "tag": "edit"
+      },
+      {
+        "index": 7,
+        "caption": "Đăng ký nhanh",
+        "tag": "label"
+      },
+      {
+        "index": 8,
+        "caption": "Tài khoản:",
+        "tag": "label"
+      },
+      {
+        "index": 9,
+        "caption": "Mật khẩu:",
+        "tag": "label"
+      },
+      {
+        "index": 10,
+        "caption": "Chúc mừng, đăng ký tài khoản thành công!",
+        "tag": "label"
+      },
+      {
+        "index": 11,
+        "caption": "Hãy ghi nhớ tài khoản và mật khẩu của bạn!",
+        "tag": "label"
+      },
+      {
+        "index": 4,
+        "id": "login.onekeyregister.button.closewindow",
+        "caption": "Xác nhận",
+        "tag": "button"
+      },
+      {
+        "index": 16,
+        "caption": "Đăng ký tài khoản",
+        "tag": "label"
+      },
+      {
+        "index": 17,
+        "caption": "Tài khoản:",
+        "tag": "label"
+      },
+      {
+        "index": 18,
+        "caption": "Mật khẩu:",
+        "tag": "label"
+      },
+      {
+        "index": 19,
+        "caption": "Xác nhận:",
+        "tag": "label"
+      },
+      {
+        "index": 5,
+        "id": "login.register.button.cancel",
+        "caption": "Hủy",
+        "tag": "button"
+      },
+      {
+        "index": 5,
+        "id": "login.register.button.password",
+        "prompt": "Nhập mật khẩu",
+        "tag": "edit"
+      },
+      {
+        "index": 6,
+        "id": "login.register.button.register",
+        "caption": "Xác nhận",
+        "tag": "button"
+      },
+      {
+        "index": 6,
+        "id": "login.register.edit.account",
+        "prompt": "Nhập tài khoản",
+        "tag": "edit"
+      },
+      {
+        "index": 7,
+        "id": "login.register.edit.confirmpw",
+        "prompt": "Nhập lại mật khẩu",
+        "tag": "edit"
+      },
+      {
+        "index": 7,
+        "id": "login.register.onekeyregister",
+        "caption": "Đăng ký nhanh",
+        "tag": "button"
+      },
+      {
+        "index": 20,
+        "caption": "Chọn nhân vật",
+        "tag": "label"
+      },
+      {
+        "index": 8,
+        "id": "login.selectplayer.cancel",
+        "caption": "Quay lại",
+        "tag": "button"
+      },
+      {
+        "index": 21,
+        "caption": "Tất cả máy chủ",
+        "tag": "label"
+      },
+      {
+        "index": 22,
+        "caption": "Đăng nhập gần đây",
+        "tag": "label"
+      },
+      {
+        "index": 23,
+        "caption": "Máy chủ:",
+        "tag": "label"
+      },
+      {
+        "index": 24,
+        "caption": "Khu",
+        "tag": "label"
+      },
+      {
+        "index": 26,
+        "caption": "Mật khẩu:",
+        "tag": "label"
+      },
+      {
+        "index": 27,
+        "caption": "Đăng nhập tài khoản",
+        "tag": "label"
+      },
+      {
+        "index": 28,
+        "caption": "Tài khoản:",
+        "tag": "label"
+      },
+      {
+        "index": 9,
+        "id": "login.account.register",
+        "caption": "Đăng ký tài khoản",
+        "tag": "button"
+      },
+      {
+        "index": 10,
+        "id": "login.button.cancel",
+        "caption": "Hủy",
+        "tag": "button"
+      },
+      {
+        "index": 11,
+        "id": "login.button.forget",
+        "caption": "Quên mật khẩu?",
+        "tag": "button"
+      },
+      {
+        "index": 12,
+        "id": "login.button.login",
+        "caption": "Đăng nhập",
+        "tag": "button"
+      },
+      {
+        "index": 13,
+        "id": "login.button.modifypassword",
+        "caption": "Đổi mật khẩu",
+        "tag": "button"
+      },
+      {
+        "index": 1,
+        "id": "login.checkbox.saveid",
+        "prompt": "Lưu tài khoản; không nên dùng trên máy tính công cộng",
+        "tag": "checkbox"
+      },
+      {
+        "index": 8,
+        "id": "login.edit.account",
+        "prompt": "Nhập tài khoản",
+        "tag": "edit"
+      },
+      {
+        "index": 9,
+        "id": "login.edit.password",
+        "prompt": "Nhập mật khẩu",
+        "tag": "edit"
+      },
+      {
+        "index": 29,
+        "caption": "Thỏa thuận người dùng",
+        "tag": "label"
+      },
+      {
+        "index": 14,
+        "id": "login.agreement.button.cancel",
+        "caption": "Từ chối",
+        "tag": "button"
+      },
+      {
+        "index": 15,
+        "id": "login.agreement.button.ok",
+        "caption": "Đồng ý",
+        "tag": "button"
+      },
+      {
+        "index": 1,
+        "id": "login.editlog.agreementcontent",
+        "caption": "Nội dung thỏa thuận người dùng.\\nVui lòng đọc kỹ trước khi tiếp tục.\\n\\nBằng cách chọn Đồng ý, bạn xác nhận đã đọc và chấp nhận các điều khoản.",
+        "tag": "editlog"
+      },
+      {
+        "index": 16,
+        "id": "login.button.login_noserver",
+        "caption": "Chơi thử ngoại tuyến",
+        "tag": "button"
+      },
+      {
+        "index": 31,
+        "id": "login.label.version",
+        "caption": "Phiên bản 1.0.0.0",
+        "tag": "label"
+      },
+      {
+        "index": 17,
+        "id": "login.button.choosearea",
+        "caption": "Chọn máy chủ",
+        "tag": "button"
+      },
+      {
+        "index": 32,
+        "id": "login.label.areaname",
+        "caption": "Đang tải danh sách máy chủ...",
+        "tag": "label"
+      },
+      {
+        "index": 35,
+        "caption": "Thông báo trò chơi",
+        "tag": "label"
+      },
+      {
+        "index": 2,
+        "id": "login.editlog.notice",
+        "caption": "Chưa có thông báo",
+        "tag": "editlog"
+      },
+      {
+        "index": 37,
+        "id": "patch.window.tip",
+        "caption": "Kiểm tra cập nhật",
+        "tag": "label"
+      }
+    ]
+  },
+  "asset_03726.xml": {
+    "entries": [
+      {
+        "index": 1,
+        "caption": "Giới thiệu chi tiết\\nKhám phá làng để tìm nhân tài. Nơi đây có một số anh hùng tinh nhuệ hiếm gặp.\\nNếu may mắn, đôi khi bạn còn tìm được sách quý do người khác cất giữ.",
+        "tag": "editlog"
+      },
+      {
+        "index": 1,
+        "id": "hire.btn0",
+        "caption": "Khám phá miễn phí",
+        "tag": "button"
+      },
+      {
+        "index": 2,
+        "id": "hire.btn1",
+        "caption": "Khám phá 1 lần",
+        "tag": "button"
+      },
+      {
+        "index": 3,
+        "id": "hire.btn2",
+        "caption": "Khám phá 10 lần",
+        "tag": "button"
+      },
+      {
+        "index": 5,
+        "id": "hire.cd",
+        "caption": "Còn 3 giờ 40 phút 18 giây để nhận thêm lượt!",
+        "tag": "label"
+      },
+      {
+        "index": 2,
+        "id": "hire.desc0",
+        "caption": "Hôm nay bạn còn 1/6 lượt khám phá miễn phí.\\nLượt miễn phí sẽ được đặt lại mỗi ngày.",
+        "tag": "editlog"
+      },
+      {
+        "index": 3,
+        "id": "hire.desc1",
+        "caption": "Tốn 100 điểm tình bạn để khám phá.\\nBạn có 700 điểm tình bạn,\\ncó thể khám phá 7 lần!",
+        "tag": "editlog"
+      },
+      {
+        "index": 4,
+        "id": "hire.desc2",
+        "caption": "Khám phá liên tiếp 10 lần tiết kiệm hơn,\\nchỉ tốn 900 điểm tình bạn.",
+        "tag": "editlog"
+      },
+      {
+        "index": 1,
+        "id": "hire.type.0",
+        "prompt": "Khám phá vùng quê",
+        "tag": "checkbox"
+      },
+      {
+        "index": 2,
+        "id": "hire.type.1",
+        "prompt": "Khám phá thị trấn",
+        "tag": "checkbox"
+      },
+      {
+        "index": 3,
+        "id": "hire.type.2",
+        "prompt": "Khám phá thành phố",
+        "tag": "checkbox"
+      }
+    ]
+  },
+  "asset_03655.xml": {
+    "entries": [
+      {
+        "index": 1,
+        "id": "battleresultdata.template.assit",
+        "prompt": "Đồng đội dự bị",
+        "tag": "button"
+      },
+      {
+        "index": 2,
+        "id": "battleresultdata.template.maxdamager",
+        "prompt": "Gây sát thương cao nhất",
+        "tag": "button"
+      }
+    ]
+  },
+  "asset_03656.xml": {
+    "entries": [
+      {
+        "index": 1,
+        "id": "battleresultdata.template.right.maxdamager",
+        "prompt": "Gây sát thương cao nhất",
+        "tag": "button"
+      }
+    ]
+  },
+  "asset_03665.xml": {
+    "entries": [
+      {
+        "index": 3,
+        "id": "campsite.button.chat",
+        "prompt": "Chạm để vào phòng trò chuyện",
+        "tag": "button"
+      },
+      {
+        "index": 4,
+        "caption": "Sức mạnh đội:",
+        "tag": "label"
+      },
+      {
+        "index": 5,
+        "id": "campsite.button.skill",
+        "caption": "Nghiên cứu kỹ năng",
+        "tag": "button"
+      },
+      {
+        "index": 6,
+        "id": "campsite.button.team",
+        "caption": "Đội hình",
+        "tag": "button"
+      },
+      {
+        "index": 16,
+        "prompt": "Thể lực",
+        "tag": "label"
+      },
+      {
+        "index": 23,
+        "id": "campsite.hero.name",
+        "caption": "Tên người chơi",
+        "tag": "label"
+      }
+    ]
+  },
+  "asset_03671.xml": {
+    "entries": [
+      {
+        "index": 1,
+        "id": "chat.label.type",
+        "caption": "Hiện tại:",
+        "tag": "label"
+      },
+      {
+        "index": 1,
+        "id": "chat.button.face",
+        "prompt": "Chạm để mở biểu tượng cảm xúc",
+        "tag": "button"
+      },
+      {
+        "index": 1,
+        "id": "chat.edit.msg",
+        "prompt": "Nhập tin nhắn tại đây; nhấn Enter để gửi",
+        "tag": "edit"
+      }
+    ]
+  },
+  "asset_03682.xml": {
+    "entries": [
+      {
+        "index": 2,
+        "caption": "Đã nhận trong tháng: (     /30)",
+        "tag": "label"
+      },
+      {
+        "index": 1,
+        "id": "dailylogin.detail",
+        "exinfo": "Đăng nhập tích lũy trong tháng để nhận phần thưởng tương ứng.\\n\\nVào một số ngày nhất định, người chơi đạt cấp VIP yêu cầu trở lên có thể nhận thưởng gấp đôi. Phần thưởng thứ hai có thể nhận bù trong ngày sau khi nâng cấp VIP.\\n\\nLưu ý: phần thưởng chưa nhận trong ngày sẽ không thể nhận bù vào ngày hôm sau.",
+        "tag": "button"
+      },
+      {
+        "index": 4,
+        "id": "dailylogin.month",
+        "caption": "Tháng 12",
+        "tag": "label"
+      },
+      {
+        "index": 6,
+        "caption": "Nạp bất kỳ số tiền nào",
+        "tag": "label"
+      },
+      {
+        "index": 7,
+        "caption": "để nhận thưởng",
+        "tag": "label"
+      },
+      {
+        "index": 2,
+        "id": "dailyrecharge.detail",
+        "exinfo": "Nạp bất kỳ số tiền nào mỗi ngày để nhận thưởng.\\nSố ngày đăng nhập trong tháng cũng được tích lũy để nhận phần thưởng tương ứng.\\n\\nLưu ý: phần thưởng chưa nhận trong ngày sẽ không thể nhận bù vào ngày hôm sau.",
+        "tag": "button"
+      },
+      {
+        "index": 9,
+        "id": "dailyrecharge.month",
+        "caption": "Tháng 12",
+        "tag": "label"
+      }
+    ]
+  }
+}

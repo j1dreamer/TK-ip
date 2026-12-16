@@ -1,0 +1,238 @@
+{
+  "entries": [
+    {
+      "index": 561,
+      "id": "701",
+      "name": "Lựa chọn của bão",
+      "desc": "\\\\ce0dfdc【Nội tại】Khi Gấu Chiến cận kề cái chết, hồi phục sinh lực cực nhanh\\n"
+    },
+    {
+      "index": 562,
+      "id": "706",
+      "name": "Hồi phục sinh lực",
+      "desc": ""
+    },
+    {
+      "index": 563,
+      "id": "702",
+      "name": "Sấm sét cuồn cuộn",
+      "desc": "\\\\ce0dfdc【Nội tại】Khi bị tấn công có tỉ lệ kích hoạt sấm sét cuồn cuộn, phóng ngẫu nhiên nhiều tia điện\\nđánh trúng kẻ địch gần đó, gây \\\\ce28a0d sát thương phép"
+    },
+    {
+      "index": 564,
+      "id": "707",
+      "name": "Sát thương tia điện",
+      "desc": ""
+    },
+    {
+      "index": 565,
+      "id": "703",
+      "name": "Cơn thịnh nộ hoang dã",
+      "desc": "\\\\ce0dfdcBùng nổ cơn thịnh nộ! Tạm thời tăng tỉ lệ chí mạng và\\nsát thương chí mạng, tung bốn đòn liên tiếp vào kẻ địch gần nhất, gây \\\\c47bfe2 sát thương vật lý\\\\ce0dfdc và khiến mục tiêu trọng thương"
+    },
+    {
+      "index": 566,
+      "id": "708",
+      "name": "Tăng chí mạng, sát thương chí mạng và kháng chí mạng",
+      "desc": ""
+    },
+    {
+      "index": 567,
+      "id": "704",
+      "name": "Tiếng gầm tối thượng",
+      "desc": "\\\\ce0dfdcGây \\\\ce28a0d sát thương phép\\\\ce0dfdc lên kẻ địch gần đó và làm choáng\\nkẻ địch"
+    },
+    {
+      "index": 568,
+      "id": "705",
+      "name": "Vuốt sấm thịnh nộ",
+      "desc": "\\\\ce0dfdcTạm thời tăng \\\\c47bfe2 sát thương vật lý\\\\ce0dfdc và \\\\ce28a0d sát thương phép\\n\\\\ce0dfdc; đồng thời tăng mạnh \\\\c47bfe2 giáp vật lý\\\\ce0dfdc và \\\\ce28a0d kháng phép"
+    },
+    {
+      "index": 569,
+      "id": "709",
+      "name": "Hút máu vật lý và hút máu phép (ẩn)",
+      "desc": ""
+    },
+    {
+      "index": 570,
+      "id": "710",
+      "name": "Đánh thường của Riven",
+      "desc": ""
+    },
+    {
+      "index": 571,
+      "id": "711",
+      "name": "Lưỡi kiếm rune",
+      "desc": "\\\\ce0dfdc【Nội tại】Lưỡi kiếm rune vỡ tăng một lượng xuyên giáp nhất định"
+    },
+    {
+      "index": 572,
+      "id": "712",
+      "name": "Vũ điệu cánh gãy",
+      "desc": "\\\\ce0dfdcTung ba đòn liên tiếp vào kẻ địch gần nhất; đòn thứ ba gây \\\\c47bfe2 sát thương vật lý\\ntrong phạm vi nhỏ và hất tung những kẻ địch trúng đòn"
+    },
+    {
+      "index": 573,
+      "id": "713",
+      "name": "Gầm thét chấn hồn",
+      "desc": "\\\\ce0dfdcBùng nổ đấu khí! Gây \\\\c47bfe2 sát thương vật lý\\ncho kẻ địch phía trước ở gần, đồng thời làm choáng và rút một ít năng lượng của chúng"
+    },
+    {
+      "index": 574,
+      "id": "714",
+      "name": "Dũng cảm tiến lên",
+      "desc": "\\\\ce0dfdcKiếm khí bao quanh tạo thành lá chắn,\\nhấp thụ sát thương và miễn nhiễm khống chế"
+    },
+    {
+      "index": 575,
+      "id": "715",
+      "name": "Lưỡi kiếm lưu đày",
+      "desc": "\\\\ce0dfdcTriệu hồi thanh kiếm rune hoàn chỉnh, tăng tốc độ đánh\\nvà gây một lần \\\\c47bfe2 sát thương vật lý lên toàn bộ kẻ địch"
+    },
+    {
+      "index": 576,
+      "id": "770",
+      "name": "Đánh thường của Tryndamere hóa ma",
+      "desc": ""
+    },
+    {
+      "index": 577,
+      "id": "771",
+      "name": "Cuồng nộ",
+      "desc": "\\\\ce0dfdc【Nội tại】Khi tấn công có xác suất tăng mạnh\\ntỉ lệ chí mạng"
+    },
+    {
+      "index": 578,
+      "id": "772",
+      "name": "Cơn thịnh nộ bất tận",
+      "desc": "\\\\ce0dfdc【Nội tại】\\nKhi sinh lực giảm về 0, không tử trận trong 5 giây\\nThời gian duy trì tăng theo cấp kỹ năng"
+    },
+    {
+      "index": 580,
+      "id": "4043",
+      "name": "Tăng tốc đánh bản thân 25%",
+      "desc": ""
+    },
+    {
+      "index": 581,
+      "id": "773",
+      "name": "Khát khao chiến đấu",
+      "desc": "\\\\ce0dfdcKhát vọng chiến đấu tăng sức tấn công bản thân,\\nđồng thời \\\\c64ba0f hồi máu\\\\ce0dfdc cho chính mình"
+    },
+    {
+      "index": 582,
+      "id": "776",
+      "name": "Tăng công vật lý",
+      "desc": ""
+    },
+    {
+      "index": 583,
+      "id": "774",
+      "name": "Khinh miệt",
+      "desc": "\\\\ce0dfdcKhiêu khích kẻ địch xung quanh, làm chúng mất ý chí chiến đấu và giảm \\\\c47bfe2 công vật lý"
+    },
+    {
+      "index": 584,
+      "id": "777",
+      "name": "Giảm công vật lý",
+      "desc": ""
+    },
+    {
+      "index": 585,
+      "id": "775",
+      "name": "Chém xoáy",
+      "desc": "\\\\ce0dfdcVung đại đao lao vào kẻ địch, gây sát thương cho toàn bộ kẻ địch trên đường đi\\nbằng \\\\c47bfe2 sát thương vật lý\\\\ce0dfdc và \\\\ce28a0d sát thương phép"
+    },
+    {
+      "index": 586,
+      "id": "779",
+      "name": "Chém xoáy",
+      "desc": ""
+    },
+    {
+      "index": 587,
+      "id": "778",
+      "name": "Sát thương từ Chém xoáy",
+      "desc": ""
+    },
+    {
+      "index": 588,
+      "id": "780",
+      "name": "Bình thường",
+      "desc": ""
+    },
+    {
+      "index": 589,
+      "id": "781",
+      "name": "Đạn bạc thánh quang",
+      "desc": "\\\\ce0dfdc【Nội tại】Khi tấn công hoặc dùng kỹ năng vật lý có tỉ lệ\\nkích hoạt Đạn bạc thánh quang, gây gấp đôi \\\\c47bfe2 sát thương vật lý"
+    },
+    {
+      "index": 590,
+      "id": "786",
+      "name": "Đạn bạc thánh quang (thật)",
+      "desc": "\\\\ce0dfdc【Nội tại】Khi tấn công có tỉ lệ kích hoạt Đạn bạc thánh quang, gây gấp đôi \\\\c47bfe2 sát thương vật lý cho mục tiêu"
+    },
+    {
+      "index": 591,
+      "id": "782",
+      "name": "Thánh quang xuyên thấu",
+      "desc": "\\\\ce0dfdcBắn một tia thánh quang xuyên thấu vào đơn vị địch gần nhất,\\ngây \\\\c47bfe2 sát thương vật lý\\ncho kẻ địch trên một đường thẳng"
+    },
+    {
+      "index": 592,
+      "id": "783",
+      "name": "Đạn nhiệt thành",
+      "desc": "\\\\ce0dfdcBắn một viên đạn hình sao vào mục tiêu gần nhất; khi nổ\\ngây \\\\ce28a0d sát thương phép\\\\ce0dfdc trong phạm vi và có tỉ lệ\\ngây câm lặng"
+    },
+    {
+      "index": 593,
+      "id": "784",
+      "name": "Truy kích lạnh lùng",
+      "desc": "\\\\ce0dfdcGiải trừ và miễn nhiễm mọi trạng thái khống chế, đồng thời tăng\\ntốc độ đánh và tỉ lệ né tránh"
+    },
+    {
+      "index": 594,
+      "id": "787",
+      "name": "Tăng tốc đánh bản thân 25%",
+      "desc": ""
+    },
+    {
+      "index": 595,
+      "id": "785",
+      "name": "Nghi thức thánh thương",
+      "desc": "\\\\ce0dfdcBắn liên tiếp nhiều viên đạn vào mục tiêu có nhiều sinh lực nhất,\\ngây lượng lớn \\\\c47bfe2 sát thương vật lý\\\\ce0dfdc và đẩy lùi kẻ địch"
+    },
+    {
+      "index": 596,
+      "id": "790",
+      "name": "Đánh thường",
+      "desc": ""
+    },
+    {
+      "index": 597,
+      "id": "791",
+      "name": "Cân bằng",
+      "desc": "\\\\ce0dfdc【Nội tại】Đòn đánh thường hồi thêm năng lượng;\\nkỹ năng gây sát thương đồng thời làm giảm năng lượng của kẻ địch"
+    },
+    {
+      "index": 598,
+      "id": "792",
+      "name": "Tế lễ hắc ám",
+      "desc": "\\\\ce0dfdcPhóng thích năng lượng hắc ám, gây \\\\ce28a0d sát thương phép\\nlên kẻ địch gần nhất\\\\ce0dfdc và giảm kháng phép của mục tiêu"
+    },
+    {
+      "index": 599,
+      "id": "796",
+      "name": "Giảm kháng phép 30%",
+      "desc": ""
+    },
+    {
+      "index": 600,
+      "id": "793",
+      "name": "Vật chất hắc ám",
+      "desc": "\\\\ce0dfdcTriệu hồi vật chất hắc ám từ trên trời rơi xuống, gây \\\\ce28a0d sát thương phép\\nlên kẻ địch ở hàng trước"
+    }
+  ]
+}

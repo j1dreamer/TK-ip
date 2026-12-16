@@ -1,0 +1,694 @@
+{
+  "entries": [
+    {
+      "index": 85,
+      "id": "142",
+      "name": "Choáng bằng băng gạc",
+      "desc": "\\ce0dfdcVung băng gạc quất vào kẻ địch, gây \\ce28a0dsát thương phép\\ce0dfdc,\\nvà làm mục tiêu choáng"
+    },
+    {
+      "index": 86,
+      "id": "143",
+      "name": "Khóc nức nở",
+      "desc": "\\ce0dfdcTiếng khóc đau buồn của Amumu ảnh hưởng kẻ địch xung quanh, gây\\nsát thương phép theo thời gian"
+    },
+    {
+      "index": 87,
+      "id": "144",
+      "name": "Phẫn nộ",
+      "desc": "\\ce0dfdcTức giận tấn công kẻ địch xung quanh, gây \\ce28a0dsát thương phép\\c9E9EFF"
+    },
+    {
+      "index": 88,
+      "id": "145",
+      "name": "Lời nguyền xác ướp",
+      "desc": "\\ce0dfdcThi triển lời nguyền cổ xưa, trói tất cả kẻ địch bằng băng gạc,\\ngây \\ce28a0dsát thương phép\\ce0dfdc và làm chúng choáng"
+    },
+    {
+      "index": 89,
+      "id": "150",
+      "name": "Đòn đánh thường của Ahri",
+      "desc": ""
+    },
+    {
+      "index": 90,
+      "id": "151",
+      "name": "Hút hồn",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất tăng\\nkhả năng hút máu phép"
+    },
+    {
+      "index": 91,
+      "id": "156",
+      "name": "Hút hồn (chân thật)",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất tăng\\nkhả năng hút máu phép"
+    },
+    {
+      "index": 92,
+      "id": "152",
+      "name": "Quả cầu gian trá",
+      "desc": "\\ce0dfdcNém quả cầu xuyên qua đội hình địch, gây\\n\\ce2c62bsát thương chuẩn cho kẻ địch trúng đòn"
+    },
+    {
+      "index": 93,
+      "id": "153",
+      "name": "Lửa hồ ly",
+      "desc": "\\ce0dfdcPhóng ra nhiều đốm lửa hồ ly, tự khóa mục tiêu gần nhất và tấn công,\\ngây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 94,
+      "id": "154",
+      "name": "Mê hoặc",
+      "desc": "\\ce0dfdcThả nụ hôn trái tim đỏ, mê hoặc kẻ địch gần nhất và gây\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 95,
+      "id": "155",
+      "name": "Phi thân linh hồn",
+      "desc": "\\ce0dfdcPhóng nhiều linh hồn tấn công ngẫu nhiên, gây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 96,
+      "id": "160",
+      "name": "Đòn đánh thường",
+      "desc": ""
+    },
+    {
+      "index": 97,
+      "id": "161",
+      "name": "Đấu sĩ",
+      "desc": "\\ce0dfdc【Bị động】Tăng \\c47bfe2giáp vật lý"
+    },
+    {
+      "index": 98,
+      "id": "162",
+      "name": "Đòn đánh tinh nghịch",
+      "desc": "\\ce0dfdcVung đinh ba liên tục tấn công nhanh kẻ địch gần nhất,\\ngây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 99,
+      "id": "163",
+      "name": "Đinh ba",
+      "desc": "\\ce0dfdcNhảy lên xoay người đâm kẻ địch, gây \\ce28a0dsát thương phép\\ce0dfdc,\\nkèm hiệu ứng trọng thương và chảy máu"
+    },
+    {
+      "index": 100,
+      "id": "166",
+      "name": "Độc tố",
+      "desc": ""
+    },
+    {
+      "index": 101,
+      "id": "167",
+      "name": "Hiệu ứng độc",
+      "desc": ""
+    },
+    {
+      "index": 102,
+      "id": "164",
+      "name": "Tinh nghịch",
+      "desc": "\\ce0dfdcLộn ngược trên không đồng thời tấn công, gây\\nsát thương phép diện rộng \\ce28a0d\\ce0dfdc và giảm tốc độ đánh của địch"
+    },
+    {
+      "index": 103,
+      "id": "168",
+      "name": "Giảm tốc độ đánh",
+      "desc": ""
+    },
+    {
+      "index": 104,
+      "id": "169",
+      "name": "Giáp vàng",
+      "desc": ""
+    },
+    {
+      "index": 105,
+      "id": "165",
+      "name": "Triệu hồi cá mập khổng lồ",
+      "desc": "\\ce0dfdcTriệu hồi cá mập tấn công kẻ địch gần nhất, gây\\nsát thương phép diện rộng \\ce28a0d"
+    },
+    {
+      "index": 106,
+      "id": "170",
+      "name": "Đòn đánh thường của Lux",
+      "desc": ""
+    },
+    {
+      "index": 107,
+      "id": "171",
+      "name": "Ánh sáng rực rỡ",
+      "desc": "\\ce0dfdc【Bị động】\\nĐòn đánh thường có xác suất kích hoạt Ánh Sáng Rực Rỡ,\\ntăng sát thương phép trong 3 giây"
+    },
+    {
+      "index": 108,
+      "id": "177",
+      "name": "Ánh sáng rực rỡ (chân thật)",
+      "desc": "\\ce0dfdcBị động: Khi tấn công, có xác suất gây thêm \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 109,
+      "id": "174",
+      "name": "Trói buộc ánh sáng",
+      "desc": "\\ce0dfdcPhóng cầu sáng trói kẻ địch gần nhất và gây\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 110,
+      "id": "173",
+      "name": "Lá chắn ánh sáng",
+      "desc": "\\ce0dfdcTạo khiên sáng cho bản thân và 1 đồng đội, hấp thụ một lượng sát thương"
+    },
+    {
+      "index": 111,
+      "id": "176",
+      "name": "Khiên hấp thụ sát thương",
+      "desc": ""
+    },
+    {
+      "index": 112,
+      "id": "172",
+      "name": "Kỳ dị điểm",
+      "desc": "\\ce0dfdcTạo vùng kỳ dị cạnh kẻ địch, kích nổ gây\\nsát thương phép diện rộng \\ce28a0d"
+    },
+    {
+      "index": 113,
+      "id": "175",
+      "name": "Tia laser",
+      "desc": "\\ce0dfdcBắn tia laser tấn công toàn bộ kẻ địch, gây\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 114,
+      "id": "180",
+      "name": "Ném sao",
+      "desc": ""
+    },
+    {
+      "index": 115,
+      "id": "181",
+      "name": "Cứu rỗi",
+      "desc": "\\ce0dfdc【Bị động】Tăng hiệu quả \\c64ba0fđược hồi máu cho toàn đội"
+    },
+    {
+      "index": 116,
+      "id": "182",
+      "name": "Mưa sao băng",
+      "desc": "\\ce0dfdcTriệu hồi mưa sao băng giáng xuống đội hình địch, giảm\\n\\ce28a0dkháng phép của mục tiêu"
+    },
+    {
+      "index": 117,
+      "id": "183",
+      "name": "Phúc lành tinh tú",
+      "desc": "\\ce0dfdcBan phúc cho đồng đội yếu nhất, hồi máu cho mục tiêu\\nvà tăng \\c47bfe2giáp vật lý"
+    },
+    {
+      "index": 118,
+      "id": "186",
+      "name": "Tăng giáp",
+      "desc": ""
+    },
+    {
+      "index": 119,
+      "id": "184",
+      "name": "Lời nguyền tinh tú",
+      "desc": "\\ce0dfdcDùng sức mạnh tinh tú gây \\ce28a0dsát thương phép\\ce0dfdc cho một kẻ địch\\nvà khiến mục tiêu câm lặng"
+    },
+    {
+      "index": 120,
+      "id": "185",
+      "name": "Ước nguyện tinh tú",
+      "desc": "\\ce0dfdcCầu nguyện với các vì sao, hồi một lượng lớn \\c64ba0fmáu cho toàn đội"
+    },
+    {
+      "index": 121,
+      "id": "190",
+      "name": "Đòn bắn của Graves",
+      "desc": ""
+    },
+    {
+      "index": 122,
+      "id": "191",
+      "name": "Đàn ông đích thực",
+      "desc": "\\ce0dfdc【Bị động】Tăng \\c47bfe2giáp vật lý\\ce0dfdc\\nvà \\ce28a0dkháng phép"
+    },
+    {
+      "index": 123,
+      "id": "192",
+      "name": "Đạn chì",
+      "desc": "\\ce0dfdcBắn nhiều viên đạn chì vào toàn bộ kẻ địch, gây\\n\\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 124,
+      "id": "193",
+      "name": "Bom khói",
+      "desc": "\\ce0dfdcBắn bom khói vào kẻ địch gần nhất, gây\\nsát thương phép diện rộng \\ce28a0d\\ce0dfdc và khiến mục tiêu câm lặng"
+    },
+    {
+      "index": 125,
+      "id": "194",
+      "name": "Rút súng nhanh",
+      "desc": "\\ce0dfdcRút ngắn tối đa thời gian rút súng, tăng\\ntốc độ đánh"
+    },
+    {
+      "index": 126,
+      "id": "197",
+      "name": "Tăng tốc độ đánh",
+      "desc": ""
+    },
+    {
+      "index": 127,
+      "id": "195",
+      "name": "Bom nổ tối thượng",
+      "desc": "\\ce0dfdcBắn đạn nổ vào kẻ địch gần nhất, gây\\nsát thương vật lý diện rộng \\c47bfe2"
+    },
+    {
+      "index": 128,
+      "id": "200",
+      "name": "Đòn đánh thường của Talon",
+      "desc": ""
+    },
+    {
+      "index": 129,
+      "id": "201",
+      "name": "Lạnh lùng",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất gây thêm\\n\\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 130,
+      "id": "209",
+      "name": "Lạnh lùng",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất gây thêm\\n\\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 131,
+      "id": "202",
+      "name": "Đòn đánh chảy máu",
+      "desc": "\\ce0dfdcVung đao đâm kẻ địch gần nhất, gây \\c47bfe2sát thương vật lý\\ce0dfdc,\\nvà khiến mục tiêu chảy máu"
+    },
+    {
+      "index": 132,
+      "id": "206",
+      "name": "Hiệu ứng chảy máu",
+      "desc": ""
+    },
+    {
+      "index": 133,
+      "id": "207",
+      "name": "Sát thương chảy máu",
+      "desc": ""
+    },
+    {
+      "index": 134,
+      "id": "203",
+      "name": "Nhổ cỏ tận gốc",
+      "desc": "\\ce0dfdcNém nhiều phi đao vào tất cả kẻ địch, gây\\n\\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 135,
+      "id": "204",
+      "name": "Cắt cổ",
+      "desc": "\\ce0dfdcChớp mắt đến kẻ địch xa nhất, gây \\c47bfe2sát thương vật lý\\ce0dfdc\\nvà khiến mục tiêu câm lặng"
+    },
+    {
+      "index": 136,
+      "id": "205",
+      "name": "Đột kích bóng tối",
+      "desc": "\\ce0dfdcNém nhiều phi đao xung quanh, gây sát thương vật lý\\c47bfe2 lên toàn bộ kẻ địch\\ce0dfdc và tăng mạnh né tránh"
+    },
+    {
+      "index": 137,
+      "id": "208",
+      "name": "Né tránh 100%",
+      "desc": ""
+    },
+    {
+      "index": 138,
+      "id": "210",
+      "name": "Đòn đánh thường của Leona",
+      "desc": ""
+    },
+    {
+      "index": 139,
+      "id": "211",
+      "name": "Ánh dương",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất giảm\\n\\ce28a0dkháng phép của một kẻ địch"
+    },
+    {
+      "index": 140,
+      "id": "217",
+      "name": "Ánh dương (chân thật)",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất giảm\\n\\ce28a0dkháng phép của một kẻ địch"
+    },
+    {
+      "index": 141,
+      "id": "212",
+      "name": "Khiên bình minh",
+      "desc": "\\ce0dfdcDùng khiên đánh kẻ địch gần nhất, gây\\n\\ce28a0dsát thương phép\\ce0dfdc và làm mục tiêu choáng"
+    },
+    {
+      "index": 142,
+      "id": "213",
+      "name": "Nhật thực",
+      "desc": "\\ce0dfdcTạo khiên phép cho bản thân, tăng \\c47bfe2giáp vật lý\\ce0dfdc\\nvà \\ce28a0dkháng phép\\ce0dfdc, đồng thời gây sát thương phép diện rộng"
+    },
+    {
+      "index": 143,
+      "id": "216",
+      "name": "Tăng giáp",
+      "desc": ""
+    },
+    {
+      "index": 144,
+      "id": "214",
+      "name": "Quầng sáng",
+      "desc": "\\ce0dfdcNém luồng sáng rồi lao tới kẻ địch xa nhất, trói\\nmục tiêu và gây \\ce28a0dsát thương phép lên kẻ địch trúng đòn"
+    },
+    {
+      "index": 145,
+      "id": "215",
+      "name": "Nhật thực rực sáng",
+      "desc": "\\ce0dfdcTriệu hồi luồng sáng tấn công kẻ địch gần nhất, gây sát thương phép diện rộng\\n\\ce28a0d\\ce0dfdc và làm mục tiêu choáng"
+    },
+    {
+      "index": 146,
+      "id": "220",
+      "name": "Đòn đánh thường của Katarina",
+      "desc": ""
+    },
+    {
+      "index": 147,
+      "id": "221",
+      "name": "Tham lam",
+      "desc": "\\ce0dfdc【Bị động】Tăng giáp và hút máu phép"
+    },
+    {
+      "index": 148,
+      "id": "222",
+      "name": "Dao găm nảy bật",
+      "desc": "\\ce0dfdcNém dao găm nảy giữa đội hình địch, gây\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 149,
+      "id": "223",
+      "name": "Lưỡi hái bất tường",
+      "desc": "\\ce0dfdcĐiều khiển dao găm xoay quanh bản thân, gây sát thương diện rộng\\n\\ce28a0dphép\\ce0dfdc và \\c47bfe2vật lý"
+    },
+    {
+      "index": 150,
+      "id": "224",
+      "name": "Bước nhảy tức thời",
+      "desc": "\\ce0dfdcDịch chuyển tức thời đến kẻ địch xa nhất và gây\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 151,
+      "id": "225",
+      "name": "Liên hoa tử thần",
+      "desc": "\\ce0dfdcLiên tục ném dao găm nhanh như bão, gây \\ce28a0dsát thương phép\\ce0dfdc và \\c47bfe2sát thương vật lý\\ce0dfdc, đồng thời gây trọng thương"
+    },
+    {
+      "index": 152,
+      "id": "230",
+      "name": "Đòn đánh thường của Swain",
+      "desc": ""
+    },
+    {
+      "index": 153,
+      "id": "231",
+      "name": "Tái tạo sinh lực",
+      "desc": "\\ce0dfdc【Bị động】Tăng khả năng hút máu phép"
+    },
+    {
+      "index": 154,
+      "id": "232",
+      "name": "Quạ dữ tấn công",
+      "desc": "\\ce0dfdcTriệu hồi đàn quạ nhỏ liên tục tấn công kẻ địch gần nhất,\\ngây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 155,
+      "id": "236",
+      "name": "Hiệu ứng sát thương liên tục",
+      "desc": ""
+    },
+    {
+      "index": 156,
+      "id": "237",
+      "name": "Sát thương theo thời gian",
+      "desc": ""
+    },
+    {
+      "index": 157,
+      "id": "233",
+      "name": "Móng quạ trói buộc",
+      "desc": "\\ce0dfdcTriệu hồi móng quạ từ mặt đất trói kẻ địch và gây\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 158,
+      "id": "234",
+      "name": "Tra tấn",
+      "desc": "\\ce0dfdcTra tấn ngẫu nhiên một kẻ địch, gây\\nsát thương phép theo thời gian \\ce28a0d"
+    },
+    {
+      "index": 159,
+      "id": "238",
+      "name": "Hiệu ứng giảm máu",
+      "desc": ""
+    },
+    {
+      "index": 160,
+      "id": "239",
+      "name": "Sát thương giảm máu",
+      "desc": ""
+    },
+    {
+      "index": 161,
+      "id": "235",
+      "name": "Quạ thần nhập thể",
+      "desc": "\\ce0dfdcTriệu hồi đàn quạ khổng lồ tấn công kẻ địch xung quanh, gây nhiều\\n\\ce28a0dsát thương phép\\ce0dfdc và kèm hiệu ứng hút máu phép"
+    },
+    {
+      "index": 162,
+      "id": "240",
+      "name": "Đòn đánh thường của Cassiopeia",
+      "desc": ""
+    },
+    {
+      "index": 163,
+      "id": "241",
+      "name": "Mắt biến vàng",
+      "desc": "\\ce0dfdc【Bị động】Hóa đá thành vàng, nhận thêm vàng sau chiến thắng"
+    },
+    {
+      "index": 164,
+      "id": "242",
+      "name": "Độc tố",
+      "desc": "\\ce0dfdcPhóng độc đầu độc kẻ địch trong phạm vi nhỏ, gây\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 165,
+      "id": "243",
+      "name": "Mây độc",
+      "desc": "\\ce0dfdcTạo mây độc bao quanh kẻ địch, mục tiêu trúng độc\\nchịu \\ce28a0dsát thương phép\\ce0dfdc và giảm tốc độ đánh"
+    },
+    {
+      "index": 166,
+      "id": "248",
+      "name": "Giảm tốc độ đánh",
+      "desc": ""
+    },
+    {
+      "index": 167,
+      "id": "244",
+      "name": "Nanh độc kép",
+      "desc": "\\ce0dfdcLần lượt ném 2 chiếc nanh độc vào kẻ địch, gây lượng lớn\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 168,
+      "id": "245",
+      "name": "Hóa đá",
+      "desc": "\\ce0dfdcDùng mắt phép hóa đá toàn bộ kẻ địch và gây\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 169,
+      "id": "250",
+      "name": "Đòn đánh thường của Caitlyn",
+      "desc": ""
+    },
+    {
+      "index": 170,
+      "id": "251",
+      "name": "Tập trung cao độ",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất tăng thêm \\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 171,
+      "id": "257",
+      "name": "Tập trung cao độ (chân thật)",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất tăng thêm \\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 172,
+      "id": "252",
+      "name": "Bắn xuyên phá",
+      "desc": "\\ce0dfdcBắn xuyên đội hình địch, tất cả kẻ địch trúng đòn chịu\\n\\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 173,
+      "id": "253",
+      "name": "Bẫy kìm",
+      "desc": "\\ce0dfdcBắn bẫy thú trói kẻ địch và gây \\ce28a0dsát thương phép\\n\\ce0dfdc"
+    },
+    {
+      "index": 174,
+      "id": "254",
+      "name": "Lưới trói buộc",
+      "desc": "\\ce0dfdcBắn lưới tấn công kẻ địch, gây \\ce28a0dsát thương phép\\ce0dfdc,\\nvà khiến mục tiêu câm lặng"
+    },
+    {
+      "index": 175,
+      "id": "256",
+      "name": "Bị lưới trói",
+      "desc": ""
+    },
+    {
+      "index": 176,
+      "id": "255",
+      "name": "Bắn phát chí mạng",
+      "desc": "\\ce0dfdcNgắm bắn kẻ địch yếu nhất, gây lượng lớn\\n\\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 177,
+      "id": "260",
+      "name": "Đòn đánh thường của Jarvan IV",
+      "desc": ""
+    },
+    {
+      "index": 178,
+      "id": "261",
+      "name": "Áo choàng hoàng tử",
+      "desc": "\\ce0dfdc【Bị động】Tăng nhẹ \\ce28a0dkháng phép"
+    },
+    {
+      "index": 179,
+      "id": "263",
+      "name": "Thương xuyên phá",
+      "desc": "\\ce0dfdcVung thương đâm kẻ địch, gây \\c47bfe2sát thương vật lý\\ce0dfdc và giảm\\ngiáp vật lý \\c47bfe2của mục tiêu"
+    },
+    {
+      "index": 180,
+      "id": "269",
+      "name": "Giảm giáp",
+      "desc": ""
+    },
+    {
+      "index": 181,
+      "id": "262",
+      "name": "Khiên vàng",
+      "desc": "\\ce0dfdcTriệu hồi khiên thánh bảo vệ bản thân, hấp thụ sát thương đồng thời\\ngiảm tốc độ đánh của kẻ địch xung quanh"
+    },
+    {
+      "index": 182,
+      "id": "266",
+      "name": "Khiên hấp thụ sát thương",
+      "desc": ""
+    },
+    {
+      "index": 183,
+      "id": "267",
+      "name": "Hiệu ứng giảm tốc độ đánh",
+      "desc": ""
+    },
+    {
+      "index": 184,
+      "id": "264",
+      "name": "Cờ hiệu bảo hộ",
+      "desc": "\\ce0dfdcGiương cao cờ hiệu cổ vũ tinh thần, tăng tốc độ đánh\\nvà \\c47bfe2giáp vật lý cho toàn đội"
+    },
+    {
+      "index": 185,
+      "id": "268",
+      "name": "Tốc độ đánh",
+      "desc": ""
+    },
+    {
+      "index": 186,
+      "id": "269",
+      "name": "Tăng giáp",
+      "desc": ""
+    },
+    {
+      "index": 187,
+      "id": "265",
+      "name": "Địa chấn sụp đổ",
+      "desc": "\\ce0dfdcDũng mãnh nhảy lên đâm sầm vào kẻ địch, gây sát thương vật lý diện rộng \\c47bfe2"
+    },
+    {
+      "index": 188,
+      "id": "270",
+      "name": "Đòn đánh thường của Cho’Gath",
+      "desc": ""
+    },
+    {
+      "index": 189,
+      "id": "271",
+      "name": "Kẻ ăn thịt",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất \\c64ba0fhồi máu\\ce0dfdc cho bản thân"
+    },
+    {
+      "index": 190,
+      "id": "277",
+      "name": "Tự hồi máu",
+      "desc": ""
+    },
+    {
+      "index": 191,
+      "id": "278",
+      "name": "Kẻ ăn thịt (chân thật)",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất \\c64ba0fhồi máu\\ce0dfdc cho bản thân"
+    },
+    {
+      "index": 192,
+      "id": "272",
+      "name": "Nứt đất",
+      "desc": "\\ce0dfdcTriệu hồi gai đất làm choáng kẻ địch và gây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 193,
+      "id": "273",
+      "name": "Sóng âm kinh hoàng",
+      "desc": "\\ce0dfdcPhát ra sóng âm tấn công kẻ địch, gây \\ce28a0dsát thương phép\\ce0dfdc,\\nvà khiến mục tiêu câm lặng"
+    },
+    {
+      "index": 194,
+      "id": "274",
+      "name": "Gai nhọn chí mạng",
+      "desc": "\\ce0dfdcBắn chùm gai tấn công kẻ địch, gây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 195,
+      "id": "275",
+      "name": "Nuốt chửng",
+      "desc": "\\ce0dfdcPhóng to cơ thể rồi nuốt một kẻ địch, gây \\ce2c62bsát thương chuẩn"
+    },
+    {
+      "index": 196,
+      "id": "276",
+      "name": "Hóa đen, phóng lớn",
+      "desc": ""
+    },
+    {
+      "index": 197,
+      "id": "280",
+      "name": "Đòn đánh thường của Tryndamere",
+      "desc": ""
+    },
+    {
+      "index": 198,
+      "id": "281",
+      "name": "Cuồng nộ",
+      "desc": "\\ce0dfdc【Bị động】Khi tấn công, có xác suất tăng mạnh tỷ lệ chí mạng"
+    },
+    {
+      "index": 199,
+      "id": "282",
+      "name": "Lửa thịnh nộ bất diệt",
+      "desc": "\\ce0dfdc【Bị động】\\nKhi máu giảm về 0, không chết trong 5 giây\\nThời gian hiệu lực tăng theo cấp kỹ năng"
+    }
+  ]
+}

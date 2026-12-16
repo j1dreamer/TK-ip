@@ -1,0 +1,5229 @@
+{
+  "entries": [
+    {
+      "str": "Truyền Kỳ",
+      "index": 1,
+      "id": "WINDOW_TITLE"
+    },
+    {
+      "str": "Phiên bản: %d.%d.%d Bản dựng (%d.%d.%d)",
+      "index": 2,
+      "id": "CLIENT_VERSION"
+    },
+    {
+      "str": "http://api.test.league.173d.cn/game_api/server_list",
+      "index": 3,
+      "id": "SERVERLIST_URL"
+    },
+    {
+      "str": "http://api.league.win-key.com/game_api/server_list",
+      "index": 4,
+      "id": "SERVERLIST_URL"
+    },
+    {
+      "str": "http://api.cmge.league.tjsanguo.com/game_api/server_list",
+      "index": 5,
+      "id": "SERVERLIST_URL"
+    },
+    {
+      "str": "http://api.phone.league.tjsanguo.com/game_api/server_list",
+      "index": 6,
+      "id": "SERVERLIST_URL"
+    },
+    {
+      "str": "http://api.ios.league.tjsanguo.com/game_api/server_list",
+      "index": 7,
+      "id": "SERVERLIST_URL"
+    },
+    {
+      "str": "http://192.168.4.47:7906/patch/serverlist.xml",
+      "index": 8,
+      "id": "SERVERLIST_URL"
+    },
+    {
+      "str": "Đang tải danh sách máy chủ...",
+      "index": 9,
+      "id": "LOGIN_LOAD_SERVERLIST"
+    },
+    {
+      "str": "Không tải được danh sách máy chủ\nVui lòng thử lại",
+      "index": 10,
+      "id": "LOGIN_LOAD_SERVERLIST_FAILED"
+    },
+    {
+      "str": "",
+      "index": 11,
+      "id": "URL_OFFICIAL_WEBSITE"
+    },
+    {
+      "str": "Đang bảo trì",
+      "index": 12,
+      "id": "SERVER_STATE0"
+    },
+    {
+      "str": "Ổn định",
+      "index": 13,
+      "id": "SERVER_STATE1"
+    },
+    {
+      "str": "Đông",
+      "index": 14,
+      "id": "SERVER_STATE2"
+    },
+    {
+      "str": "Rất đông",
+      "index": 15,
+      "id": "SERVER_STATE3"
+    },
+    {
+      "str": "Đang tải thông báo trò chơi...",
+      "index": 16,
+      "id": "LOGIN_LOAD_NOTICE"
+    },
+    {
+      "str": "Sắp mở, vui lòng chờ!",
+      "index": 17,
+      "id": "NOT_AVAILABLE"
+    },
+    {
+      "str": "https://itunes.apple.com/cn/app/tian-tian-ying-xiong-quan/id875184509?mt=8",
+      "index": 18,
+      "id": "APPSTORE_COMMENT_URL"
+    },
+    {
+      "str": "Đang kiểm tra cập nhật tài nguyên...",
+      "index": 19,
+      "id": "CLIENT_PATCH_CHECK"
+    },
+    {
+      "str": "Bản cập nhật (%s) Đã tải %i%% Đang tải (%i/%i)",
+      "index": 20,
+      "id": "CLIENT_PATCHING"
+    },
+    {
+      "str": "Cập nhật xong, vui lòng khởi động lại...",
+      "index": 21,
+      "id": "CLIENT_PATCH_DONE"
+    },
+    {
+      "str": "Cập nhật thất bại!\nVui lòng kiểm tra mạng rồi thử lại...",
+      "index": 22,
+      "id": "CLIENT_PATCH_FAILD"
+    },
+    {
+      "str": "Gói cập nhật lần này có dung lượng %s!\nBạn có muốn tiếp tục không?",
+      "index": 23,
+      "id": "CLIENT_PATCH_DOWNLOAD_TIP"
+    },
+    {
+      "str": "Đang cài đặt cập nhật, vui lòng chờ...",
+      "index": 24,
+      "id": "CLIENT_PATCH_INSTALL"
+    },
+    {
+      "str": "45",
+      "index": 25,
+      "id": "ICON_HEIGHT"
+    },
+    {
+      "str": "Không đủ số lượng",
+      "index": 26,
+      "id": "ERROR_ITEM"
+    },
+    {
+      "str": "Đang khóa",
+      "index": 27,
+      "id": "PET_EVOLVE_MATERIAL_LOCKED"
+    },
+    {
+      "str": "Đã đạt bậc tối đa",
+      "index": 28,
+      "id": "PET_EVOLVE_ERR_MAX"
+    },
+    {
+      "str": "Không đủ đá hồn",
+      "index": 29,
+      "id": "PET_ADDSTAR_ERR_MATERIAL_LACK"
+    },
+    {
+      "str": "Đã đạt số sao tối đa",
+      "index": 30,
+      "id": "PET_ADDSTAR_ERR_MAX"
+    },
+    {
+      "str": "Không đủ điểm kỹ năng",
+      "index": 31,
+      "id": "PET_SKILL_LEVELUP_ERR_POINT_LACK"
+    },
+    {
+      "str": "Địch %s-%d điểm",
+      "index": 32,
+      "id": "PET_SKILL_ATK_OTHER"
+    },
+    {
+      "str": "[^c=aaafd7FF]Tiến bậc lên phẩm chất[^][^c=168500ff]xanh lá[^]để mở khóa",
+      "index": 33,
+      "id": "PET_SKILL_LOCK1"
+    },
+    {
+      "str": "[^c=aaafd7FF]Tiến bậc lên phẩm chất[^][^c=004fb1ff]xanh dương[^]để mở khóa",
+      "index": 34,
+      "id": "PET_SKILL_LOCK2"
+    },
+    {
+      "str": "[^c=aaafd7FF]Tiến bậc lên phẩm chất[^][^c=b1009aff]tím[^]để mở khóa",
+      "index": 35,
+      "id": "PET_SKILL_LOCK3"
+    },
+    {
+      "str": "[^c=aaafd7FF]Kỹ năng bị động[^]",
+      "index": 36,
+      "id": "PET_SKILL_PASSIVE"
+    },
+    {
+      "str": "Chính xác kỹ năng",
+      "index": 37,
+      "id": "PET_SKILL_ACCURACY_ADD"
+    },
+    {
+      "str": "Uy lực kỹ năng",
+      "index": 38,
+      "id": "PET_SKILL_ATKCURE_ADD"
+    },
+    {
+      "str": "[^c=aaafd7FF]Uy lực kỹ năng +%.1f[^]",
+      "index": 39,
+      "id": "PET_SKILL_DESC_ATKCURE_ADD"
+    },
+    {
+      "str": "[^c=aaafd7FF]Bị động: %s%s%.1f[^]",
+      "index": 40,
+      "id": "PET_SKILL_DESC_PASSIVE_ATTR_ADD"
+    },
+    {
+      "str": "[^c=aaafd7FF]%s%s%.1f[^]",
+      "index": 41,
+      "id": "PET_SKILL_DESC_ATTR_ADD"
+    },
+    {
+      "str": "[^c=aaafd7FF]Bị động: %s%s%.1f%%%%[^]",
+      "index": 42,
+      "id": "PET_SKILL_DESC_PASSIVE_ATTR_ADD_PER"
+    },
+    {
+      "str": "[^c=aaafd7FF]%s%s%.1f%%%%[^]",
+      "index": 43,
+      "id": "PET_SKILL_DESC_ATTR_ADD_PER"
+    },
+    {
+      "str": "[^c=aaafd7FF]Tăng độ chính xác kỹ năng; chắc chắn đánh trúng mục tiêu cấp %.1d trở xuống[^]",
+      "index": 44,
+      "id": "PET_SKILL_DESC_ACCURACY_ADD"
+    },
+    {
+      "str": "Lực chiến",
+      "index": 45,
+      "id": "PET_SCORE"
+    },
+    {
+      "str": "Cấp",
+      "index": 46,
+      "id": "TEAM_UPGRADE0"
+    },
+    {
+      "str": "",
+      "index": 47,
+      "id": "TEAM_UPGRADE2"
+    },
+    {
+      "str": "Tăng trưởng sinh lực",
+      "index": 48,
+      "id": "STRING_ATTRIB_GROW_0"
+    },
+    {
+      "str": "Tăng trưởng công vật lý",
+      "index": 49,
+      "id": "STRING_ATTRIB_GROW_1"
+    },
+    {
+      "str": "Tăng trưởng công phép",
+      "index": 50,
+      "id": "STRING_ATTRIB_GROW_2"
+    },
+    {
+      "str": "Sinh lực tối đa",
+      "index": 51,
+      "id": "STRING_ATTRIB_0"
+    },
+    {
+      "str": "Công vật lý",
+      "index": 52,
+      "id": "STRING_ATTRIB_1"
+    },
+    {
+      "str": "Công phép",
+      "index": 53,
+      "id": "STRING_ATTRIB_2"
+    },
+    {
+      "str": "Giáp vật lý",
+      "index": 54,
+      "id": "STRING_ATTRIB_3"
+    },
+    {
+      "str": "Kháng phép",
+      "index": 55,
+      "id": "STRING_ATTRIB_4"
+    },
+    {
+      "str": "Chính xác",
+      "index": 56,
+      "id": "STRING_ATTRIB_5"
+    },
+    {
+      "str": "Né tránh",
+      "index": 57,
+      "id": "STRING_ATTRIB_6"
+    },
+    {
+      "str": "Bạo kích",
+      "index": 58,
+      "id": "STRING_ATTRIB_7"
+    },
+    {
+      "str": "Kháng bạo kích",
+      "index": 59,
+      "id": "STRING_ATTRIB_8"
+    },
+    {
+      "str": "Xuyên giáp",
+      "index": 60,
+      "id": "STRING_ATTRIB_9"
+    },
+    {
+      "str": "Xuyên kháng phép",
+      "index": 61,
+      "id": "STRING_ATTRIB_10"
+    },
+    {
+      "str": "Hiệu quả hồi máu",
+      "index": 62,
+      "id": "STRING_ATTRIB_11"
+    },
+    {
+      "str": "Hiệu quả được hồi máu",
+      "index": 63,
+      "id": "STRING_ATTRIB_12"
+    },
+    {
+      "str": "Hiệu quả tuyệt kỹ",
+      "index": 64,
+      "id": "STRING_ATTRIB_13"
+    },
+    {
+      "str": "Tốc độ đánh",
+      "index": 65,
+      "id": "STRING_ATTRIB_14"
+    },
+    {
+      "str": "Tốc độ di chuyển",
+      "index": 66,
+      "id": "STRING_ATTRIB_15"
+    },
+    {
+      "str": "Sát thương bạo kích",
+      "index": 67,
+      "id": "STRING_ATTRIB_16"
+    },
+    {
+      "str": "Điều chỉnh sát thương",
+      "index": 68,
+      "id": "STRING_ATTRIB_17"
+    },
+    {
+      "str": "Hồi sinh lực",
+      "index": 69,
+      "id": "STRING_ATTRIB_18"
+    },
+    {
+      "str": "Hồi năng lượng",
+      "index": 70,
+      "id": "STRING_ATTRIB_19"
+    },
+    {
+      "str": "Hút máu vật lý",
+      "index": 71,
+      "id": "STRING_ATTRIB_20"
+    },
+    {
+      "str": "Hút máu phép",
+      "index": 72,
+      "id": "STRING_ATTRIB_21"
+    },
+    {
+      "str": "Giảm sát thương",
+      "index": 73,
+      "id": "STRING_ATTRIB_22"
+    },
+    {
+      "str": "Cứng cáp",
+      "index": 74,
+      "id": "STRING_ATTRIB_23"
+    },
+    {
+      "str": "Năng lượng ban đầu",
+      "index": 75,
+      "id": "STRING_ATTRIB_24"
+    },
+    {
+      "str": "Vàng rơi",
+      "index": 76,
+      "id": "STRING_ATTRIB_25"
+    },
+    {
+      "str": "Hấp thụ sát thương",
+      "index": 77,
+      "id": "STRING_ATTRIB_30"
+    },
+    {
+      "str": "Xác nhận",
+      "index": 78,
+      "id": "STRING_OK"
+    },
+    {
+      "str": "Hủy",
+      "index": 79,
+      "id": "STRING_CANCEL"
+    },
+    {
+      "str": "Đồng ý",
+      "index": 80,
+      "id": "STRING_ACCEPT"
+    },
+    {
+      "str": "Từ chối",
+      "index": 81,
+      "id": "STRING_REFUSE"
+    },
+    {
+      "str": "Đồng ý",
+      "index": 82,
+      "id": "STRING_WILL"
+    },
+    {
+      "str": "Không đồng ý",
+      "index": 83,
+      "id": "STRING_UNWILL"
+    },
+    {
+      "str": "Đóng",
+      "index": 84,
+      "id": "STRING_CLOSE"
+    },
+    {
+      "str": "Quay lại",
+      "index": 85,
+      "id": "STRING_BACK"
+    },
+    {
+      "str": "Bản đồ thế giới",
+      "index": 86,
+      "id": "STRING_WORLD_MAP"
+    },
+    {
+      "str": "Đi săn",
+      "index": 87,
+      "id": "STRING_ACTIVITY4_MAP"
+    },
+    {
+      "str": "Hẻm núi vũ khí",
+      "index": 88,
+      "id": "STRING_ACTIVITY5_MAP"
+    },
+    {
+      "str": "Thử thách anh hùng",
+      "index": 89,
+      "id": "STRING_ACTIVITY6_MAP"
+    },
+    {
+      "str": "Xám",
+      "index": 90,
+      "id": "RARE_COLOR0"
+    },
+    {
+      "str": "Trắng",
+      "index": 91,
+      "id": "RARE_COLOR1"
+    },
+    {
+      "str": "Xanh lá",
+      "index": 92,
+      "id": "RARE_COLOR2"
+    },
+    {
+      "str": "Xanh dương",
+      "index": 93,
+      "id": "RARE_COLOR3"
+    },
+    {
+      "str": "Tím",
+      "index": 94,
+      "id": "RARE_COLOR4"
+    },
+    {
+      "str": "Cam",
+      "index": 95,
+      "id": "RARE_COLOR5"
+    },
+    {
+      "str": "Không có",
+      "index": 96,
+      "id": "STRING_NONE"
+    },
+    {
+      "str": "Thử đăng nhập lại",
+      "index": 97,
+      "id": "LOGIN_RETRY"
+    },
+    {
+      "str": "Thoát trò chơi",
+      "index": 98,
+      "id": "QUIT_GAME"
+    },
+    {
+      "str": "Có thể nâng kỹ năng anh hùng",
+      "index": 99,
+      "id": "CAN_LVUP_PET_SKILL"
+    },
+    {
+      "str": "Huấn luyện gần đây",
+      "index": 100,
+      "id": "PET_RECENTLY"
+    },
+    {
+      "str": "Chọn anh hùng chuyển nghề",
+      "index": 101,
+      "id": "PET_PROFESSION"
+    },
+    {
+      "str": "Chọn anh hùng để huấn luyện",
+      "index": 102,
+      "id": "PET_TRAIN"
+    },
+    {
+      "str": "Chọn đồng đội",
+      "index": 103,
+      "id": "PET_TEAM"
+    },
+    {
+      "str": "Có thể chuyển nghề",
+      "index": 104,
+      "id": "PET_CAN_PROFESSION"
+    },
+    {
+      "str": "Không thể chuyển nghề",
+      "index": 105,
+      "id": "PET_CANNOT_PROFESSION"
+    },
+    {
+      "str": "Có thể triệu hồi",
+      "index": 106,
+      "id": "PET_ACTIVE"
+    },
+    {
+      "str": "Dùng %d vàng để triệu hồi anh hùng mới?",
+      "index": 107,
+      "id": "PET_ACTIVE_COST"
+    },
+    {
+      "str": "(Tiêu hao [^c=fe87feff]Đá hồn vạn năng[^][^q=26^d=25,25][^] x%d)",
+      "index": 108,
+      "id": "PET_ACTIVE_USE_MASTER_SHARD"
+    },
+    {
+      "str": "(%d+%d)/%d",
+      "index": 109,
+      "id": "PET_ADDSTAR_PROGRESS"
+    },
+    {
+      "str": "Đã tăng sao tối đa",
+      "index": 110,
+      "id": "PET_ADDSTAR_MAX"
+    },
+    {
+      "str": "Dùng %d vàng để tăng sao?",
+      "index": 111,
+      "id": "PET_ADDSTAR_COST"
+    },
+    {
+      "str": "Đã đạt giới hạn số lần mua",
+      "index": 112,
+      "id": "PETSLOT_BUY_MAX"
+    },
+    {
+      "str": "Mở rộng ô anh hùng thành công!",
+      "index": 113,
+      "id": "PETSLOT_BUY_OK"
+    },
+    {
+      "str": "Bắt đầu huấn luyện",
+      "index": 114,
+      "id": "TRAIN_BEGIN"
+    },
+    {
+      "str": "Dừng huấn luyện",
+      "index": 115,
+      "id": "TRAIN_STOP"
+    },
+    {
+      "str": "Đã đạt giới hạn huấn luyện. Có thể đột phá giới hạn bằng cách tiến bậc.",
+      "index": 116,
+      "id": "TRAIN_MAX_LEVEL"
+    },
+    {
+      "str": "Đã đạt giới hạn số lần mua!",
+      "index": 117,
+      "id": "BUYSLOT_MAXED"
+    },
+    {
+      "str": "Dùng %d kim cương để tăng thêm %d %s?",
+      "index": 118,
+      "id": "BUYSLOT_REQUEST"
+    },
+    {
+      "str": "(Đã mua %d/%d)",
+      "index": 119,
+      "id": "BUYSLOT_LEFT"
+    },
+    {
+      "str": "Chưa mở khóa",
+      "index": 120,
+      "id": "LEVEL_HAVE_NOT_UNLOCK"
+    },
+    {
+      "str": "Ghép",
+      "index": 121,
+      "id": "ITEM_COMBINE"
+    },
+    {
+      "str": "Nguồn nhận",
+      "index": 122,
+      "id": "ITEM_DROP_SRC"
+    },
+    {
+      "str": "([^c=ff0000ff]0[^]/%d)",
+      "index": 123,
+      "id": "ITEM_DROP_SRC_ENTER0"
+    },
+    {
+      "str": "(%d/%d)",
+      "index": 124,
+      "id": "ITEM_DROP_SRC_ENTERn"
+    },
+    {
+      "str": "[^c=ff0000ff]Chưa mở khóa[^]",
+      "index": 125,
+      "id": "ITEM_DROP_SRC_LOCKED"
+    },
+    {
+      "str": "[^c=ff0000ff]Chưa mở[^]",
+      "index": 126,
+      "id": "ITEM_DROP_SRC_ERR"
+    },
+    {
+      "str": "Trang bị",
+      "index": 127,
+      "id": "ITEM_EQUIP"
+    },
+    {
+      "str": "Cần cấp anh hùng: %d",
+      "index": 128,
+      "id": "ITEM_EQUIP_LV"
+    },
+    {
+      "str": "Trang bị sẽ gắn với anh hùng này",
+      "index": 129,
+      "id": "ITEM_EQUIP_BIND"
+    },
+    {
+      "str": "Thiếu nguyên liệu, hãy đi thu thập!",
+      "index": 130,
+      "id": "ITEM_COMBINE_MAT_NOT_ENOUGH"
+    },
+    {
+      "str": "Không đủ vàng",
+      "index": 131,
+      "id": "ITEM_COMBINE_COST_NOT_ENOUGH"
+    },
+    {
+      "str": "Thiếu nguyên liệu và vàng, hãy đi thu thập!",
+      "index": 132,
+      "id": "ITEM_COMBINE_MAT_COST_NOT_ENOUGH"
+    },
+    {
+      "str": "Mở ở cấp %d",
+      "index": 133,
+      "id": "ITEM_NAME_LOCKED"
+    },
+    {
+      "str": "Cấp triệu hồi sư chưa đủ, hãy tăng cấp để mở khóa",
+      "index": 134,
+      "id": "ITEM_LOCKED"
+    },
+    {
+      "str": "Thu thập đủ %d mảnh để ghép thành %s",
+      "index": 135,
+      "id": "ITEM_SHARD_DESC"
+    },
+    {
+      "str": "[^c=%08X]([^][^c=%08X]%d[^][^c=%08X]/%d)[^]",
+      "index": 136,
+      "id": "ITEM_SHARD_NEED"
+    },
+    {
+      "str": "Đá hồn vạn năng có thể dùng: %d",
+      "index": 137,
+      "id": "ITEM_GOD_SHARD_NEED"
+    },
+    {
+      "str": "Cấp: %d",
+      "index": 138,
+      "id": "STRING_LV"
+    },
+    {
+      "str": "Cấp yêu cầu: %d",
+      "index": 139,
+      "id": "STRING_COND_LV"
+    },
+    {
+      "str": "Giá bán: %d",
+      "index": 140,
+      "id": "STRING_PRICE"
+    },
+    {
+      "str": "Chưa mở khóa",
+      "index": 141,
+      "id": "HAVE_NOT_OPEN_CITY"
+    },
+    {
+      "str": "Mở ở cấp triệu hồi sư %d",
+      "index": 142,
+      "id": "ENCHANT_LV_NOT_ENOUGHT"
+    },
+    {
+      "str": "Thu thập đủ %d đá hồn để triệu hồi %s",
+      "index": 143,
+      "id": "PET_SHARD_DESC"
+    },
+    {
+      "str": "Mở khóa skin, tăng thuộc tính tương ứng\nThu thập đủ %d đá hồn để tăng sao cho %s",
+      "index": 144,
+      "id": "PET_SHARD_UPDATE"
+    },
+    {
+      "str": "[^c=%08X]([^][^c=%08X]%d[^][^c=%08X]/%d)[^]",
+      "index": 145,
+      "id": "PET_SHARD_NEED"
+    },
+    {
+      "str": "Có thể trang bị",
+      "index": 146,
+      "id": "PETEQUIP_CAN_EQUIP"
+    },
+    {
+      "str": "Có thể ghép",
+      "index": 147,
+      "id": "PETEQUIP_CAN_COMBINE"
+    },
+    {
+      "str": "Thiếu cấp",
+      "index": 148,
+      "id": "PETEQUIP_NOT_EQUIPED"
+    },
+    {
+      "str": "Thiếu trang bị",
+      "index": 149,
+      "id": "PETEQUIP_NO_ITEM"
+    },
+    {
+      "str": "Thiếu cấp",
+      "index": 150,
+      "id": "PETEQUIP_NO_ITEM_NOLV"
+    },
+    {
+      "str": "Cấp chưa đủ, không thể trang bị!",
+      "index": 151,
+      "id": "PETEQUIP_LV_FAIL"
+    },
+    {
+      "str": "Không thể cường hóa",
+      "index": 152,
+      "id": "ENCHANT_CANNT"
+    },
+    {
+      "str": "Không đủ vật phẩm",
+      "index": 153,
+      "id": "ENCHANT_NOT_ENOUGHT_ITEM"
+    },
+    {
+      "str": "Có thể cường hóa",
+      "index": 154,
+      "id": "ENCHANT_CAN"
+    },
+    {
+      "str": "Chưa cường hóa",
+      "index": 155,
+      "id": "ENCHANT_NEVER"
+    },
+    {
+      "str": "Đã cường hóa tối đa",
+      "index": 156,
+      "id": "ENCHANT_FULL"
+    },
+    {
+      "str": "Đã đầy kinh nghiệm",
+      "index": 157,
+      "id": "ENCHANT_EXPFULL"
+    },
+    {
+      "str": "Trang bị màu trắng không thể cường hóa",
+      "index": 158,
+      "id": "ENCHANT_ERROR_RARE"
+    },
+    {
+      "str": "Cường hóa",
+      "index": 159,
+      "id": "ENCHANT_STR"
+    },
+    {
+      "str": "Chọn trang bị phẩm chất xanh lá trở lên và thêm nguyên liệu.",
+      "index": 160,
+      "id": "ENCHANT_ERROR_TRY"
+    },
+    {
+      "str": "Chọn anh hùng",
+      "index": 161,
+      "id": "ENCHANT_SEL_PET"
+    },
+    {
+      "str": "Chọn trang bị cần cường hóa",
+      "index": 162,
+      "id": "ENCHANT_SEL_EQUIP"
+    },
+    {
+      "str": "Hãy thêm nguyên liệu",
+      "index": 163,
+      "id": "ENCHANT_ADD_MATERIAL"
+    },
+    {
+      "str": "Cường hóa sơ cấp",
+      "index": 164,
+      "id": "ENCHANT_TYPE_0"
+    },
+    {
+      "str": "Cường hóa trung cấp",
+      "index": 165,
+      "id": "ENCHANT_TYPE_1"
+    },
+    {
+      "str": "Cường hóa cao cấp",
+      "index": 166,
+      "id": "ENCHANT_TYPE_2"
+    },
+    {
+      "str": "Cường hóa chuyên gia",
+      "index": 167,
+      "id": "ENCHANT_TYPE_3"
+    },
+    {
+      "str": "Cường hóa đại sư",
+      "index": 168,
+      "id": "ENCHANT_TYPE_4"
+    },
+    {
+      "str": "Cường hóa đại sư",
+      "index": 169,
+      "id": "ENCHANT_TYPE_5"
+    },
+    {
+      "str": "Cường hóa thành công",
+      "index": 170,
+      "id": "ENCHANT_SUCCEED"
+    },
+    {
+      "str": "Cần %d kim cương",
+      "index": 171,
+      "id": "NEED_MALLPOINT"
+    },
+    {
+      "str": "Không đủ thể lực",
+      "index": 172,
+      "id": "ERROR_STA"
+    },
+    {
+      "str": "Thể lực tối đa là 2400, mau vào chiến đấu nào~",
+      "index": 173,
+      "id": "ERROR_STA_MAXED"
+    },
+    {
+      "str": "Bạn chỉ có thể giữ tối đa 2 tỷ vàng~",
+      "index": 174,
+      "id": "ERROR_LIMIT_MONEY"
+    },
+    {
+      "str": "Kinh nghiệm công hội đã đầy, báo hội trưởng nâng cấp nhé!",
+      "index": 175,
+      "id": "ERROR_LIMIT_GUILDEXP"
+    },
+    {
+      "str": "Thể lực đã đầy",
+      "index": 176,
+      "id": "STA_IS_FULL"
+    },
+    {
+      "str": "Thời gian đầy thể lực: %s\nThời gian hồi điểm tiếp theo: %s\nMỗi điểm hồi sau 6 phút",
+      "index": 177,
+      "id": "STA_FMT"
+    },
+    {
+      "str": "Thời gian đầy thể lực: ngày mai %s\nThời gian hồi điểm tiếp theo: %s\nMỗi điểm hồi sau 6 phút",
+      "index": 178,
+      "id": "STA_FMT_NEXT_DAY"
+    },
+    {
+      "str": "Không đủ vàng",
+      "index": 179,
+      "id": "ERROR_GOLD"
+    },
+    {
+      "str": "Không đủ tiền tệ",
+      "index": 180,
+      "id": "ERROR_GOLD1"
+    },
+    {
+      "str": "Không đủ xu tình bạn",
+      "index": 181,
+      "id": "ERROR_GOLD2"
+    },
+    {
+      "str": "Không đủ kim cương",
+      "index": 182,
+      "id": "ERROR_GOLD3"
+    },
+    {
+      "str": "Không đủ tiền đổi thưởng",
+      "index": 183,
+      "id": "ERROR_TOKEN"
+    },
+    {
+      "str": "Bạn chưa thể làm vậy",
+      "index": 184,
+      "id": "ERROR_UNDECIDED"
+    },
+    {
+      "str": "Chưa đáp ứng điều kiện nhiệm vụ.",
+      "index": 185,
+      "id": "ERROR_QUEST_DONE"
+    },
+    {
+      "str": "Chưa đáp ứng điều kiện nhiệm vụ.",
+      "index": 186,
+      "id": "ERROR_QUEST_SHOW"
+    },
+    {
+      "str": "Chưa mua",
+      "index": 187,
+      "id": "ERROR_QUEST_NOT_BUY"
+    },
+    {
+      "str": "Gia hạn",
+      "index": 188,
+      "id": "QUEST_GO_BUY"
+    },
+    {
+      "str": "Đi đến",
+      "index": 189,
+      "id": "QUEST_GO_GO"
+    },
+    {
+      "str": "[^c=DD8800FF]%s[^] [^c=DD8800FF]Lv:%d[^] [^c=DD8800FF]%s[^]",
+      "index": 190,
+      "id": "COMBOSKILL_EFFECT_STR"
+    },
+    {
+      "str": "Tên đã được sử dụng",
+      "index": 191,
+      "id": "NAME_NA"
+    },
+    {
+      "str": "[^v=2]Tên có nội dung nhạy cảm, hãy chọn tên khác[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=65,65]",
+      "index": 192,
+      "id": "NAME_INVALID"
+    },
+    {
+      "str": "Không còn tên tự động nào để tạo",
+      "index": 193,
+      "id": "NO_MORE_NAME"
+    },
+    {
+      "str": "Đổi tên",
+      "index": 194,
+      "id": "CHANGE_NAME"
+    },
+    {
+      "str": "Xác nhận",
+      "index": 195,
+      "id": "CHANGE_OK"
+    },
+    {
+      "str": "[^c=e8e8e7ff]【%s】[^][^c=e8e8e7ff]Lv%d[^]  [^c=a3e624ff]%s[^]",
+      "index": 196,
+      "id": "COMBOSKILL_EFFECT_STR"
+    },
+    {
+      "str": "%s",
+      "index": 197,
+      "id": "TIPS_MOB_NAME"
+    },
+    {
+      "str": "Cấp:",
+      "index": 198,
+      "id": "TIPS_MOB_LV_DESC"
+    },
+    {
+      "str": "Cấp yêu cầu:",
+      "index": 199,
+      "id": "TIPS_ITEM_LV_DESC"
+    },
+    {
+      "str": "BOSS",
+      "index": 200,
+      "id": "BOSS_HIT"
+    },
+    {
+      "str": "Tùy tùng",
+      "index": 201,
+      "id": "ATTENDANTS"
+    },
+    {
+      "str": "Vàng",
+      "index": 202,
+      "id": "STRING_PRO_1"
+    },
+    {
+      "str": "Thức ăn",
+      "index": 203,
+      "id": "STRING_PRO_2"
+    },
+    {
+      "str": "Xu tình bạn",
+      "index": 204,
+      "id": "STRING_PRO_3"
+    },
+    {
+      "str": "Kim cương",
+      "index": 205,
+      "id": "STRING_PRO_4"
+    },
+    {
+      "str": "Cấp",
+      "index": 206,
+      "id": "STRING_PRO_5"
+    },
+    {
+      "str": "Kinh nghiệm",
+      "index": 207,
+      "id": "STRING_PRO_6"
+    },
+    {
+      "str": "Sức mạnh",
+      "index": 208,
+      "id": "STRING_PRO_21"
+    },
+    {
+      "str": "Nhanh nhẹn",
+      "index": 209,
+      "id": "STRING_PRO_22"
+    },
+    {
+      "str": "Trí lực",
+      "index": 210,
+      "id": "STRING_PRO_23"
+    },
+    {
+      "str": "Thể lực",
+      "index": 211,
+      "id": "STRING_PRO_29"
+    },
+    {
+      "str": "Giới hạn thể lực",
+      "index": 212,
+      "id": "STRING_PRO_42"
+    },
+    {
+      "str": "Giới hạn bạn bè",
+      "index": 213,
+      "id": "STRING_PRO_28"
+    },
+    {
+      "str": "Ô kỹ năng đội trưởng",
+      "index": 214,
+      "id": "STRING_PRO_35"
+    },
+    {
+      "str": "Kim cương tăng kinh nghiệm VIP",
+      "index": 215,
+      "id": "STRING_PRO_51"
+    },
+    {
+      "str": "Xu công hội",
+      "index": 216,
+      "id": "STRING_PRO_71"
+    },
+    {
+      "str": "Vàng",
+      "index": 217,
+      "id": "DESC_PRO_1"
+    },
+    {
+      "str": "Thức ăn (đã bỏ)",
+      "index": 218,
+      "id": "DESC_PRO_2"
+    },
+    {
+      "str": "Xu tình bạn, dùng để triệu hồi tình bạn",
+      "index": 219,
+      "id": "DESC_PRO_3"
+    },
+    {
+      "str": "Kim cương hồng cực hiếm!",
+      "index": 220,
+      "id": "DESC_PRO_4"
+    },
+    {
+      "str": "Thể lực",
+      "index": 221,
+      "id": "DESC_PRO_29"
+    },
+    {
+      "str": "Kim cương hồng cực hiếm! Tăng kinh nghiệm VIP",
+      "index": 222,
+      "id": "DESC_PRO_51"
+    },
+    {
+      "str": "Xu công hội",
+      "index": 223,
+      "id": "DESC_PRO_71"
+    },
+    {
+      "str": "Tăng %d điểm",
+      "index": 224,
+      "id": "PRO_ADD"
+    },
+    {
+      "str": "May mắn tăng %d điểm",
+      "index": 225,
+      "id": "PRO_ADD_MAX"
+    },
+    {
+      "str": "Mở khóa",
+      "index": 226,
+      "id": "PET_UNLOCK"
+    },
+    {
+      "str": "Khóa",
+      "index": 227,
+      "id": "PET_LOCK"
+    },
+    {
+      "str": "Chọn anh hùng cần sa thải",
+      "index": 228,
+      "id": "CHOOSE_FIRE_PET"
+    },
+    {
+      "str": "Anh hùng đang được bảo vệ",
+      "index": 229,
+      "id": "PET_LOCKED"
+    },
+    {
+      "str": "Đã đạt giới hạn số anh hùng",
+      "index": 230,
+      "id": "PET_FULL"
+    },
+    {
+      "str": "Cần %s",
+      "index": 231,
+      "id": "NEED_TIME"
+    },
+    {
+      "str": "Hãy chọn đội trưởng",
+      "index": 232,
+      "id": "NO_CAPTAIN"
+    },
+    {
+      "str": "Không thể học",
+      "index": 233,
+      "id": "SKILLBOOK_CANNOT_LEARN"
+    },
+    {
+      "str": "Hàng chờ đã đầy",
+      "index": 234,
+      "id": "QUEUE_FULL"
+    },
+    {
+      "str": "Hết lượt sử dụng",
+      "index": 235,
+      "id": "SHORT_OF_TRAIN_TIMES"
+    },
+    {
+      "str": "Đang tải...",
+      "index": 236,
+      "id": "BATTLE_WAIT"
+    },
+    {
+      "str": "Số quân địch đã vào: %d/%d",
+      "index": 237,
+      "id": "BATTLE_SURVIVE_DEFER"
+    },
+    {
+      "str": "Số người rút lui thành công: %d/%d",
+      "index": 238,
+      "id": "BATTLE_SURVIVE_ATKER"
+    },
+    {
+      "str": "[^g=battle_win_label^d=300,123]",
+      "index": 239,
+      "id": "BATTLERESULT_WIN"
+    },
+    {
+      "str": "[^g=battle_end_label^d=300,123]",
+      "index": 240,
+      "id": "BATTLERESULT_END"
+    },
+    {
+      "str": "[^g=battle_lose_label^d=267,83]",
+      "index": 241,
+      "id": "BATTLERESULT_LOSE"
+    },
+    {
+      "str": "[^g=battle_timeout_label^d=267,83]",
+      "index": 242,
+      "id": "BATTLERESULT_TIMEOUT"
+    },
+    {
+      "str": "Phát lại trận đấu đã kết thúc.",
+      "index": 243,
+      "id": "BATTLE_REPLAY_OVER"
+    },
+    {
+      "str": "Mở càn quét sau khi đạt 3 sao",
+      "index": 244,
+      "id": "QUICK_BATTLE_LVL_SCORE"
+    },
+    {
+      "str": "Đã dùng hết lượt miễn phí,\ntiếp tục càn quét sẽ tốn %d kim cương/lượt",
+      "index": 245,
+      "id": "QUICK_BATTLE_TIEMSOUT"
+    },
+    {
+      "str": "Không đủ thể lực",
+      "index": 246,
+      "id": "QUICK_BATTLE_STA_ERROR"
+    },
+    {
+      "str": "Càn quét %d lần",
+      "index": 247,
+      "id": "MULTI_QUICK_BATTLE_TIMES"
+    },
+    {
+      "str": "Không đủ kim cương, đến nạp thêm?",
+      "index": 248,
+      "id": "ERROR_GOLD3_THEN_BUY"
+    },
+    {
+      "str": "(Còn %d ngày)",
+      "index": 249,
+      "id": "MONTHLY_CARD_LEFT"
+    },
+    {
+      "str": "Hôm nay đã nhận",
+      "index": 250,
+      "id": "MONTHLY_CARD_COMPLETE"
+    },
+    {
+      "str": "Hiện không có thu nhập thuê hỗ trợ để nhận",
+      "index": 251,
+      "id": "ASSIST_GAIN_EMPTY"
+    },
+    {
+      "str": "Bạn nhận được thu nhập hỗ trợ:\n[^q=11^d=30,30][^]x%d",
+      "index": 252,
+      "id": "ASSIST_GAIN"
+    },
+    {
+      "str": "Đang nghỉ, chưa thể ra trận",
+      "index": 253,
+      "id": "ASSIST_CD"
+    },
+    {
+      "str": "Tăng tốc X1",
+      "index": 254,
+      "id": "BATTLE_SPEED0"
+    },
+    {
+      "str": "Tăng tốc X2",
+      "index": 255,
+      "id": "BATTLE_SPEED1"
+    },
+    {
+      "str": "Tăng tốc X3",
+      "index": 256,
+      "id": "BATTLE_SPEED2"
+    },
+    {
+      "str": "Tăng tốc X0.5",
+      "index": 257,
+      "id": "BATTLE_SPEED3"
+    },
+    {
+      "str": "Mở tăng tốc khi triệu hồi sư cấp 40 hoặc VIP 3",
+      "index": 258,
+      "id": "BATTLE_SPEED1_HINT"
+    },
+    {
+      "str": "Đạt VIP 5 để mở tăng tốc X3",
+      "index": 259,
+      "id": "BATTLE_SPEED2_HINT"
+    },
+    {
+      "str": "Thời gian mở ải:",
+      "index": 260,
+      "id": "LVL_OPEN_TIME"
+    },
+    {
+      "str": "Ải này vẫn còn lượt vào, hãy dùng hết rồi mới mua thêm!",
+      "index": 261,
+      "id": "ERROR_LVL_BUY"
+    },
+    {
+      "str": "Ải chưa được mở khóa",
+      "index": 262,
+      "id": "ERROR_LVL_LOCKED"
+    },
+    {
+      "str": "Ải này không thể đánh lại!",
+      "index": 263,
+      "id": "ERROR_LVL_ONCE"
+    },
+    {
+      "str": "Đã hết số lượt khiêu chiến hôm nay",
+      "index": 264,
+      "id": "ERROR_LVL_TIMESUP"
+    },
+    {
+      "str": "Ải này chưa mở",
+      "index": 265,
+      "id": "ERROR_LVL_CLOSED"
+    },
+    {
+      "str": "[^v=2]Triệu hồi sư đạt cấp %d mới có thể khiêu chiến[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=65,65]",
+      "index": 266,
+      "id": "ERROR_LVL_LV"
+    },
+    {
+      "str": "Chưa hết thời gian hồi, không thể vào.",
+      "index": 267,
+      "id": "ERROR_LVL_CD"
+    },
+    {
+      "str": "Đã hết số lượt khiêu chiến hôm nay",
+      "index": 268,
+      "id": "ERROR_TIMESUP"
+    },
+    {
+      "str": "Chưa hết thời gian hồi, không thể vào.",
+      "index": 269,
+      "id": "ERROR_COOLDOWN"
+    },
+    {
+      "str": "Chưa hết thời gian hồi, không thể làm mới.",
+      "index": 270,
+      "id": "ERROR_ASSIST_REFRESH"
+    },
+    {
+      "str": "Chưa hết thời gian hồi, không thể làm mới.",
+      "index": 271,
+      "id": "BATTLE_ASSIST_CD"
+    },
+    {
+      "str": "Hiện không thể tạm dừng",
+      "index": 272,
+      "id": "BATTLE_ERROR_PAUSE"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Vàng:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 273,
+      "id": "GAINS_GOLD"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Thức ăn:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 274,
+      "id": "GAINS_GOLD1"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Xu tình bạn:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 275,
+      "id": "GAINS_GOLD2"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Kim cương:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 276,
+      "id": "GAINS_GOLD3"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Kinh nghiệm:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 277,
+      "id": "GAINS_EXP"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Vinh dự PVP:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 278,
+      "id": "GAINS_PVPSCORE"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Xếp hạng PVP:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 279,
+      "id": "GAINS_PVPRANKING"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Vinh dự PVP:[^][^c=FF0000FF]-%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 280,
+      "id": "GAINS_PVPSCORE_NEG"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Xếp hạng PVP:[^][^c=FF0000FF]-%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 281,
+      "id": "GAINS_PVPRANKING_NEG"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Sức mạnh:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 282,
+      "id": "GAINS_STR"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Nhanh nhẹn:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 283,
+      "id": "GAINS_AGI"
+    },
+    {
+      "str": "[^c=FFFFFFFF]Trí lực:[^][^c=00FF33FF]+%d[^][^c=FFFFFFFF] -> %d[^]",
+      "index": 284,
+      "id": "GAINS_INT"
+    },
+    {
+      "str": "Chỉ có thể tự động chiến đấu trong Đấu Hạng!",
+      "index": 285,
+      "id": "BATTLE_AUTO_PROMPT1"
+    },
+    {
+      "str": "Trận này không thể tự động chiến đấu!",
+      "index": 286,
+      "id": "BATTLE_AUTO_PROMPT2"
+    },
+    {
+      "str": "Mở tự động chiến đấu sau khi vượt ải 3 sao!",
+      "index": 287,
+      "id": "BATTLE_AUTO_PROMPT3"
+    },
+    {
+      "str": "Chỉ có thể tự động chiến đấu trong Đấu Hạng Tối Thượng!",
+      "index": 288,
+      "id": "BATTLE_AUTO_PROMPT4"
+    },
+    {
+      "str": "Năng lượng đã đầy,\\nhãy chạm để tung tuyệt kỹ",
+      "index": 289,
+      "id": "TUTORIAL_IMBA"
+    },
+    {
+      "str": "Không thể kết nối máy chủ PVP",
+      "index": 290,
+      "id": "ERROR_PVP_INTERNAL"
+    },
+    {
+      "str": "[^v=2]Ôi, bản ghi trận đấu này đã hết hạn rồi[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=65,65]",
+      "index": 291,
+      "id": "BATTLE_REPLAY_NA"
+    },
+    {
+      "str": "trước %s",
+      "index": 292,
+      "id": "PVP_RECORD_TIME"
+    },
+    {
+      "str": "Phần thưởng được phát lúc 21 giờ mỗi tối!",
+      "index": 293,
+      "id": "PVP_BONUS_NA"
+    },
+    {
+      "str": "Hạng Đấu Hạng Tối Thượng của bạn là %d, hạng Đấu Hạng là %d.\\n%s có thứ hạng cao hơn; phần thưởng xếp hạng được phát lúc 21 giờ mỗi tối:\\n(Hạng %d)  ",
+      "index": 294,
+      "id": "PVP_MY_BONUS"
+    },
+    {
+      "str": "Hạng Đấu Hạng Tối Thượng của bạn là %d, hạng Đấu Hạng là %d.\\n%s có thứ hạng cao hơn; phần thưởng xếp hạng được phát lúc 21 giờ mỗi tối\\n(Hạng %d ~ %d)  ",
+      "index": 295,
+      "id": "PVP_MY_BONUS_RANGE"
+    },
+    {
+      "str": "Hạng Đấu Hạng Tối Thượng của bạn là %d, hạng Đấu Hạng là %d.\\nHai bảng xếp hạng bằng nhau; phần thưởng xếp hạng được phát lúc 21 giờ mỗi tối\\n(Hạng %d)  ",
+      "index": 296,
+      "id": "PVP_BONUS_EQUAL"
+    },
+    {
+      "str": "[^c=ffffffff]Hạng Đấu Hạng của bạn là %d, có thể nhận phần thưởng hạng hiện tại[^]\\n(Hạng %d)  ",
+      "index": 297,
+      "id": "PVP_BONUS"
+    },
+    {
+      "str": "[^c=ffffffff]Hạng Đấu Hạng của bạn là %d, hạng %s của bạn cao hơn, phần thưởng hạng hiện tại[^]\\n(Hạng %d)  ",
+      "index": 298,
+      "id": "PVP_BONUS_RANGE"
+    },
+    {
+      "str": "Đấu Hạng Tối Thượng: hạng %d, Đấu Hạng: hạng %d\\n%s có thứ hạng cao hơn, nhận phần thưởng",
+      "index": 299,
+      "id": "PVP_GET_GIFT"
+    },
+    {
+      "str": "Hạng Đấu Hạng của bạn là %d, nhận phần thưởng",
+      "index": 300,
+      "id": "PVP_GET_GIFT_ONLY_NORMAL"
+    },
+    {
+      "str": "Đấu Hạng Tối Thượng: hạng %d, Đấu Hạng: hạng %d\\nHai bảng xếp hạng bằng nhau, nhận phần thưởng",
+      "index": 301,
+      "id": "PVP_GET_GIFT_EQUAL"
+    },
+    {
+      "str": "Hạng %d",
+      "index": 302,
+      "id": "PVP_RANKING"
+    },
+    {
+      "str": "Chưa hết thời gian hồi khiêu chiến",
+      "index": 303,
+      "id": "PVP_WAIT_CD"
+    },
+    {
+      "str": "Đã hết lượt khiêu chiến Đấu Hạng hôm nay",
+      "index": 304,
+      "id": "PVP_TIMES_OUT"
+    },
+    {
+      "str": "Hướng dẫn luật Đấu Hạng",
+      "index": 305,
+      "id": "PVP_RULES_TITLE"
+    },
+    {
+      "str": "Đấu Hạng",
+      "index": 306,
+      "id": "PVP_NORMAL"
+    },
+    {
+      "str": "Đấu Hạng Tối Thượng",
+      "index": 307,
+      "id": "PVP_PEAK"
+    },
+    {
+      "str": "Hướng dẫn luật Đấu Hạng Tối Thượng",
+      "index": 308,
+      "id": "PEAK_RULES_TITLE"
+    },
+    {
+      "str": "Chuyển đổi",
+      "index": 309,
+      "id": "PEAK_BTN_SWITCH"
+    },
+    {
+      "str": "Hủy chuyển đổi",
+      "index": 310,
+      "id": "PEAK_BTN_CANCEL_SWITCH"
+    },
+    {
+      "str": "Đội %d",
+      "index": 311,
+      "id": "PEAK_LAB_TEAM_NUM"
+    },
+    {
+      "str": "Đội tiếp theo",
+      "index": 312,
+      "id": "PEAK_BTN_NEXTTEAM"
+    },
+    {
+      "str": "%s chưa chọn anh hùng, hãy chọn ít nhất 1 anh hùng",
+      "index": 313,
+      "id": "PEAK_SELECT_WARNING"
+    },
+    {
+      "str": "Đội hình %s cần có đủ 5 anh hùng ra trận,",
+      "index": 314,
+      "id": "PEAK_SELECT_TEAM_NOT_FULL"
+    },
+    {
+      "str": "%s chưa chọn đội cổ vũ,",
+      "index": 315,
+      "id": "PEAK_SELECT_NOT_COMBO"
+    },
+    {
+      "str": "%s%s có tiếp tục không?",
+      "index": 316,
+      "id": "PEAK_SELECT_TEAM_COMBO_NOT_FULL"
+    },
+    {
+      "str": "Hiện không có phần thưởng để nhận",
+      "index": 317,
+      "id": "PEAK_GETGIFT_WARNING"
+    },
+    {
+      "str": "Trận thứ %d",
+      "index": 318,
+      "id": "PEAK_RECORD_FIGHT_NUM"
+    },
+    {
+      "str": "Đã hết lượt khiêu chiến Đấu Hạng Tối Thượng hôm nay",
+      "index": 319,
+      "id": "PEAK_TIMES_OUT"
+    },
+    {
+      "str": "Nhận Xu Tối Thượng",
+      "index": 320,
+      "id": "PEAK_GOT_PEAKBONUS"
+    },
+    {
+      "str": "%d (tối đa)",
+      "index": 321,
+      "id": "PEAK_BONUS_FULL"
+    },
+    {
+      "str": "Trong thời gian đình chiến, không thể khiêu chiến",
+      "index": 322,
+      "id": "ERROR_PEAK_PVP_REST"
+    },
+    {
+      "str": "Khung ảnh thường",
+      "index": 323,
+      "id": "FRAME_SWITCH_NAME0"
+    },
+    {
+      "str": "Khung ảnh Vương Giả",
+      "index": 324,
+      "id": "FRAME_SWITCH_NAME1"
+    },
+    {
+      "str": "Khung ảnh Chí Tôn Vương Giả",
+      "index": 325,
+      "id": "FRAME_SWITCH_NAME2"
+    },
+    {
+      "str": "Khung ảnh hạng nhất Nam tước Nạp Thực",
+      "index": 326,
+      "id": "FRAME_SWITCH_NAME3"
+    },
+    {
+      "str": "Khung ảnh hạng nhì Nam tước Nạp Thực",
+      "index": 327,
+      "id": "FRAME_SWITCH_NAME4"
+    },
+    {
+      "str": "Khung ảnh hạng ba Nam tước Nạp Thực",
+      "index": 328,
+      "id": "FRAME_SWITCH_NAME5"
+    },
+    {
+      "str": "Khung ảnh Vương miện Đồng",
+      "index": 329,
+      "id": "FRAME_SWITCH_NAME6"
+    },
+    {
+      "str": "Khung ảnh Vương miện Bạc",
+      "index": 330,
+      "id": "FRAME_SWITCH_NAME7"
+    },
+    {
+      "str": "Khung ảnh Vương miện Vàng",
+      "index": 331,
+      "id": "FRAME_SWITCH_NAME8"
+    },
+    {
+      "str": "Khung ảnh Quán Quân",
+      "index": 332,
+      "id": "FRAME_SWITCH_NAME9"
+    },
+    {
+      "str": "Khung ảnh kỷ niệm 1 năm",
+      "index": 333,
+      "id": "FRAME_SWITCH_NAME10"
+    },
+    {
+      "str": "Khung ảnh kỷ niệm Quốc khánh lần thứ 66",
+      "index": 334,
+      "id": "FRAME_SWITCH_NAME11"
+    },
+    {
+      "str": "Khung ảnh hạng nhất Cự Tượng Cổ Đại",
+      "index": 335,
+      "id": "FRAME_SWITCH_NAME12"
+    },
+    {
+      "str": "Khung ảnh mặc định",
+      "index": 336,
+      "id": "FRAME_SWITCH_DESC0"
+    },
+    {
+      "str": "Mở khóa khi đạt hạng 1 Đấu Hạng (phát lúc 21 giờ)",
+      "index": 337,
+      "id": "FRAME_SWITCH_DESC1"
+    },
+    {
+      "str": "Mở khóa khi đạt hạng 1 Đấu Hạng Tối Thượng (phát lúc 21 giờ)",
+      "index": 338,
+      "id": "FRAME_SWITCH_DESC2"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao nhất lên Nam tước Nạp Thực",
+      "index": 339,
+      "id": "FRAME_SWITCH_DESC3"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao thứ hai lên Nam tước Nạp Thực",
+      "index": 340,
+      "id": "FRAME_SWITCH_DESC4"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao thứ ba lên Nam tước Nạp Thực",
+      "index": 341,
+      "id": "FRAME_SWITCH_DESC5"
+    },
+    {
+      "str": "Đạt VIP 1, nhận trong nhiệm vụ cốt truyện",
+      "index": 342,
+      "id": "FRAME_SWITCH_DESC6"
+    },
+    {
+      "str": "Đạt VIP 6, nhận trong nhiệm vụ cốt truyện",
+      "index": 343,
+      "id": "FRAME_SWITCH_DESC7"
+    },
+    {
+      "str": "Đạt VIP 11, nhận trong nhiệm vụ cốt truyện",
+      "index": 344,
+      "id": "FRAME_SWITCH_DESC8"
+    },
+    {
+      "str": "Mở khóa khi đứng hạng nhất giải Quán Quân (có hiệu lực 3 ngày)",
+      "index": 345,
+      "id": "FRAME_SWITCH_DESC9"
+    },
+    {
+      "str": "Đăng nhập đúng thời gian trong sự kiện kỷ niệm 1 năm để nhận",
+      "index": 346,
+      "id": "FRAME_SWITCH_DESC10"
+    },
+    {
+      "str": "Đăng nhập đúng thời gian trong sự kiện kỷ niệm Quốc khánh lần thứ 66 để nhận",
+      "index": 347,
+      "id": "FRAME_SWITCH_DESC11"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao nhất lên Cự Tượng Cổ Đại",
+      "index": 348,
+      "id": "FRAME_SWITCH_DESC12"
+    },
+    {
+      "str": "Khung ảnh Vinh Quang",
+      "index": 349,
+      "id": "STRING_PRO_67"
+    },
+    {
+      "str": "Vinh dự này chỉ dành cho người mạnh nhất",
+      "index": 350,
+      "id": "DESC_PRO_67x65539"
+    },
+    {
+      "str": "Quân Lâm Thiên Hạ",
+      "index": 351,
+      "id": "TITLE_SWITCH_NAME0"
+    },
+    {
+      "str": "Vô Song Vương Giả",
+      "index": 352,
+      "id": "TITLE_SWITCH_NAME1"
+    },
+    {
+      "str": "Con Rồng Cháu Tiên",
+      "index": 353,
+      "id": "TITLE_SWITCH_NAME2"
+    },
+    {
+      "str": "Dũng Sĩ Diệt Rồng",
+      "index": 354,
+      "id": "TITLE_SWITCH_NAME3"
+    },
+    {
+      "str": "Sứ Giả Diệt Rồng",
+      "index": 355,
+      "id": "TITLE_SWITCH_NAME4"
+    },
+    {
+      "str": "Không Thể Dừng Lại",
+      "index": 356,
+      "id": "TITLE_SWITCH_NAME5"
+    },
+    {
+      "str": "Đại Gia Là Ta",
+      "index": 357,
+      "id": "TITLE_SWITCH_NAME6"
+    },
+    {
+      "str": "Gia Tài Bạc Tỷ",
+      "index": 358,
+      "id": "TITLE_SWITCH_NAME7"
+    },
+    {
+      "str": "Cường Tráng Khỏe Mạnh",
+      "index": 359,
+      "id": "TITLE_SWITCH_NAME8"
+    },
+    {
+      "str": "Khai Thiên Lập Địa",
+      "index": 360,
+      "id": "TITLE_SWITCH_NAME9"
+    },
+    {
+      "str": "Mở khóa khi đạt hạng 1 Đấu Hạng (phát lúc 21 giờ)",
+      "index": 361,
+      "id": "TITLE_SWITCH_DESC0"
+    },
+    {
+      "str": "Mở khóa khi đạt hạng 1 Đấu Hạng Tối Thượng (phát lúc 21 giờ)",
+      "index": 362,
+      "id": "TITLE_SWITCH_DESC1"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao nhất lên Nam tước Nạp Thực",
+      "index": 363,
+      "id": "TITLE_SWITCH_DESC2"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao thứ hai lên Nam tước Nạp Thực",
+      "index": 364,
+      "id": "TITLE_SWITCH_DESC3"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao thứ ba lên Nam tước Nạp Thực",
+      "index": 365,
+      "id": "TITLE_SWITCH_DESC4"
+    },
+    {
+      "str": "Mở khóa khi đạt hạng nhất điểm sự kiện Vòng Quay",
+      "index": 366,
+      "id": "TITLE_SWITCH_DESC5"
+    },
+    {
+      "str": "Mở khóa khi đứng đầu mức tiêu hao Kim cương trong tuần",
+      "index": 367,
+      "id": "TITLE_SWITCH_DESC6"
+    },
+    {
+      "str": "Mở khóa khi đứng đầu mức tiêu hao Vàng trong tuần",
+      "index": 368,
+      "id": "TITLE_SWITCH_DESC7"
+    },
+    {
+      "str": "Mở khóa khi đứng đầu mức tiêu hao Thể lực trong tuần",
+      "index": 369,
+      "id": "TITLE_SWITCH_DESC8"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao nhất lên Cự Tượng Cổ Đại",
+      "index": 370,
+      "id": "TITLE_SWITCH_DESC9"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao thứ hai lên Cự Tượng Cổ Đại",
+      "index": 371,
+      "id": "TITLE_SWITCH_DESC10"
+    },
+    {
+      "str": "Mở khóa khi gây sát thương cao thứ ba lên Cự Tượng Cổ Đại",
+      "index": 372,
+      "id": "TITLE_SWITCH_DESC11"
+    },
+    {
+      "str": "Danh Hiệu Vinh Quang",
+      "index": 373,
+      "id": "STRING_PRO_66"
+    },
+    {
+      "str": "Hết hạn sau %s",
+      "index": 374,
+      "id": "DURATION_SURPLUS"
+    },
+    {
+      "str": "Có thể dùng trong %d ngày sau khi mở khóa",
+      "index": 375,
+      "id": "DURATION"
+    },
+    {
+      "str": "Danh hiệu này chưa được mở khóa",
+      "index": 376,
+      "id": "STRING_TITLE_LOCK"
+    },
+    {
+      "str": "Khung ảnh này chưa được mở khóa",
+      "index": 377,
+      "id": "STRING_FRAME_LOCK"
+    },
+    {
+      "str": "[^g=friend_result2_label^d=160,50]",
+      "index": 378,
+      "id": "FRIENDADD_TITLE_POINTSTAT"
+    },
+    {
+      "str": "[^g=friend_result_label^d=160,50]",
+      "index": 379,
+      "id": "FRIENDADD_TITLE_REQUEST"
+    },
+    {
+      "str": "Tặng thể lực cho bạn bè[^q=22^d=20,20][^]X2",
+      "index": 380,
+      "id": "FRIEND_GIVE_STA"
+    },
+    {
+      "str": "Đã gửi lời mời kết bạn!",
+      "index": 381,
+      "id": "FRIEND_REQUEST_DONE"
+    },
+    {
+      "str": "%s [^c=643c1eFF]Xu tình bạn:+%d[^] [^q=13^d=20,20][^]",
+      "index": 382,
+      "id": "FRIEND_INFO_IDENTITY"
+    },
+    {
+      "str": "Lực chiến:[^c=8c3c0fFF]%d[^]  Tiền thuê:[^c=8c3c0fFF]%d[^] [^q=11^d=20,20][^]",
+      "index": 383,
+      "id": "FRIEND_POWER"
+    },
+    {
+      "str": "Lực chiến:[^c=8c3c0fFF]%d[^]  Tiền thuê:[^c=8c3c0fff]%d[^] [^q=11^d=20,20][^]",
+      "index": 384,
+      "id": "FRIEND_POWER_LACK_GOLD"
+    },
+    {
+      "str": "Lực chiến:%d  Thời gian nghỉ:%s",
+      "index": 385,
+      "id": "FRIEND_CD"
+    },
+    {
+      "str": "Đã đạt giới hạn bạn bè!",
+      "index": 386,
+      "id": "FRIENDSLOT_NONE"
+    },
+    {
+      "str": "Bạn bè không trực tuyến hoặc không tồn tại!",
+      "index": 387,
+      "id": "FRIEND_NOTFOUND"
+    },
+    {
+      "str": "Danh sách bạn bè của đối phương đã đầy!",
+      "index": 388,
+      "id": "FRIEND_CANNOT_ACCEPT_REQUEST"
+    },
+    {
+      "str": "Đã đạt giới hạn bạn bè rồi đó~",
+      "index": 389,
+      "id": "FRIEND_FULL"
+    },
+    {
+      "str": "Có vẻ dữ liệu truyền bị lỗi. Bạn có thể thử đăng nhập lại trò chơi.",
+      "index": 390,
+      "id": "ERROR_LEVEL_LIMIT"
+    },
+    {
+      "str": "Danh sách bạn bè",
+      "index": 391,
+      "id": "FRIEND_TITLE_FRIEND"
+    },
+    {
+      "str": "Danh sách lời mời kết bạn",
+      "index": 392,
+      "id": "FRIEND_TITLE_REQUEST"
+    },
+    {
+      "str": "%d  Lực chiến:%d (%s)",
+      "index": 393,
+      "id": "FRIEND_LV_FMT"
+    },
+    {
+      "str": "[^c=643c1eFF]Cấp Triệu hồi sư:[^][^c=8c3c0fFF]%d[^]  [^c=643c1eFF]Lực chiến:[^][^c=8c3c0fFF]%d[^]",
+      "index": 394,
+      "id": "FRIEND_LV_WITH_SCORE"
+    },
+    {
+      "str": "[^f=simhei_20s^c=00ff00ff](Bạn bè)  [^]",
+      "index": 395,
+      "id": "IS_FRIEND"
+    },
+    {
+      "str": "[^f=simhei_20^c=8c3c0fFF](Người lạ)  [^]",
+      "index": 396,
+      "id": "IS_NOT_FRIEND"
+    },
+    {
+      "str": "Thuê anh hùng khác",
+      "index": 397,
+      "id": "FRIEND_TITLE_BATTLEASSIST"
+    },
+    {
+      "str": "Đang trong thời gian hồi lời mời chiến đấu từ bạn bè",
+      "index": 398,
+      "id": "ASSISTBATTLE_CD"
+    },
+    {
+      "str": "Thêm bạn",
+      "index": 399,
+      "id": "ADD_FRIEND"
+    },
+    {
+      "str": "——[^c=5ba4ffff]Đá Hồn Vạn Năng[^][^q=26^d=25,25][^] Hướng dẫn——\\n\\n1. Dùng để triệu hồi và tăng sao cho mọi anh hùng\\n2. Số lượng tối đa có thể dùng bằng một nửa số Đá Hồn cần thiết\\n3. Ưu tiên tiêu hao Đá Hồn Vạn Năng khi bật lựa chọn này",
+      "index": 400,
+      "id": "DLGPET_HELP"
+    },
+    {
+      "str": "Trợ giúp",
+      "index": 401,
+      "id": "HELP"
+    },
+    {
+      "str": "Gửi tin nhắn",
+      "index": 402,
+      "id": "SEND_MSG"
+    },
+    {
+      "str": "",
+      "index": 403,
+      "id": "NOP_STRING"
+    },
+    {
+      "str": "Xóa",
+      "index": 404,
+      "id": "DELETE_MEMBER"
+    },
+    {
+      "str": "Tặng thể lực",
+      "index": 405,
+      "id": "SEND_HELLO"
+    },
+    {
+      "str": "Hôm nay đã tặng [^g=vit_label^d=24,24][^]",
+      "index": 406,
+      "id": "CAN_NOT_SEND_HELLO"
+    },
+    {
+      "str": "Nhận thể lực",
+      "index": 407,
+      "id": "RECV_HELLO"
+    },
+    {
+      "str": "Đã hết số lần nhận [^g=vit_label^d=24,24][^] hôm nay",
+      "index": 408,
+      "id": "RECV_HELLO_ERROR"
+    },
+    {
+      "str": "Đã hết số lần tặng [^g=vit_label^d=24,24][^] hôm nay",
+      "index": 409,
+      "id": "SEND_HELLO_ERROR"
+    },
+    {
+      "str": "Đạt VIP %d để mở khóa tính năng nhận thể lực một chạm\\nBạn có muốn xem đặc quyền VIP không?",
+      "index": 410,
+      "id": "RECV_HELLO_VIP_ERROR"
+    },
+    {
+      "str": "Đạt VIP %d để mở khóa tính năng tặng thể lực một chạm\\nBạn có muốn xem đặc quyền VIP không?",
+      "index": 411,
+      "id": "SEND_HELLO_VIP_ERROR"
+    },
+    {
+      "str": "Hiện chưa có bạn bè nào tặng bạn [^g=vit_label^d=24,24][^] đâu[^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=75,75]",
+      "index": 412,
+      "id": "ALL_RECV_HELLO_ERROR"
+    },
+    {
+      "str": "Bạn đã tặng [^g=vit_label^d=24,24][^] cho tất cả bạn bè rồi[^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=75,75]",
+      "index": 413,
+      "id": "ALL_SEND_HELLO_ERROR"
+    },
+    {
+      "str": "Số lần tặng hoặc nhận thể lực đã vượt mức cho phép!",
+      "index": 414,
+      "id": "ERROR_BUY_STA_TIMES_UP"
+    },
+    {
+      "str": "Chấp nhận lời mời",
+      "index": 415,
+      "id": "ADD_FRIEND_ACCEPT"
+    },
+    {
+      "str": "Từ chối lời mời",
+      "index": 416,
+      "id": "ADD_FRIEND_REFUSE"
+    },
+    {
+      "str": "Bạn có chắc muốn xóa bạn %s không?",
+      "index": 417,
+      "id": "DEL_FRIEND"
+    },
+    {
+      "str": "Tăng giới hạn bạn bè thêm 1 người",
+      "index": 418,
+      "id": "FRIENDSLOT_BUY_OK"
+    },
+    {
+      "str": "Vui lòng nhập ID hoặc tên người chơi",
+      "index": 419,
+      "id": "FRIEND_SEARCH_EMPTY"
+    },
+    {
+      "str": "Không tìm thấy người chơi phù hợp",
+      "index": 420,
+      "id": "FRIEND_SEARCH_NONE"
+    },
+    {
+      "str": "Đang xử lý, vui lòng chờ…",
+      "index": 421,
+      "id": "FRIEND_PROCESSING"
+    },
+    {
+      "str": "Đang trực tuyến",
+      "index": 422,
+      "id": "FRIEND_ONLINE"
+    },
+    {
+      "str": "[^c=643c1eFF]Ngoại tuyến[^]",
+      "index": 423,
+      "id": "FRIEND_OFFLINE"
+    },
+    {
+      "str": "[^c=643c1eFF]Trực tuyến lần cuối:[^] [^c=8c3c0fFF]%s trước[^]",
+      "index": 424,
+      "id": "FRIEND_LAST_ONLINE"
+    },
+    {
+      "str": "Có thể nhận Xu tình bạn:%d [^g=friend_money_label^d=24,24]",
+      "index": 425,
+      "id": "FRIEND_ASSIST_BATTLE_GAIN"
+    },
+    {
+      "str": "Nhận thể lực bạn bè tặng [^g=vit_label^d=24,24][^]X%d",
+      "index": 426,
+      "id": "FRIEND_HELLO_RECVED"
+    },
+    {
+      "str": "Tặng bạn bè [^g=vit_label^d=24,24][^]X%d",
+      "index": 427,
+      "id": "FRIEND_HELLO_SENDED"
+    },
+    {
+      "str": "Thích",
+      "index": 428,
+      "id": "PLAYER_LIKE_EMPTY"
+    },
+    {
+      "str": "Thích %d",
+      "index": 429,
+      "id": "PLAYER_LIKE"
+    },
+    {
+      "str": "Hai bạn đã là bạn bè",
+      "index": 430,
+      "id": "FRIEND_ALREADY"
+    },
+    {
+      "str": "Hai bạn chưa phải bạn bè",
+      "index": 431,
+      "id": "FRIEND_NOT_YET"
+    },
+    {
+      "str": "[^v=2]Mã mời không đúng, hãy kiểm tra lại nhé~[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 432,
+      "id": "ERROR_INVITER_NOT_FOUND"
+    },
+    {
+      "str": "Chặn trò chuyện",
+      "index": 433,
+      "id": "CHAT_ADD_BLACKLIST"
+    },
+    {
+      "str": "Bỏ chặn trò chuyện",
+      "index": 434,
+      "id": "CHAT_REMOVE_BLACKLIST"
+    },
+    {
+      "str": "[^v=2]Đã chặn nội dung trò chuyện của đối phương, thế giới yên tĩnh rồi~[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 435,
+      "id": "CHAT_ON_ADD_BLACKLIST"
+    },
+    {
+      "str": "[^v=2]Đã bỏ chặn, bạn có thể thấy tin nhắn của đối phương rồi[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 436,
+      "id": "CHAT_ON_REMOVE_BLACKLIST"
+    },
+    {
+      "str": "【%s】hoàn thành\\n",
+      "index": 437,
+      "id": "QUEST_COMPLETE"
+    },
+    {
+      "str": "Nhiệm vụ chưa hoàn thành!",
+      "index": 438,
+      "id": "QUEST_NOT_DONE"
+    },
+    {
+      "str": "Nhiệm vụ hiện tại đã hoàn thành",
+      "index": 439,
+      "id": "QUEST_ALL_DONE"
+    },
+    {
+      "str": "Nhiệm vụ hôm nay đã hoàn thành",
+      "index": 440,
+      "id": "QUEST_DAILY_ALL_DONE"
+    },
+    {
+      "str": "Đã nhận hết phần thưởng mời bạn bè và người thân.",
+      "index": 441,
+      "id": "QUEST_INVITEE_ALL_DONE"
+    },
+    {
+      "str": "Hôm nay đã nhận",
+      "index": 442,
+      "id": "QUEST_ALREADY_DONE"
+    },
+    {
+      "str": "Đã nhận, vui lòng chờ",
+      "index": 443,
+      "id": "QUEST_COMMENT_TIME"
+    },
+    {
+      "str": "Số lượng: %d",
+      "index": 444,
+      "id": "STRING_ITEM_COUNT"
+    },
+    {
+      "str": "Số lượng bằng 0",
+      "index": 445,
+      "id": "ITEM_NA"
+    },
+    {
+      "str": "Đã dùng hết vật phẩm",
+      "index": 446,
+      "id": "ITEM_USED_UP"
+    },
+    {
+      "str": "Đã đạt giới hạn số lượng %s",
+      "index": 447,
+      "id": "ITEM_NO_ROOM"
+    },
+    {
+      "str": "Sử dụng",
+      "index": 448,
+      "id": "ITEM_USE"
+    },
+    {
+      "str": "Mua",
+      "index": 449,
+      "id": "ITEM_BUY"
+    },
+    {
+      "str": "Mở",
+      "index": 450,
+      "id": "ITEM_OPENBOX"
+    },
+    {
+      "str": "Đơn giá bán",
+      "index": 451,
+      "id": "ITEM_SELL_PRICE"
+    },
+    {
+      "str": "Giá mua",
+      "index": 452,
+      "id": "ITEM_BUY_PRICE"
+    },
+    {
+      "str": "[^c=FFFFFFFF]%s:%d[^]",
+      "index": 453,
+      "id": "ITEM_FUNC_STR"
+    },
+    {
+      "str": "[^c=FFFFFFFF]%s:%.1f%%[^]",
+      "index": 454,
+      "id": "ITEM_PERCENTAGE_STR"
+    },
+    {
+      "str": " [^c=00FF00FF]+%.1f%%[^]",
+      "index": 455,
+      "id": "ITEM_FUNC_ADD_STR_PERCENTAGE"
+    },
+    {
+      "str": " [^c=00FF00FF]+%d[^]",
+      "index": 456,
+      "id": "ITEM_FUNC_ADD_STR"
+    },
+    {
+      "str": "Cung cấp điểm cường hóa: %d",
+      "index": 457,
+      "id": "ITEM_FUNC_ENCHANT"
+    },
+    {
+      "str": "Sử dụng: tăng %d kinh nghiệm anh hùng",
+      "index": 458,
+      "id": "ITEM_FUNC_ADDEXP"
+    },
+    {
+      "str": "Sử dụng: Có vẻ bên trong có báu vật gì đó lấp lánh, mở ra xem nào~",
+      "index": 459,
+      "id": "ITEM_FUNC_DROP"
+    },
+    {
+      "str": "Thể lực +%d",
+      "index": 460,
+      "id": "ITEM_FUNC_ADDSTA"
+    },
+    {
+      "str": "Kinh nghiệm Triệu Hồi Sư +%d",
+      "index": 461,
+      "id": "ITEM_FUNC_ADDPLAYEREXP"
+    },
+    {
+      "str": "%s đã đạt số lượng tối đa",
+      "index": 462,
+      "id": "ERROR_ITEM_STORAGE"
+    },
+    {
+      "str": "Bang hội không đủ quỹ!",
+      "index": 463,
+      "id": "ERROR_GUILD_MONEY"
+    },
+    {
+      "str": "Bang hội chưa đủ cấp!",
+      "index": 464,
+      "id": "ERROR_GUILD_LEVEL"
+    },
+    {
+      "str": "Bang hội chưa đủ thành viên!",
+      "index": 465,
+      "id": "ERROR_GUILD_MEMBER"
+    },
+    {
+      "str": "Quỹ bang hội đã đạt giới hạn 2 tỷ!",
+      "index": 466,
+      "id": "ERROR_GUILD_MONEY_MAX"
+    },
+    {
+      "str": "Số nhập vượt phạm vi lựa chọn,\\n hãy nhập số từ 30 đến 90",
+      "index": 467,
+      "id": "ERROR_GUILD_LV_CONDITION"
+    },
+    {
+      "str": "Lên cấp!",
+      "index": 468,
+      "id": "LEVEL_UP"
+    },
+    {
+      "str": "Đã đạt cấp tối đa hiện tại của Anh Hùng",
+      "index": 469,
+      "id": "PET_LV_MAX"
+    },
+    {
+      "str": "Đã đạt giới hạn",
+      "index": 470,
+      "id": "PET_EXP_MAX"
+    },
+    {
+      "str": "Không tìm thấy mục tiêu kỹ năng phù hợp, dùng thất bại!",
+      "index": 471,
+      "id": "SKILL_NO_TARGET"
+    },
+    {
+      "str": "Kỹ năng đang hồi, vui lòng chờ!",
+      "index": 472,
+      "id": "SKILL_IS_COOLDOWN"
+    },
+    {
+      "str": "ngày",
+      "index": 473,
+      "id": "STRING_DAY"
+    },
+    {
+      "str": "giờ",
+      "index": 474,
+      "id": "STRING_HOUR"
+    },
+    {
+      "str": "phút",
+      "index": 475,
+      "id": "STRING_MINUTE"
+    },
+    {
+      "str": "giây",
+      "index": 476,
+      "id": "STRING_SECOND"
+    },
+    {
+      "str": "Tháng 1",
+      "index": 477,
+      "id": "MONTH_0"
+    },
+    {
+      "str": "Tháng 2",
+      "index": 478,
+      "id": "MONTH_1"
+    },
+    {
+      "str": "Tháng 3",
+      "index": 479,
+      "id": "MONTH_2"
+    },
+    {
+      "str": "Tháng 4",
+      "index": 480,
+      "id": "MONTH_3"
+    },
+    {
+      "str": "Tháng 5",
+      "index": 481,
+      "id": "MONTH_4"
+    },
+    {
+      "str": "Tháng 6",
+      "index": 482,
+      "id": "MONTH_5"
+    },
+    {
+      "str": "Tháng 7",
+      "index": 483,
+      "id": "MONTH_6"
+    },
+    {
+      "str": "Tháng 8",
+      "index": 484,
+      "id": "MONTH_7"
+    },
+    {
+      "str": "Tháng 9",
+      "index": 485,
+      "id": "MONTH_8"
+    },
+    {
+      "str": "Tháng 10",
+      "index": 486,
+      "id": "MONTH_9"
+    },
+    {
+      "str": "Tháng 11",
+      "index": 487,
+      "id": "MONTH_10"
+    },
+    {
+      "str": "Tháng 12",
+      "index": 488,
+      "id": "MONTH_11"
+    },
+    {
+      "str": "1",
+      "index": 489,
+      "id": "WEEK0"
+    },
+    {
+      "str": "2",
+      "index": 490,
+      "id": "WEEK1"
+    },
+    {
+      "str": "3",
+      "index": 491,
+      "id": "WEEK2"
+    },
+    {
+      "str": "4",
+      "index": 492,
+      "id": "WEEK3"
+    },
+    {
+      "str": "5",
+      "index": 493,
+      "id": "WEEK4"
+    },
+    {
+      "str": "6",
+      "index": 494,
+      "id": "WEEK5"
+    },
+    {
+      "str": "7",
+      "index": 495,
+      "id": "WEEK6"
+    },
+    {
+      "str": "×",
+      "index": 496,
+      "id": "STRING_PRODUCT_SIGN"
+    },
+    {
+      "str": "Sau %s sẽ có thêm một lượt thám hiểm miễn phí!",
+      "index": 497,
+      "id": "HIRE_PET_CD"
+    },
+    {
+      "str": "Lượt thám hiểm miễn phí được làm mới mỗi ngày.\\nHôm nay bạn còn %d/%d lượt miễn phí.",
+      "index": 498,
+      "id": "HIRE_PET_DESC_FREE"
+    },
+    {
+      "str": "Tốn %d%s để thám hiểm.\\nBạn có %d%s,\\ncó thể thám hiểm %d lần!",
+      "index": 499,
+      "id": "HIRE_PET_DESC_COST1"
+    },
+    {
+      "str": "Thám hiểm liên tiếp 10 lần tiết kiệm hơn,\\nchỉ tốn %d%s.",
+      "index": 500,
+      "id": "HIRE_PET_DESC_COST10"
+    },
+    {
+      "str": "[^g=new_label_box5^d=168,212]",
+      "index": 501,
+      "id": "HIRE_PET_BUY_AD0"
+    },
+    {
+      "str": "[^g=new_label_box1^d=168,212]",
+      "index": 502,
+      "id": "HIRE_PET_BUY_AD1"
+    },
+    {
+      "str": "[^g=new_label_box3^d=168,212]",
+      "index": 503,
+      "id": "HIRE_PET_BUY_AD2"
+    },
+    {
+      "str": "",
+      "index": 504,
+      "id": "HIRE_PET_BUY_AD3"
+    },
+    {
+      "str": "[^g=new_label_box6^d=168,212]",
+      "index": 505,
+      "id": "HIRE_PET_BUY10_AD0"
+    },
+    {
+      "str": "[^g=new_label_box2^d=168,212]",
+      "index": 506,
+      "id": "HIRE_PET_BUY10_AD1"
+    },
+    {
+      "str": "[^g=new_label_box4^d=168,212]",
+      "index": 507,
+      "id": "HIRE_PET_BUY10_AD2"
+    },
+    {
+      "str": "",
+      "index": 508,
+      "id": "HIRE_PET_BUY10_AD3"
+    },
+    {
+      "str": "Chiêu mộ lính",
+      "index": 509,
+      "id": "HIRE"
+    },
+    {
+      "str": "sẽ miễn phí",
+      "index": 510,
+      "id": "HIRE_TEMPLATE_FREETIME_AFFIX1"
+    },
+    {
+      "str": "Lượt miễn phí: %d/5",
+      "index": 511,
+      "id": "HIRE_TEMPLATE_FREETIME_AFFIX2"
+    },
+    {
+      "str": "Miễn phí",
+      "index": 512,
+      "id": "HIRE_TEMPLATE_PAYNUMBER_FREE"
+    },
+    {
+      "str": "[^g=hire_friend_label^d=113,32]",
+      "index": 513,
+      "id": "HIRE_TEMPLATE_QINGTONG"
+    },
+    {
+      "str": "[^g=hire_gold_label^d=110,31]",
+      "index": 514,
+      "id": "HIRE_TEMPLATE_BAIYIN"
+    },
+    {
+      "str": "[^g=hire_cost_label^d=109,34]",
+      "index": 515,
+      "id": "HIRE_TEMPLATE_HUANGJIN"
+    },
+    {
+      "str": "Hôm nay đã dùng hết lượt miễn phí",
+      "index": 516,
+      "id": "HIRE_TEMPLATE_NOFREETIME"
+    },
+    {
+      "str": "Sở hữu %s: %d",
+      "index": 517,
+      "id": "HIRE_COST_TYPE_COUNT"
+    },
+    {
+      "str": "Chiêu mộ thêm 10 lần",
+      "index": 518,
+      "id": "HIRE_TRYAGAIN_10"
+    },
+    {
+      "str": "Nhận được %d:",
+      "index": 519,
+      "id": "HIRE_RESULT_GIFT_NAME"
+    },
+    {
+      "str": "Thương nhân",
+      "index": 520,
+      "id": "MALLNAME0"
+    },
+    {
+      "str": "Thương nhân du hành",
+      "index": 521,
+      "id": "MALLNAME1"
+    },
+    {
+      "str": "Thương nhân buôn lậu",
+      "index": 522,
+      "id": "MALLNAME2"
+    },
+    {
+      "str": "[^v=2]Chủ quầy đã rời đi, không thể làm mới nữa[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=65,65]",
+      "index": 523,
+      "id": "MALL_RESET_ERROR"
+    },
+    {
+      "str": "",
+      "index": 524,
+      "id": "MALLNAME3"
+    },
+    {
+      "str": "",
+      "index": 525,
+      "id": "MALLNAME4"
+    },
+    {
+      "str": "",
+      "index": 526,
+      "id": "MALLNAME5"
+    },
+    {
+      "str": "",
+      "index": 527,
+      "id": "MALLNAME6"
+    },
+    {
+      "str": "",
+      "index": 528,
+      "id": "MALLNAME7"
+    },
+    {
+      "str": "Thương nhân du hành đã đứng mỏi chân, phải về nghỉ rồi. Tạm biệt!",
+      "index": 529,
+      "id": "MALL_DISAPPEAR1"
+    },
+    {
+      "str": "Tàu buôn lậu hết nhiên liệu, rơi mất tiêu rồi…",
+      "index": 530,
+      "id": "MALL_DISAPPEAR2"
+    },
+    {
+      "str": "Thương nhân du hành sẽ rời đi sau %s~",
+      "index": 531,
+      "id": "MALL_DISAPPEAR3"
+    },
+    {
+      "str": "Thương nhân buôn lậu sẽ rời đi sau %s~",
+      "index": 532,
+      "id": "MALL_DISAPPEAR4"
+    },
+    {
+      "str": "Ngày hôm sau lúc %s",
+      "index": 533,
+      "id": "MALL_NEXT_TIME"
+    },
+    {
+      "str": "Phát hiện thương nhân du hành![^i=/data/npc/campsite/portal_09.png^s=37,62,185,167^d=72,72]",
+      "index": 534,
+      "id": "MALL_APPEAR1"
+    },
+    {
+      "str": "Phát hiện thương nhân buôn lậu![^i=/data/npc/campsite/portal_10.png^s=30,80,190,145^d=72,72]",
+      "index": 535,
+      "id": "MALL_APPEAR2"
+    },
+    {
+      "str": "Tiêu %d Kim Cương để giữ thương nhân du hành ở lại vĩnh viễn",
+      "index": 536,
+      "id": "MALL_ACTIVE_4EVER1"
+    },
+    {
+      "str": "Tiêu %d Kim Cương để giữ thương nhân buôn lậu ở lại vĩnh viễn",
+      "index": 537,
+      "id": "MALL_ACTIVE_4EVER2"
+    },
+    {
+      "str": "Giao dịch thành công, bạn nhận được:\\n",
+      "index": 538,
+      "id": "MALL_BUY"
+    },
+    {
+      "str": "[^v=2]Đã bán hết rồi nhé[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=65,65]",
+      "index": 539,
+      "id": "MALL_SELL_OUT"
+    },
+    {
+      "str": "Thương nhân sẽ rời đi sau %s",
+      "index": 540,
+      "id": "MALL_CD_DUR"
+    },
+    {
+      "str": "Thời gian làm mới tiếp theo: %s",
+      "index": 541,
+      "id": "MALL_CD"
+    },
+    {
+      "str": "Đành lòng rời đi",
+      "index": 542,
+      "id": "MALL_BTNCANCAL"
+    },
+    {
+      "str": "Mua tiếp",
+      "index": 543,
+      "id": "MALL_BTNOK"
+    },
+    {
+      "str": "Thương nhân chưa xuất hiện",
+      "index": 544,
+      "id": "MALL_NOT_ACTIVITY"
+    },
+    {
+      "str": "[Trả lời]",
+      "index": 545,
+      "id": "MAIL_PREFIX_REVERT"
+    },
+    {
+      "str": "[Trả lại]",
+      "index": 546,
+      "id": "MAIL_PREFIX_REJECT"
+    },
+    {
+      "str": "[Chuyển tiếp]",
+      "index": 547,
+      "id": "MAIL_PREFIX_FORWARD"
+    },
+    {
+      "str": "Không tiêu đề",
+      "index": 548,
+      "id": "MAIL_INIT_TITLE"
+    },
+    {
+      "str": "Không thể chuyển tiếp thư tính phí!",
+      "index": 549,
+      "id": "MAIL_WITH_COD_CANNOT_FORWARD"
+    },
+    {
+      "str": "Không thể chuyển tiếp thư hệ thống!",
+      "index": 550,
+      "id": "MAIL_SYSTEM_CANNOT_FORWARD"
+    },
+    {
+      "str": "Không thể trả lời thư hệ thống!",
+      "index": 551,
+      "id": "MAIL_SYSTEM_CANNOT_REPLY"
+    },
+    {
+      "str": "Không thể trả lại thư hệ thống!",
+      "index": 552,
+      "id": "MAIL_SYSTEM_CANNOT_REJECT"
+    },
+    {
+      "str": "Thư đã bị trả lại không thể trả lại lần nữa!",
+      "index": 553,
+      "id": "MAIL_REJECTED_CANNOT_REJECT"
+    },
+    {
+      "str": "Không thể trả lời thư bị trả lại!",
+      "index": 554,
+      "id": "MAIL_REJECTED_CANNOT_REPLY"
+    },
+    {
+      "str": "Vui lòng nhập tên người nhận.",
+      "index": 555,
+      "id": "MAIL_SEND_EMPTY_NAME"
+    },
+    {
+      "str": "Vui lòng nhập tiêu đề đầy đủ.",
+      "index": 556,
+      "id": "MAIL_SEND_EMPTY_TITLE"
+    },
+    {
+      "str": "Bạn có chắc muốn gửi %d vàng cho người chơi %s không?",
+      "index": 557,
+      "id": "MAIL_SEND_MONEY_WARNING"
+    },
+    {
+      "str": "Lấy %d vật phẩm đính kèm sẽ tốn %d đồng. Bạn có muốn lấy không?",
+      "index": 558,
+      "id": "MAIL_COD_PAY_WARNING"
+    },
+    {
+      "str": "Bạn có chắc muốn trả thư này lại cho %s không?",
+      "index": 559,
+      "id": "MAIL_REJECT_WARNING"
+    },
+    {
+      "str": "Bạn có chắc muốn xóa thư này không?",
+      "index": 560,
+      "id": "MAIL_DEL_WARNING"
+    },
+    {
+      "str": "Chưa nhận tệp đính kèm nên không thể xóa thư",
+      "index": 561,
+      "id": "MAIL_DEL_WITH_ATTACHMENT"
+    },
+    {
+      "str": "Bạn không đủ đồng để lấy vật phẩm trong thư.",
+      "index": 562,
+      "id": "MAIL_COD_NOTENOUGH"
+    },
+    {
+      "str": "Người nhận",
+      "index": 563,
+      "id": "MAIL_RECEIVE_NAME"
+    },
+    {
+      "str": "Tiêu đề thư",
+      "index": 564,
+      "id": "MAIL_TITLE"
+    },
+    {
+      "str": "Nội dung thư",
+      "index": 565,
+      "id": "MAIL_CONTENT"
+    },
+    {
+      "str": "Triệu Hồi Sư cấp 10 mới có thể gửi thư nhé~",
+      "index": 566,
+      "id": "MAIL_SEND_LEVEL_LOW"
+    },
+    {
+      "str": "Không tìm thấy tên người nhận hoặc tên đã đổi",
+      "index": 567,
+      "id": "MAIL_NAME_NOT_EXIST"
+    },
+    {
+      "str": "[^v=2]Không nên gửi thư cho chính mình đâu[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=65,65]",
+      "index": 568,
+      "id": "MAIL_SEND_TO_SELF"
+    },
+    {
+      "str": "Tên",
+      "index": 569,
+      "id": "NAME"
+    },
+    {
+      "str": "Độ dài %s phải từ 1 byte đến %d byte",
+      "index": 570,
+      "id": "NAME_LEN_VALID"
+    },
+    {
+      "str": "Vui lòng nhập tên của bạn...",
+      "index": 571,
+      "id": "NAME_EMPTY"
+    },
+    {
+      "str": "☆★",
+      "index": 572,
+      "id": "STAR"
+    },
+    {
+      "str": "Có thể chuyển chức",
+      "index": 573,
+      "id": "PET_EVOLVE_ENABLE"
+    },
+    {
+      "str": "Không thể chuyển chức",
+      "index": 574,
+      "id": "PET_EVOLVE_DISABLE"
+    },
+    {
+      "str": "[Hoàn trả nguyên liệu cường hóa khi thăng bậc]",
+      "index": 575,
+      "id": "PET_EVOLVE_RESTORE"
+    },
+    {
+      "str": "Cấp chưa đủ, không thể chuyển chức",
+      "index": 576,
+      "id": "PET_EVOLVE_ERR_LV"
+    },
+    {
+      "str": "Không đủ vàng, không thể chuyển chức",
+      "index": 577,
+      "id": "PET_EVOLVE_ERR_GOLD"
+    },
+    {
+      "str": "Chưa mặc đủ bộ trang bị, không thể thăng bậc",
+      "index": 578,
+      "id": "PET_EVOLVE_ERR_MATERIAL_LACK"
+    },
+    {
+      "str": "Nguyên liệu đã bị khóa, không thể chuyển chức",
+      "index": 579,
+      "id": "PET_EVOLVE_ERR_MATERIAL_LOCKED"
+    },
+    {
+      "str": "Thiếu",
+      "index": 580,
+      "id": "PET_EVOLVE_MATERIAL_LACK"
+    },
+    {
+      "str": "[^v=2]Bạn có muốn tăng phẩm bậc Anh Hùng không?[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=95,95]",
+      "index": 581,
+      "id": "CONFIRM_EVOLVE"
+    },
+    {
+      "str": "Đội hình không thể để trống!",
+      "index": 582,
+      "id": "TEAM_IS_EMPTY"
+    },
+    {
+      "str": "Vị trí đội này mở khóa khi Hoàng Tử đạt cấp %d.",
+      "index": 583,
+      "id": "TEAM_UNLOCK"
+    },
+    {
+      "str": "Mua 120 thể lực",
+      "index": 584,
+      "id": "DAILY_0"
+    },
+    {
+      "str": "Mua 5 lượt khiêu chiến Đấu Trường",
+      "index": 585,
+      "id": "DAILY_2"
+    },
+    {
+      "str": "Mua 5 lượt khiêu chiến Đấu Trường Tối Thượng",
+      "index": 586,
+      "id": "DAILY_601"
+    },
+    {
+      "str": "Mua 10 điểm kỹ năng",
+      "index": 587,
+      "id": "DAILY_11"
+    },
+    {
+      "str": "Mua vàng",
+      "index": 588,
+      "id": "DAILY_12"
+    },
+    {
+      "str": "Làm mới phó bản sự kiện này",
+      "index": 589,
+      "id": "DAILY_36"
+    },
+    {
+      "str": "Làm mới phó bản Tinh Anh này",
+      "index": 590,
+      "id": "DAILY_308"
+    },
+    {
+      "str": "Làm mới phó bản Anh Hùng này",
+      "index": 591,
+      "id": "DAILY_436"
+    },
+    {
+      "str": "Cường hóa nhanh đến cấp tối đa",
+      "index": 592,
+      "id": "QUICK_ENCHANT_TOPCOST"
+    },
+    {
+      "str": "Thể lực hiện đã đầy, không cần mua thêm!",
+      "index": 593,
+      "id": "STA_FULL"
+    },
+    {
+      "str": "Vẫn còn thể lực, bạn chắc chắn muốn mua thêm chứ?",
+      "index": 594,
+      "id": "STA_NOT_EMPTY"
+    },
+    {
+      "str": "Có muốn tốn %d[^q=14^d=25,25][^]%s không?",
+      "index": 595,
+      "id": "DAILY_BUY"
+    },
+    {
+      "str": "Có muốn mua vàng không?",
+      "index": 596,
+      "id": "DAILY_BUY_GOLD"
+    },
+    {
+      "str": "Mua thất bại, cần %d[^q=14^d=20,20][^].\\nCó muốn xem nạp tiền không?",
+      "index": 597,
+      "id": "DAILY_BUY_ERR_MALLPOINT"
+    },
+    {
+      "str": "Hôm nay đã dùng hết số lần mua",
+      "index": 598,
+      "id": "DAILY_BUY_TIMES_UP"
+    },
+    {
+      "str": "Hôm nay đã hết số lần mua!\\nNạp thêm %d Kim Cương để tăng số lần mua.\\nBạn có muốn xem đặc quyền VIP không?",
+      "index": 599,
+      "id": "DAILY_BUY_TIMES_UP_VIP"
+    },
+    {
+      "str": "Nhận vàng + %d",
+      "index": 600,
+      "id": "DAILY_BUY_GOLD_NUM"
+    },
+    {
+      "str": "Bạo kích × %d",
+      "index": 601,
+      "id": "DAILY_BUY_GOLD_CRIT"
+    },
+    {
+      "str": "(Hôm nay đã mua %d/%d lần)",
+      "index": 602,
+      "id": "DAILY_BUY_LEFT"
+    },
+    {
+      "str": "Tốn %s để xóa thời gian chờ Đấu Trường?",
+      "index": 603,
+      "id": "CD4_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để làm mới vật phẩm?",
+      "index": 604,
+      "id": "CD31_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để làm mới vật phẩm?",
+      "index": 605,
+      "id": "CD32_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để làm mới vật phẩm?",
+      "index": 606,
+      "id": "CD33_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để làm mới cửa hàng Đấu Trường?",
+      "index": 607,
+      "id": "CD55_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để làm mới thưởng đổi ở Ngai Băng?",
+      "index": 608,
+      "id": "CD56_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để làm mới thưởng đổi điểm cống hiến bang hội?",
+      "index": 609,
+      "id": "CD57_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để làm mới thưởng đổi điểm vòng quay?",
+      "index": 610,
+      "id": "CD58_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để làm mới cửa hàng tối thượng?",
+      "index": 611,
+      "id": "CD59_CLEAR_BUY"
+    },
+    {
+      "str": "Tốn %s để xóa thời gian chờ Đấu Trường Tối Thượng?",
+      "index": 612,
+      "id": "CD158_CLEAR_BUY"
+    },
+    {
+      "str": "Không đủ Kim Cương (cần %d).\\nBạn có muốn xem nạp tiền không?",
+      "index": 613,
+      "id": "CD_CLEAR_ERR_MALLPOINT"
+    },
+    {
+      "str": "[^f=simhei_18](Hôm nay đã làm mới %d lần)[^]",
+      "index": 614,
+      "id": "TIMES_CLEAR_BUY"
+    },
+    {
+      "str": "Tính năng chưa xác định",
+      "index": 615,
+      "id": "VIP_FUNC0"
+    },
+    {
+      "str": "Mua thể lực",
+      "index": 616,
+      "id": "VIP_FUNC1"
+    },
+    {
+      "str": "Mua vàng",
+      "index": 617,
+      "id": "VIP_FUNC2"
+    },
+    {
+      "str": "Mua điểm kỹ năng",
+      "index": 618,
+      "id": "VIP_FUNC3"
+    },
+    {
+      "str": "Làm mới phó bản Tinh Anh",
+      "index": 619,
+      "id": "VIP_FUNC4"
+    },
+    {
+      "str": "Làm mới phó bản sự kiện",
+      "index": 620,
+      "id": "VIP_FUNC5"
+    },
+    {
+      "str": "Xóa thời gian chờ vào Đấu Trường",
+      "index": 621,
+      "id": "VIP_FUNC6"
+    },
+    {
+      "str": "Làm mới vật phẩm cửa hàng",
+      "index": 622,
+      "id": "VIP_FUNC7"
+    },
+    {
+      "str": "Làm mới hàng thương nhân du hành",
+      "index": 623,
+      "id": "VIP_FUNC8"
+    },
+    {
+      "str": "Làm mới hàng thương nhân buôn lậu",
+      "index": 624,
+      "id": "VIP_FUNC9"
+    },
+    {
+      "str": "Giữ thương nhân du hành ở lại vĩnh viễn khi Triệu Hồi Sư đạt cấp 30",
+      "index": 625,
+      "id": "VIP_FUNC10"
+    },
+    {
+      "str": "Giữ thương nhân buôn lậu ở lại vĩnh viễn khi Triệu Hồi Sư đạt cấp 40",
+      "index": 626,
+      "id": "VIP_FUNC11"
+    },
+    {
+      "str": "Càn quét",
+      "index": 627,
+      "id": "VIP_FUNC12"
+    },
+    {
+      "str": "Càn quét liên tục",
+      "index": 628,
+      "id": "VIP_FUNC13"
+    },
+    {
+      "str": "Cường hóa nhanh",
+      "index": 629,
+      "id": "VIP_FUNC14"
+    },
+    {
+      "str": "Thu thuế nhanh",
+      "index": 630,
+      "id": "VIP_FUNC15"
+    },
+    {
+      "str": "Mua lượt Đấu Trường",
+      "index": 631,
+      "id": "VIP_FUNC16"
+    },
+    {
+      "str": "Tăng tốc chiến đấu ×2",
+      "index": 632,
+      "id": "VIP_FUNC17"
+    },
+    {
+      "str": "Tăng tốc chiến đấu ×3",
+      "index": 633,
+      "id": "VIP_FUNC18"
+    },
+    {
+      "str": "Nhận thể lực nhanh",
+      "index": 634,
+      "id": "VIP_FUNC19"
+    },
+    {
+      "str": "Làm mới phó bản Anh Hùng",
+      "index": 635,
+      "id": "VIP_FUNC20"
+    },
+    {
+      "str": "Vòng quay Đồng",
+      "index": 636,
+      "id": "VIP_FUNC21"
+    },
+    {
+      "str": "Vòng quay Bạc",
+      "index": 637,
+      "id": "VIP_FUNC22"
+    },
+    {
+      "str": "Vòng quay Bạc",
+      "index": 638,
+      "id": "VIP_FUNC23"
+    },
+    {
+      "str": "Vòng quay Bạc",
+      "index": 639,
+      "id": "VIP_FUNC24"
+    },
+    {
+      "str": "Vòng quay Vàng",
+      "index": 640,
+      "id": "VIP_FUNC25"
+    },
+    {
+      "str": "Tự động chiến đấu Boss Thế Giới",
+      "index": 641,
+      "id": "VIP_FUNC26"
+    },
+    {
+      "str": "Tự động mua thể lực khi đánh Boss Thế Giới",
+      "index": 642,
+      "id": "VIP_FUNC27"
+    },
+    {
+      "str": "Tự động hồi sinh khi đánh Boss Thế Giới",
+      "index": 643,
+      "id": "VIP_FUNC28"
+    },
+    {
+      "str": "Làm mới ải Tinh Anh",
+      "index": 644,
+      "id": "VIP_FUNC30"
+    },
+    {
+      "str": "Làm mới Ngai Băng",
+      "index": 645,
+      "id": "VIP_FUNC31"
+    },
+    {
+      "str": "Mua vé Đấu Trường",
+      "index": 646,
+      "id": "VIP_FUNC32"
+    },
+    {
+      "str": "Xóa thời gian chờ Đấu Trường Tối Thượng",
+      "index": 647,
+      "id": "VIP_FUNC33"
+    },
+    {
+      "str": "Mua vé Đấu Trường Tối Thượng",
+      "index": 648,
+      "id": "VIP_FUNC34"
+    },
+    {
+      "str": "Đạt cấp [^q=21^d=28,20][^]%d để %s\\nCó muốn xem đặc quyền [^q=21^d=28,20][^] không?",
+      "index": 649,
+      "id": "VIP_FUNC_ERR_LV"
+    },
+    {
+      "str": "Tặng thể lực nhanh",
+      "index": 650,
+      "id": "VIP_FUNC1001"
+    },
+    {
+      "str": "Mỗi ngày được làm mới cửa hàng %ce1bb162%ce0dfdc lần với giá thấp nhất.",
+      "index": 651,
+      "id": "VIP_FUNC1002"
+    },
+    {
+      "str": "Mỗi ngày được làm mới cửa hàng %ce1bb163%ce0dfdc lần với giá thấp nhất.",
+      "index": 652,
+      "id": "VIP_FUNC1003"
+    },
+    {
+      "str": "Mỗi ngày được làm mới cửa hàng %ce1bb164%ce0dfdc lần với giá thấp nhất.",
+      "index": 653,
+      "id": "VIP_FUNC1004"
+    },
+    {
+      "str": "Nạp thêm %d[^q=14^d=20,20][^], bạn sẽ lên VIP [^q=21^d=35,20][^] cấp %d.",
+      "index": 654,
+      "id": "VIP_NEXT_LV"
+    },
+    {
+      "str": "Nạp tiền",
+      "index": 655,
+      "id": "VIP_BTN_RECHARGE"
+    },
+    {
+      "str": "Đặc quyền",
+      "index": 656,
+      "id": "VIP_BTN_PRIVILEGE"
+    },
+    {
+      "str": "Bạn đã nạp tiền xong chưa?",
+      "index": 657,
+      "id": "VIP_RECHARGE_DONE"
+    },
+    {
+      "str": "Đang nạp tiền, vui lòng chờ…",
+      "index": 658,
+      "id": "VIP_RECHARGE_DONE_BLOCK"
+    },
+    {
+      "str": "Nạp tiền thành công",
+      "index": 659,
+      "id": "RECHARGE_SUCCESS"
+    },
+    {
+      "str": "Nạp tiền thất bại. Nếu cần hỗ trợ, liên hệ CSKH!\\nQQ CSKH:1055764820\\nĐiện thoại CSKH:4008789633",
+      "index": 660,
+      "id": "RECHARGE_INVALID_RECEIPT"
+    },
+    {
+      "str": "Nạp thành công, nhận được %d[^q=14^d=20,20][^]",
+      "index": 661,
+      "id": "VIP_RECHARGE_RESULT"
+    },
+    {
+      "str": "Nạp thất bại, vui lòng thử lại.",
+      "index": 662,
+      "id": "VIP_RECHARGE_FAILED"
+    },
+    {
+      "str": "\\nVà nhận thêm %d[^q=14^d=20,20][^]!",
+      "index": 663,
+      "id": "VIP_RECHARGE_BONUS"
+    },
+    {
+      "str": "\\nThưởng nạp lần đầu: %d[^q=14^d=20,20][^]!",
+      "index": 664,
+      "id": "VIP_RECHARGE_FIRST_BONUS"
+    },
+    {
+      "str": "\\n\\nChúc mừng: [^q=21^d=30,20][^] đã tăng lên cấp [^q=21^d=30,20][^]%d!",
+      "index": 665,
+      "id": "VIP_RECHARGE_VIP"
+    },
+    {
+      "str": "Xác minh nạp tiền thất bại, vui lòng thử lại sau.",
+      "index": 666,
+      "id": "RECHARGE_INVALID_RECEIPT"
+    },
+    {
+      "str": "Nạp tiền thành công",
+      "index": 667,
+      "id": "RECHARGE_SUCCESS"
+    },
+    {
+      "str": "Tối đa",
+      "index": 668,
+      "id": "VIP_MAX_LV"
+    },
+    {
+      "str": "Tham số nạp tiền không hợp lệ.",
+      "index": 669,
+      "id": "VIP_RECHARGE_ARGS_ERROR"
+    },
+    {
+      "str": "[^v=2]Ối, mạng đang gặp sự cố. Hãy kết nối lại nhé~[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=95,95]",
+      "index": 670,
+      "id": "VIP_RECHARGE_NOT_READY"
+    },
+    {
+      "str": "Nạp lần đầu sẽ nhận được gói quà\\nBạn có muốn đến trang nạp tiền không?",
+      "index": 671,
+      "id": "TIP_FOR_FIRST_RECHARGE"
+    },
+    {
+      "str": "\\n%d",
+      "index": 672,
+      "id": "DAILYLOGIN_ITEM_VIP"
+    },
+    {
+      "str": "Đã nhận phần thưởng hôm nay.\\nLên [^q=21^d=28,20][^]%d để nhận thưởng gấp đôi. Bạn có muốn nạp ngay không?",
+      "index": 673,
+      "id": "DAILYLOGIN_NEED_VIP"
+    },
+    {
+      "str": "Nhận gói quà:",
+      "index": 674,
+      "id": "DAILYLOGIN_GAIN"
+    },
+    {
+      "str": "\\n[^q=21^d=28,20][^]Gói quà gấp đôi:\\n",
+      "index": 675,
+      "id": "DAILYLOGIN_GAIN_VIP"
+    },
+    {
+      "str": "Điểm kỹ năng còn lại: %d (đã đầy)",
+      "index": 676,
+      "id": "SKILLPOINT_LEFT"
+    },
+    {
+      "str": "Sau %s sẽ nhận được 1 điểm kỹ năng",
+      "index": 677,
+      "id": "SKILLPOINT_CD"
+    },
+    {
+      "str": "Điểm kỹ năng còn lại: %d (%s)",
+      "index": 678,
+      "id": "SKILLPOINT_LEFT_WITH_CD"
+    },
+    {
+      "str": "Cấp kỹ năng không thể cao hơn cấp Anh Hùng",
+      "index": 679,
+      "id": "SKILLERR_LEVEL"
+    },
+    {
+      "str": "Vị trí kỹ năng này mở khóa khi Hoàng Tử đạt cấp %d.",
+      "index": 680,
+      "id": "SKILL_UNLOCK"
+    },
+    {
+      "str": "Nghiên cứu 1 lần\\n[^c=FFAA00FF]Miễn phí[^]",
+      "index": 681,
+      "id": "CAPSKILL_SEARCH_FREE"
+    },
+    {
+      "str": "Nghiên cứu 1 lần\\n[^c=%X^v=2]-%d[^][^g=cost_label^d=32,44][^]",
+      "index": 682,
+      "id": "CAPSKILL_SEARCH_BUY"
+    },
+    {
+      "str": "Nghiên cứu 10 lần\\n[^c=FFAA00FF^v=2]%d lượt miễn phí,[^][^c=%X^v=2]-%d[^][^g=cost_label^d=32,44][^]",
+      "index": 683,
+      "id": "CAPSKILL_SEARCH10_FREE"
+    },
+    {
+      "str": "Nghiên cứu 10 lần\\n[^c=%X^v=2]-%d[^][^g=cost_label^d=32,44][^]",
+      "index": 684,
+      "id": "CAPSKILL_SEARCH10_BUY"
+    },
+    {
+      "str": "Bạn nhận được: [^c=%X]%s[^]",
+      "index": 685,
+      "id": "CAPSKILL_SEARCH_LOG"
+    },
+    {
+      "str": "Kinh nghiệm nhận khi hấp thụ: %d",
+      "index": 686,
+      "id": "CAPSKILL_GIVE_EXP"
+    },
+    {
+      "str": "Đã đạt giới hạn số lần mua",
+      "index": 687,
+      "id": "CAPSKILL_SLOT_BUY_MAX"
+    },
+    {
+      "str": "Mở rộng thành công ô kỹ năng trưởng đội!",
+      "index": 688,
+      "id": "CAPSKILL_SLOT_BUY_OK"
+    },
+    {
+      "str": "Bạn có muốn tốn %d vàng để kích hoạt kỹ năng không?",
+      "index": 689,
+      "id": "COMBO_SKILL_ACTIVE_COST"
+    },
+    {
+      "str": "Chưa thu thập đủ các Anh Hùng sau\\n%s",
+      "index": 690,
+      "id": "COMBO_SKILL_ACTIVE_NO_PET"
+    },
+    {
+      "str": "%s Cấp: %d",
+      "index": 691,
+      "id": "COMBO_SKILL_INFO"
+    },
+    {
+      "str": "%s%d điểm",
+      "index": 692,
+      "id": "COMBO_SKILL_FMT"
+    },
+    {
+      "str": "Hiện tại tối đa chỉ có thể mang theo %d kỹ năng hỗ trợ",
+      "index": 693,
+      "id": "COMBO_CAN_NOT_TAKE"
+    },
+    {
+      "str": "Kỹ năng này đã đạt cấp tối đa",
+      "index": 694,
+      "id": "COMBO_SKILL_MAX_LV"
+    },
+    {
+      "str": "Kỹ năng này đã đạt cấp tối đa",
+      "index": 695,
+      "id": "COMBO_SKILL_MAX_LV"
+    },
+    {
+      "str": "Anh Hùng hỗ trợ thăng bậc đến [^c=%x]%s[^] để nâng cấp tiếp",
+      "index": 696,
+      "id": "COMBO_SKILL_MAX_EV"
+    },
+    {
+      "str": "Mở khóa khi Triệu Hồi Sư đạt cấp %d",
+      "index": 697,
+      "id": "COMBO_SKILL_LOCKED"
+    },
+    {
+      "str": "Mở rương viễn chinh, bạn nhận được:",
+      "index": 698,
+      "id": "EXPEDITION_REWARD"
+    },
+    {
+      "str": "Hướng dẫn luật Ngai Băng",
+      "index": 699,
+      "id": "EXPEDITION_RULES_TITLE"
+    },
+    {
+      "str": "Hôm nay đã hết lượt. Đạt VIP 10 để khiêu chiến thêm nhé~",
+      "index": 700,
+      "id": "EXPEDITION_RESET_NO_TIMES"
+    },
+    {
+      "str": "Hôm nay đã hết lượt",
+      "index": 701,
+      "id": "EXPEDITION_RESET_NO_TIMES0"
+    },
+    {
+      "str": "[^q=25^d=30,30][^]Phần thưởng bí ẩn chưa rõ",
+      "index": 702,
+      "id": "EXPEDITION_GAIN_UNKOWN"
+    },
+    {
+      "str": "Bạn có chắc muốn làm mới Ngai Băng không?",
+      "index": 703,
+      "id": "EXPEDITION_REST"
+    },
+    {
+      "str": "Lần trước bạn đã vượt qua ải [^c=ffffffff]%d[^].\\nLần này sẽ tự động càn quét đến ải [^c=ffffffff]%d[^] rồi dừng.\\nSau khi càn quét, toàn bộ Anh Hùng sẽ tử trận. Tiếp tục chứ?",
+      "index": 704,
+      "id": "EXPEDITION_QUICK_BATTLE"
+    },
+    {
+      "str": "\\cffe555#Hệ thống: %s",
+      "index": 705,
+      "id": "CHATLOG_SYSTEM"
+    },
+    {
+      "str": "\\cd9dc03[^f=simhei_18][^q=19^d=20,20][^]GM[^q=19^d=20,20][^]:%s[^]",
+      "index": 706,
+      "id": "CHATLOG_GM"
+    },
+    {
+      "str": "\\cffe555[#1:%s]%s[#]%s: \\cFFFFFF%s",
+      "index": 707,
+      "id": "CHATLOG_NORMAL"
+    },
+    {
+      "str": "\\cffe555Tôi %s: \\cFFFFFF%s",
+      "index": 708,
+      "id": "CHATLOG_NORMALI"
+    },
+    {
+      "str": "\\c10ff43《[#2:1]Bang hội[#]》\\c5cfa7e[#1:%s]%s[#]%s: \\c10ff43%s",
+      "index": 709,
+      "id": "CHATLOG_GUILD"
+    },
+    {
+      "str": "\\c10ff43《[#2:1]Bang hội[#]》\\c5cfa7eTôi %s: \\c10ff43%s",
+      "index": 710,
+      "id": "CHATLOG_GUILDI"
+    },
+    {
+      "str": "\\cFF00FF{Riêng tư}[#1:%s]%s[#]%s nhắn riêng: %s",
+      "index": 711,
+      "id": "CHATLOG_PLAYER"
+    },
+    {
+      "str": "\\cFF00FF{Riêng tư}Bạn %s nhắn riêng với [#1:%s]%s[#]: %s",
+      "index": 712,
+      "id": "CHATLOG_PLAYER_FEEDBACK"
+    },
+    {
+      "str": "\\cFF0000#Hệ thống: Không tìm thấy người chơi %s hoặc người chơi đang ngoại tuyến.",
+      "index": 713,
+      "id": "CHATLOG_PLAYER_NOTARGET"
+    },
+    {
+      "str": "Vui lòng nhập tên người nhận tin riêng",
+      "index": 714,
+      "id": "CHATLOG_PLAYER_FILLTARGET"
+    },
+    {
+      "str": "Bạn đang tự nói chuyện à?",
+      "index": 715,
+      "id": "CHAT_WISPER_SELF"
+    },
+    {
+      "str": "Tên người nhận không hợp lệ",
+      "index": 716,
+      "id": "CHAT_INVALID_TARGETNAME"
+    },
+    {
+      "str": "Bạn gửi tin quá nhanh, hãy nghỉ một chút",
+      "index": 717,
+      "id": "CHATLOG_OVER_QUICK"
+    },
+    {
+      "str": "[^g=%s^d=50,30][^]",
+      "index": 718,
+      "id": "CHATLOG_VIP"
+    },
+    {
+      "str": "",
+      "index": 719,
+      "id": "VIP_COLOR0"
+    },
+    {
+      "str": "0xde9e5fff",
+      "index": 720,
+      "id": "VIP_COLOR1"
+    },
+    {
+      "str": "0xc4c4c4ff",
+      "index": 721,
+      "id": "VIP_COLOR2"
+    },
+    {
+      "str": "0xe8d200ff",
+      "index": 722,
+      "id": "VIP_COLOR3"
+    },
+    {
+      "str": "0xff0000ff",
+      "index": 723,
+      "id": "VIP_COLOR4"
+    },
+    {
+      "str": "Bạn đang trong trận chiến, chưa thể làm việc này",
+      "index": 724,
+      "id": "MEDIA_IN_BATTLE"
+    },
+    {
+      "str": "\\cFFFFFFSau nhiều nỗ lực, Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã đạt \\cfabe00cấp %d\\cFFFFFF!!",
+      "index": 725,
+      "id": "MEDIA_STR1"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã triệu hồi thành công Anh Hùng \\ce85298%d sao\\cFFFFFF bằng Kim Cương: \\cfabe00%s",
+      "index": 726,
+      "id": "MEDIA_STR2"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF nhận được vật phẩm quý: \\cfabe00%s\\cFFFFFF!!",
+      "index": 727,
+      "id": "MEDIA_STR3"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã cường hóa \\ce85298%s\\cFFFFFF lên \\cfabe00%d sao\\cFFFFFF!!",
+      "index": 728,
+      "id": "MEDIA_STR4"
+    },
+    {
+      "str": "\\cFFFFFFHạng Đấu Trường của Triệu Hồi Sư \\c920783[#1:%s]%s[#]\\cFFFFFF tăng từ %d lên %d",
+      "index": 729,
+      "id": "MEDIA_STR5"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF thắng liên tiếp %d trận ở Đấu Trường. Mau đến ngăn lại!",
+      "index": 730,
+      "id": "MEDIA_STR6_3"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF thắng liên tiếp %d trận ở Đấu Trường. Mau đến ngăn lại!",
+      "index": 731,
+      "id": "MEDIA_STR6_4"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF thắng liên tiếp %d trận ở Đấu Trường. Mau đến ngăn lại!",
+      "index": 732,
+      "id": "MEDIA_STR6_5"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF thắng liên tiếp %d trận ở Đấu Trường. Mau đến ngăn lại!",
+      "index": 733,
+      "id": "MEDIA_STR6_6"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF thắng liên tiếp %d trận ở Đấu Trường. Mau đến ngăn lại!",
+      "index": 734,
+      "id": "MEDIA_STR6_7"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF thắng liên tiếp %d trận ở Đấu Trường. Mau đến ngăn lại!",
+      "index": 735,
+      "id": "MEDIA_STR6_8"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF thắng liên tiếp %d trận ở Đấu Trường. Mau đến ngăn lại!",
+      "index": 736,
+      "id": "MEDIA_STR6_9"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF thắng liên tiếp %d trận ở Đấu Trường. Mau đến ngăn lại!",
+      "index": 737,
+      "id": "MEDIA_STR6_10"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã tăng sao thành công cho Anh Hùng \\ce85298%s\\cFFFFFF lên \\cfabe00%d sao\\cFFFFFF!!",
+      "index": 738,
+      "id": "MEDIA_STR7"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nâng kỹ năng bang hội \\ce85298%s \\cFFFFFF lên \\cfabe00cấp %d\\cFFFFFF!!",
+      "index": 739,
+      "id": "MEDIA_STR8"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Pháo Đài Sắt",
+      "index": 740,
+      "id": "MEDIA_STR9_1126"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Rừng Dịch Bệnh",
+      "index": 741,
+      "id": "MEDIA_STR9_1144"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Vịnh Hải Tặc",
+      "index": 742,
+      "id": "MEDIA_STR9_1162"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Thành Bang Nhỏ",
+      "index": 743,
+      "id": "MEDIA_STR9_1180"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Sa Mạc Vô Tận",
+      "index": 744,
+      "id": "MEDIA_STR9_1198"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Vùng Đất Lãng Quên",
+      "index": 745,
+      "id": "MEDIA_STR9_1216"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Vùng Đất Siêu Thần",
+      "index": 746,
+      "id": "MEDIA_STR9_1234"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Pháo Đài Sắt · Tinh Anh",
+      "index": 747,
+      "id": "MEDIA_STR9_1342"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Rừng Dịch Bệnh · Tinh Anh",
+      "index": 748,
+      "id": "MEDIA_STR9_1348"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Vịnh Hải Tặc · Tinh Anh",
+      "index": 749,
+      "id": "MEDIA_STR9_1354"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Thành Bang Nhỏ · Tinh Anh",
+      "index": 750,
+      "id": "MEDIA_STR9_1360"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã thu hồi thành công \\cfabe00Sa Mạc Vô Tận · Tinh Anh",
+      "index": 751,
+      "id": "MEDIA_STR9_1366"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nỗ lực thu hồi thành công \\cfabe00Vùng Đất Lãng Quên · Tinh Anh",
+      "index": 752,
+      "id": "MEDIA_STR9_1372"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nỗ lực thu hồi thành công \\cfabe00Vùng Đất Siêu Thần · Tinh Anh",
+      "index": 753,
+      "id": "MEDIA_STR9_1378"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nỗ lực thu hồi thành công \\cfabe00Học Viện Siêu Thần · Anh Hùng",
+      "index": 754,
+      "id": "MEDIA_STR9_1434"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nỗ lực thu hồi thành công \\cfabe00Vùng Đất Biến Dạng · Anh Hùng",
+      "index": 755,
+      "id": "MEDIA_STR9_1440"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nỗ lực thu hồi thành công \\cfabe00Thành Phố Công Nghệ · Anh Hùng",
+      "index": 756,
+      "id": "MEDIA_STR9_1446"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nỗ lực thu hồi thành công \\cfabe00Thảo Nguyên Băng Giá · Anh Hùng",
+      "index": 757,
+      "id": "MEDIA_STR9_1452"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nỗ lực thu hồi thành công \\cfabe00Kim Ưng Thành · Anh Hùng",
+      "index": 758,
+      "id": "MEDIA_STR9_1458"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã nỗ lực thu hồi thành công \\cfabe00Đầm Lầy Gầm Thét · Anh Hùng",
+      "index": 759,
+      "id": "MEDIA_STR9_1464"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF nhận được \\cfabe00%s x %d tại \\ce85298%s",
+      "index": 760,
+      "id": "MEDIA_STR10_0"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF nhận được \\cfabe00%s x %d tại \\ce85298%s",
+      "index": 761,
+      "id": "MEDIA_STR10_1"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF nhận được giải lớn trong bể thưởng: \\cfabe00%s x %d tại \\ce85298%s",
+      "index": 762,
+      "id": "MEDIA_STR10_2"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đạt hạng nhất khi khiêu chiến \\ce85298Nam Tước Nuốt Chửng (Độ khó I)",
+      "index": 763,
+      "id": "MEDIA_STR15_1"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đạt hạng nhất khi khiêu chiến \\ce85298Nam Tước Nuốt Chửng (Độ khó II)",
+      "index": 764,
+      "id": "MEDIA_STR15_2"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đạt hạng nhất khi khiêu chiến \\ce85298Nam Tước Nuốt Chửng (Độ khó III)",
+      "index": 765,
+      "id": "MEDIA_STR15_3"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đạt hạng nhất khi khiêu chiến \\ce85298Cổ Tượng Khổng Lồ",
+      "index": 766,
+      "id": "MEDIA_STR15_6"
+    },
+    {
+      "str": "\\cFFFFFFTriệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đạt hạng nhất khi khiêu chiến \\ce85298Niên Thú",
+      "index": 767,
+      "id": "MEDIA_STR15_5"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã triệu hồi Anh Hùng \\ce85298%d sao\\cFFFFFF bằng cách thu thập đá linh hồn: \\cfabe00%s",
+      "index": 768,
+      "id": "MEDIA_STR16"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF nhận được Anh Hùng \\ce85298%d sao\\cFFFFFF từ cửa hàng bí ẩn: \\cfabe00%s",
+      "index": 769,
+      "id": "MEDIA_STR17"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đứng đầu bảng %s ở vòng bảng",
+      "index": 770,
+      "id": "MEDIA_STR20"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF đã vô địch giải đấu",
+      "index": 771,
+      "id": "MEDIA_STR21"
+    },
+    {
+      "str": "\\cFFFFFFChúc mừng Triệu Hồi Sư \\c7ecef4[#1:%s]%s[#]\\cFFFFFF nhận gói quà nạp lần đầu, mang \\ce85298Anh Hùng %d sao \\cfabe00%s\\cFFFFFF về đội!",
+      "index": 772,
+      "id": "MEDIA_STR22"
+    },
+    {
+      "str": "\\c7ecef4[#1:%s]%s[#]\\cFFFFFF mở Rương Linh Hồn và may mắn nhận được Anh Hùng \\ce85298%d sao\\cFFFFFF: \\cfabe00%s",
+      "index": 773,
+      "id": "MEDIA_STR23"
+    },
+    {
+      "str": "Vòng quay Đồng",
+      "index": 774,
+      "id": "TURNTABLE_TYPE_0"
+    },
+    {
+      "str": "Vòng quay Bạc",
+      "index": 775,
+      "id": "TURNTABLE_TYPE_1"
+    },
+    {
+      "str": "Vòng quay sự kiện",
+      "index": 776,
+      "id": "TURNTABLE_TYPE_4"
+    },
+    {
+      "str": "Sự kiện đã kết thúc, hẹn gặp lại bạn ở lần sau![^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 777,
+      "id": "TURNTABLE_ACTIVE"
+    },
+    {
+      "str": "Mở vòng quay khi Triệu Hồi Sư đạt cấp 35",
+      "index": 778,
+      "id": "TURNTABLE_LV"
+    },
+    {
+      "str": "Mở vòng quay khi Triệu Hồi Sư đạt cấp 15",
+      "index": 779,
+      "id": "TURNTABLE_LV2"
+    },
+    {
+      "str": "Không đủ xu Đồng để tham gia\\nTham gia Boss Thế Giới để nhận xu Đồng",
+      "index": 780,
+      "id": "TURNTABLE_FREE0"
+    },
+    {
+      "str": "Không đủ xu Bạc để tham gia\\nHiện chưa có cách nhận, hãy đón chờ",
+      "index": 781,
+      "id": "TURNTABLE_FREE1"
+    },
+    {
+      "str": "Không đủ xu sự kiện để tham gia\\nHiện chưa có cách nhận, hãy đón chờ",
+      "index": 782,
+      "id": "TURNTABLE_FREE2"
+    },
+    {
+      "str": "Bạn chưa thể làm việc này!",
+      "index": 783,
+      "id": "ERROR_TURNTABLE"
+    },
+    {
+      "str": "Không đủ xu!",
+      "index": 784,
+      "id": "ERROR_TURNTABLE_FREECOUNT"
+    },
+    {
+      "str": "Thường",
+      "index": 785,
+      "id": "CHATTYPE_0"
+    },
+    {
+      "str": "Bang hội",
+      "index": 786,
+      "id": "CHATTYPE_1"
+    },
+    {
+      "str": "Tin riêng",
+      "index": 787,
+      "id": "CHATTYPE_2"
+    },
+    {
+      "str": "GM",
+      "index": 788,
+      "id": "CHATTYPE_GM"
+    },
+    {
+      "str": "Bạn đã bị quản trị viên cấm chat",
+      "index": 789,
+      "id": "CHAT_BAN"
+    },
+    {
+      "str": "Nội dung chat có từ ngữ không hợp lệ, vui lòng nhập lại.",
+      "index": 790,
+      "id": "CHAT_INVALID"
+    },
+    {
+      "str": "Tên có từ ngữ không hợp lệ, vui lòng nhập lại.",
+      "index": 791,
+      "id": "NAME_INVALID"
+    },
+    {
+      "str": "Thông báo có từ ngữ không hợp lệ, vui lòng nhập lại.",
+      "index": 792,
+      "id": "NOTICE_INVALID"
+    },
+    {
+      "str": "Bạn chưa gia nhập bang hội nên không thể chat trong kênh bang hội",
+      "index": 793,
+      "id": "CHAT_NOGUILD"
+    },
+    {
+      "str": "Xin lỗi, dịch vụ GM chưa được bật",
+      "index": 794,
+      "id": "ERROR_NO_GMSERVER"
+    },
+    {
+      "str": "Không có ai nhắn riêng cho bạn nên không thể trả lời.",
+      "index": 795,
+      "id": "CHAT_NOBODY_REPLY"
+    },
+    {
+      "str": "Bạn có thể nhập \\cffffff/*\\cFF5F5F để chuyển kênh chat, hoặc nhập \\cffffff/* nội dung\\cFF5F5F để chat ở một kênh khác mà không đổi kênh hiện tại. Ký hiệu \\cffffff*\\cFF5F5F gồm: \\cffffffs\\cFF5F5F hoặc \\cffffffS\\cFF5F5F cho kênh thường; \\cffffffm\\cFF5F5F hoặc \\cffffffM\\cFF5F5F cho tin riêng; \\cfffffft\\cFF5F5F hoặc \\cffffffT\\cFF5F5F cho kênh đội; \\cffffffg\\cFF5F5F hoặc \\cffffffG\\cFF5F5F cho kênh bang hội; \\cffffffa\\cFF5F5F hoặc \\cffffffA\\cFF5F5F cho kênh khu vực; \\cffffffw\\cFF5F5F hoặc \\cffffffW\\cFF5F5F cho kênh thế giới; \\cffffffq\\cFF5F5F hoặc \\cffffffQ\\cFF5F5F cho kênh GM; \\cffffffr\\cFF5F5F hoặc \\cffffffR\\cFF5F5F để trả lời người nhắn riêng gần nhất.",
+      "index": 796,
+      "id": "CHAT_IN_SPECIAL_CHANNEL"
+    },
+    {
+      "str": "Lỗi cài đặt đồ họa. Vui lòng cập nhật trình điều khiển card màn hình lên phiên bản mới nhất.",
+      "index": 797,
+      "id": "VIDEO_ERROR"
+    },
+    {
+      "str": "[^v=2]Bạn có chắc muốn rời khỏi chúng tôi không?[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 798,
+      "id": "EXIT_GAME"
+    },
+    {
+      "str": "Có %d thư mới",
+      "index": 799,
+      "id": "MAIL_HAVE_NEWMAIL"
+    },
+    {
+      "str": "Không có thư mới",
+      "index": 800,
+      "id": "MAIL_NOT_NEWMAIL"
+    },
+    {
+      "str": "Nội dung thư vật phẩm vượt quá %d byte",
+      "index": 801,
+      "id": "ITEM_MAIL_CONTEXT_MAX_LEN"
+    },
+    {
+      "str": "Vui lòng nhập tài khoản và mật khẩu",
+      "index": 802,
+      "id": "ERROR_IDPWD_EMPTY"
+    },
+    {
+      "str": "[^v=2]Đang cố gắng đăng nhập~[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 803,
+      "id": "LOGIN_WAIT"
+    },
+    {
+      "str": "Kết nối quá thời gian, vui lòng kiểm tra mạng rồi thử lại~",
+      "index": 804,
+      "id": "ERROR_LOGIN_TIMEOUT"
+    },
+    {
+      "str": "Mất kết nối với máy chủ, vui lòng kiểm tra mạng rồi thử lại[^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 805,
+      "id": "ERROR_CONNECT"
+    },
+    {
+      "str": "Sai tài khoản hoặc mật khẩu![^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 806,
+      "id": "ERROR_ID_PWD"
+    },
+    {
+      "str": "Tài khoản đã hết hạn, vui lòng gia hạn để tiếp tục",
+      "index": 807,
+      "id": "ERROR_EXPIRED"
+    },
+    {
+      "str": "Tài khoản này đang được người khác sử dụng",
+      "index": 808,
+      "id": "ERROR_ONLINE"
+    },
+    {
+      "str": "Tài khoản bất thường và đã bị khóa, vui lòng liên hệ CSKH\\nQQ CSKH: 1055764820\\nĐiện thoại CSKH: 4008789633",
+      "index": 809,
+      "id": "ERROR_BLOCK"
+    },
+    {
+      "str": "Có bản cập nhật mới, hãy tải phiên bản mới nhất nhé~",
+      "index": 810,
+      "id": "ERROR_VERSION"
+    },
+    {
+      "str": "[^v=2]Đã xảy ra sự cố nhỏ[^]\\n[^v=2]Vui lòng đợi vài phút rồi thử đăng nhập lại~[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=75,75]",
+      "index": 811,
+      "id": "ERROR_BLOCK_TEMP"
+    },
+    {
+      "str": "Mạng không ổn định, đang thử kết nối lại",
+      "index": 812,
+      "id": "NET_CONNECT_FAILED"
+    },
+    {
+      "str": "Mạng không ổn định, vui lòng thử kết nối lại",
+      "index": 813,
+      "id": "TRY_RECONNECT"
+    },
+    {
+      "str": "Phát hiện bất thường, trò chơi sẽ đóng",
+      "index": 814,
+      "id": "MODIFY_DETECT"
+    },
+    {
+      "str": "Tài khoản của bạn đã đăng nhập ở nơi khác và bị buộc thoát",
+      "index": 815,
+      "id": "ERROR_LOGIN2ND"
+    },
+    {
+      "str": "Bạn đã bị GM buộc thoát khỏi trò chơi",
+      "index": 816,
+      "id": "KICK_BYGM"
+    },
+    {
+      "str": "Máy chủ trò chơi đã đóng, bạn đã rời trò chơi",
+      "index": 817,
+      "id": "KICK_SERVERSHUTDOWN"
+    },
+    {
+      "str": "Tài khoản của bạn bị đóng băng và đã bị buộc thoát",
+      "index": 818,
+      "id": "KICK_ACCOUNTLOCK"
+    },
+    {
+      "str": "Bạn đã bị buộc thoát, có thể máy chủ trò chơi đã đóng",
+      "index": 819,
+      "id": "ERROR_KICKED"
+    },
+    {
+      "str": "Tạo thất bại",
+      "index": 820,
+      "id": "ERROR_SQL"
+    },
+    {
+      "str": "Lỗi máy chủ nhân vật hoặc máy chủ chưa khởi động",
+      "index": 821,
+      "id": "ERROR_SELCHAR"
+    },
+    {
+      "str": "Lỗi máy chủ nhân vật. Hãy đợi sửa lỗi hoặc thoát trò chơi",
+      "index": 822,
+      "id": "ERROR_SELCHAR_ONLINE"
+    },
+    {
+      "str": "Lỗi nội bộ máy chủ, vui lòng liên hệ nhà phát triển",
+      "index": 823,
+      "id": "ERROR_SERVERID"
+    },
+    {
+      "str": "Đã đủ nhân vật, không thể tạo thêm",
+      "index": 824,
+      "id": "ERROR_ROLEFULL"
+    },
+    {
+      "str": "Đã đủ nhân vật, không thể tạo thêm",
+      "index": 825,
+      "id": "ERROR_ROLEDBFULL"
+    },
+    {
+      "str": "Tên nhân vật chỉ được dùng chữ Hán",
+      "index": 826,
+      "id": "ERROR_ROLENAME"
+    },
+    {
+      "str": "Tên này đã có Triệu Hồi Sư khác dùng, hãy chọn tên khác nhé",
+      "index": 827,
+      "id": "ERROR_REDUPROLENAME"
+    },
+    {
+      "str": "Vui lòng chọn nhân vật để vào trò chơi",
+      "index": 828,
+      "id": "ERROR_SELECT2GAME"
+    },
+    {
+      "str": "Vui lòng không nhập từ ngữ nhạy cảm",
+      "index": 829,
+      "id": "ERROR_SENSISTRING"
+    },
+    {
+      "str": "Tên này đã có Triệu Hồi Sư khác dùng, hãy chọn tên khác nhé",
+      "index": 830,
+      "id": "ERROR_ROLEADD"
+    },
+    {
+      "str": "Máy chủ tạm thời chưa phản hồi, vui lòng thử lại sau",
+      "index": 831,
+      "id": "ERROR_NO_SERVERMANAGER"
+    },
+    {
+      "str": "Hòm thư gặp sự cố nhỏ, vui lòng thử lại sau[^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 832,
+      "id": "ERROR_NO_SERVERMAIL"
+    },
+    {
+      "str": "Máy chủ chiến đấu gặp sự cố, vui lòng liên hệ CSKH",
+      "index": 833,
+      "id": "ERROR_NO_SERVERAREA"
+    },
+    {
+      "str": "Máy chủ chiến đấu gặp sự cố, vui lòng liên hệ CSKH",
+      "index": 834,
+      "id": "ERROR_NO_SERVERBATTLE"
+    },
+    {
+      "str": "Máy chủ đang quá tải, hãy chờ một chút hoặc đổi máy chủ khác[^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 835,
+      "id": "ERROR_SGW_FULL"
+    },
+    {
+      "str": "Bảng xếp hạng tạm thời đóng",
+      "index": 836,
+      "id": "ERROR_NO_SERVERRANKING"
+    },
+    {
+      "str": "Lỗi máy chủ nhật ký hoặc máy chủ chưa khởi động",
+      "index": 837,
+      "id": "ERROR_NO_SERVERLOG"
+    },
+    {
+      "str": "Không thể mở Đấu Trường. Hãy làm mới giao diện rồi thử lại",
+      "index": 838,
+      "id": "ERROR_RANK_BATTLE_START_FAIL"
+    },
+    {
+      "str": "Mạng gặp sự cố, vui lòng kiểm tra kết nối[^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 839,
+      "id": "ERROR_NETWORK_NA"
+    },
+    {
+      "str": "Cấp Triệu Hồi Sư:",
+      "index": 840,
+      "id": "UPGRADEDLG_TEAMUPGRADE_TEXTA1"
+    },
+    {
+      "str": "Thể lực hiện tại:",
+      "index": 841,
+      "id": "UPGRADEDLG_TEAMUPGRADE_TEXTA2"
+    },
+    {
+      "str": "Giới hạn thể lực:",
+      "index": 842,
+      "id": "UPGRADEDLG_TEAMUPGRADE_TEXTA3"
+    },
+    {
+      "str": "Giới hạn bạn bè:",
+      "index": 843,
+      "id": "UPGRADEDLG_TEAMUPGRADE_TEXTA4"
+    },
+    {
+      "str": "[^c=FFFFFFF]Lực chiến: [^]",
+      "index": 844,
+      "id": "UPGRADEDLG_PETEVOLVE_PETSCORE"
+    },
+    {
+      "str": "Kinh nghiệm Triệu Hồi Sư:",
+      "index": 845,
+      "id": "PRINCEINFO_EXP"
+    },
+    {
+      "str": "Cấp tối đa của Anh Hùng:",
+      "index": 846,
+      "id": "PRINCEINFO_PETLVMAX"
+    },
+    {
+      "str": "ID tài khoản:",
+      "index": 847,
+      "id": "PRINCEINFO_PLAYERID"
+    },
+    {
+      "str": "Bang hội:",
+      "index": 848,
+      "id": "PRINCEINFO_GUILDNAME"
+    },
+    {
+      "str": "[^v=2]Tốn 300[^q=14^d=20,20][^] để đổi tên không?[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=90,90]",
+      "index": 849,
+      "id": "PRINCEINFO_RECHANGENAME"
+    },
+    {
+      "str": "Đổi tên thành công~",
+      "index": 850,
+      "id": "PRINCEINFO_RECHANGENAMESUCCE"
+    },
+    {
+      "str": "Thu thuế mỗi giờ: %d [^g=money_label^d=20,20][^]\\nTiến độ chiến tranh chinh phục: %d%%",
+      "index": 851,
+      "id": "TAX_INFO"
+    },
+    {
+      "str": "Chưa đến thời gian thu thuế",
+      "index": 852,
+      "id": "CAN_NOT_TAXMONEY"
+    },
+    {
+      "str": "Vui lòng nhập mã đổi thưởng",
+      "index": 853,
+      "id": "GIFTBAG_HINT"
+    },
+    {
+      "str": "Đổi thưởng thành công, hãy nhận quà trong hòm thư sau.",
+      "index": 854,
+      "id": "GIFTBOX_SUCC"
+    },
+    {
+      "str": "Đổi thưởng thất bại, vui lòng thử lại sau (%d).",
+      "index": 855,
+      "id": "GIFTBOX_ERR1"
+    },
+    {
+      "str": "Đổi thưởng thất bại, mã này đã được người khác sử dụng (%d).",
+      "index": 856,
+      "id": "GIFTBOX_ERR2"
+    },
+    {
+      "str": "Đổi thưởng thất bại, bạn đã nhận gói quà này rồi (%d).",
+      "index": 857,
+      "id": "GIFTBOX_ERR3"
+    },
+    {
+      "str": "Đổi thưởng thất bại, gói quà này giới hạn máy chủ hoặc nền tảng (%d).",
+      "index": 858,
+      "id": "GIFTBOX_ERR4"
+    },
+    {
+      "str": "Đổi thưởng thất bại, mã không hợp lệ hoặc đã hết hạn (%d).",
+      "index": 859,
+      "id": "GIFTBOX_ERR5"
+    },
+    {
+      "str": "Bang hội đã có tên này",
+      "index": 860,
+      "id": "ERROR_DUPLICATE_GUILD_NAME"
+    },
+    {
+      "str": "Tạo bang hội thất bại",
+      "index": 861,
+      "id": "ERROR_ADD_GUILD_FAILED"
+    },
+    {
+      "str": "Bạn đã có bang hội, không thể tạo thêm",
+      "index": 862,
+      "id": "ERROR_IN_GUILD_CREATE"
+    },
+    {
+      "str": "Bạn đã có bang hội, không thể gia nhập bang khác",
+      "index": 863,
+      "id": "ERROR_IN_GUILD_JOIN"
+    },
+    {
+      "str": "Người đó đã có bang hội",
+      "index": 864,
+      "id": "ERROR_IN_GUILD_ACCEPT"
+    },
+    {
+      "str": "Không tìm thấy bang hội",
+      "index": 865,
+      "id": "ERROR_GUILD_NOT_EXIST"
+    },
+    {
+      "str": "Bang hội đã đủ thành viên",
+      "index": 866,
+      "id": "ERROR_GUILD_MEMBER_FULL"
+    },
+    {
+      "str": "Quỹ bang hội đã đạt giới hạn 2 tỷ!",
+      "index": 867,
+      "id": "ERROR_GUILD_MONEY_MAX"
+    },
+    {
+      "str": "Bạn không đủ quyền",
+      "index": 868,
+      "id": "ERROR_GUILD_RIGHT"
+    },
+    {
+      "str": "Cấp Triệu Hồi Sư chưa đạt yêu cầu, không thể gia nhập bang hội",
+      "index": 869,
+      "id": "ERROR_JOIN_GUILD_LV"
+    },
+    {
+      "str": "Đã gửi yêu cầu gia nhập, không cần gửi lại nhé.",
+      "index": 870,
+      "id": "ERROR_GUILD_REQUESTING"
+    },
+    {
+      "str": "Bang hội này không cho phép ai gia nhập",
+      "index": 871,
+      "id": "ERROR_GUILD_LIMIT1"
+    },
+    {
+      "str": "Bang hội yêu cầu Triệu Hồi Sư đạt cấp %d",
+      "index": 872,
+      "id": "ERROR_GUILD_LIMIT2"
+    },
+    {
+      "str": "Chức vụ này trong bang hội đã đủ người",
+      "index": 873,
+      "id": "ERROR_GUILD_RANK_FULL"
+    },
+    {
+      "str": "Chưa thể giải tán bang hội. Chỉ giải tán được khi không còn thành viên khác",
+      "index": 874,
+      "id": "ERROR_GUILD_CANNOT_DISMISS"
+    },
+    {
+      "str": "Bang hội hiện không nhận thêm thành viên",
+      "index": 875,
+      "id": "ERROR_GUILD_JOIN_REJECT"
+    },
+    {
+      "str": "Bạn vừa rời bang hội, trong 1 giờ không thể gia nhập bang nào",
+      "index": 876,
+      "id": "ERROR_GUILD_FORBIDDEN"
+    },
+    {
+      "str": "Người đó vừa rời bang hội, trong 1 giờ không thể gia nhập bang nào",
+      "index": 877,
+      "id": "ERROR_GUILD_FORBIDDEN1"
+    },
+    {
+      "str": "Bạn vừa rời bang hội, trong 48 giờ không thể quay lại bang cũ",
+      "index": 878,
+      "id": "ERROR_GUILD_ORIGINAL_FORBIDDEN"
+    },
+    {
+      "str": "Tên bang hội hoặc huy hiệu không được để trống",
+      "index": 879,
+      "id": "ERROR_GUILD_NAME_NULL"
+    },
+    {
+      "str": "Huy hiệu không được để trống",
+      "index": 880,
+      "id": "ERROR_GUILD_NAME_NULL1"
+    },
+    {
+      "str": "Không đủ Xu Bang Hội",
+      "index": 881,
+      "id": "ERROR_GUILDPOINT"
+    },
+    {
+      "str": "Bạn chưa có bang hội",
+      "index": 882,
+      "id": "ERROR_NOT_IN_GUILD"
+    },
+    {
+      "str": "Thông báo",
+      "index": 883,
+      "id": "GUILD_ANNOUCE_TITLE"
+    },
+    {
+      "str": "Thông báo bang hội",
+      "index": 884,
+      "id": "GUILD_NOTICE_TITLE"
+    },
+    {
+      "str": "Tuyên ngôn",
+      "index": 885,
+      "id": "GUILD_DOCUMENT_TITLE"
+    },
+    {
+      "str": "Đã gửi yêu cầu gia nhập bang hội.",
+      "index": 886,
+      "id": "GUILD_REQUEST"
+    },
+    {
+      "str": "ID bang hội:",
+      "index": 887,
+      "id": "GUILD_CREATE_STR0"
+    },
+    {
+      "str": "Chọn huy hiệu bang hội:",
+      "index": 888,
+      "id": "GUILD_CREATE_STR1"
+    },
+    {
+      "str": "Nhập tên bang hội:",
+      "index": 889,
+      "id": "GUILD_CREATE_STR2"
+    },
+    {
+      "str": "Nhập tuyên ngôn bang hội:",
+      "index": 890,
+      "id": "GUILD_CREATE_STR3"
+    },
+    {
+      "str": "\\cff0000Lưu ý: \\cffbf00Tạo bang hội sẽ tốn: %d[^q=14^d=25,25][^]",
+      "index": 891,
+      "id": "GUILD_CREATE_STR4"
+    },
+    {
+      "str": "Đồng ý",
+      "index": 892,
+      "id": "GUILD_CREATE_STR5"
+    },
+    {
+      "str": "Thông tin bang hội",
+      "index": 893,
+      "id": "GUILD_CREATE_STR6"
+    },
+    {
+      "str": "",
+      "index": 894,
+      "id": "GUILD_CREATE_STR7"
+    },
+    {
+      "str": "Xin gia nhập",
+      "index": 895,
+      "id": "GUILD_CREATE_STR8"
+    },
+    {
+      "str": "Cấp bang hội hiện tại:",
+      "index": 896,
+      "id": "GUILD_CREATE_STR9"
+    },
+    {
+      "str": "Đang xây dựng, vui lòng đón chờ",
+      "index": 897,
+      "id": "GUILD_CREATE_STR10"
+    },
+    {
+      "str": "Kinh nghiệm nâng cấp: %d/%d",
+      "index": 898,
+      "id": "GUILD_CREATE_STR11"
+    },
+    {
+      "str": "(%d/%d người)",
+      "index": 899,
+      "id": "GUILD_LIST_STR0"
+    },
+    {
+      "str": "Trang %d",
+      "index": 900,
+      "id": "GUILD_LIST_STR1"
+    },
+    {
+      "str": "Bạn không thể làm gì với người có chức vụ cao hơn mình ^_^!",
+      "index": 901,
+      "id": "GUILD_RANKGREATER"
+    },
+    {
+      "str": "Bạn định làm gì với chính mình vậy (￢_￢)?",
+      "index": 902,
+      "id": "GUILD_ONESELF"
+    },
+    {
+      "str": "Bạn chắc chắn muốn thăng chức người đó làm Hội Trưởng chứ? Như vậy bạn sẽ thành thành viên thường đấy (。・_・)/~~~!",
+      "index": 903,
+      "id": "GUILD_TO_BOSS"
+    },
+    {
+      "str": "Khi được thăng chức, bạn sẽ sai bảo lão phu được rồi ^O^!",
+      "index": 904,
+      "id": "GUILD_MEMBERPOWER_STR0"
+    },
+    {
+      "str": "^_^|||~~Không thể hạ chức thấp hơn nữa~~",
+      "index": 905,
+      "id": "GUILD_ONDOWN_LOWEST"
+    },
+    {
+      "str": "Bạn đã rời bang hội, mau tìm lại 'nhà' của mình nhé!~~^_^",
+      "index": 906,
+      "id": "GUILD_PRINCE_NOGUILD"
+    },
+    {
+      "str": "%d/%d",
+      "index": 907,
+      "id": "GUILD_ACTIVENESS"
+    },
+    {
+      "str": "%d vàng",
+      "index": 908,
+      "id": "GUILD_CONTRIBUTE"
+    },
+    {
+      "str": "Quyên góp thành công %d vàng, đồng thời nhận %d Xu Bang Hội",
+      "index": 909,
+      "id": "GUILD_CONTRIBUTE1"
+    },
+    {
+      "str": "Đã quyên góp hôm nay: %d/%d",
+      "index": 910,
+      "id": "GUILD_CONTRIBUTE2"
+    },
+    {
+      "str": "Tổng quyên góp: %d",
+      "index": 911,
+      "id": "GUILD_CONTRIBUTE3"
+    },
+    {
+      "str": "Hôm nay đã đạt giới hạn quyên góp [^q=11^d=20,20][^] rồi!!\\nMai quay lại nhé~!!",
+      "index": 912,
+      "id": "ERROR_GUILD_CONTRIBUTE1"
+    },
+    {
+      "str": "Hừ! Bạn mang đủ tiền chưa đấy?",
+      "index": 913,
+      "id": "ERROR_GUILD_CONTRIBUTE2"
+    },
+    {
+      "str": "Dùng %d[^q=11^d=20,20][^] quỹ bang hội để nâng cấp bang hội chứ?",
+      "index": 914,
+      "id": "GUILD_LEVELUP"
+    },
+    {
+      "str": "Chỉ Hội Trưởng mới có thể thao tác",
+      "index": 915,
+      "id": "ERROR_GUILD_LEVELUP1"
+    },
+    {
+      "str": "Bạn thân mến, kinh nghiệm bang hội vẫn chưa đầy.\\nĐầy kinh nghiệm rồi mới có thể nâng cấp nhé~^_^~",
+      "index": 916,
+      "id": "ERROR_GUILD_LEVELUP2"
+    },
+    {
+      "str": "Bang hội không đủ vàng đâu~ Mau nhờ mọi người quyên góp nhé~!!^_^",
+      "index": 917,
+      "id": "ERROR_GUILD_LEVELUP3"
+    },
+    {
+      "str": "Bang hội đã nâng cấp thành công lên cấp %d, cố lên nhé~~",
+      "index": 918,
+      "id": "ERROR_GUILD_LEVELUP4"
+    },
+    {
+      "str": "Nâng cấp thất bại~~^_^|||",
+      "index": 919,
+      "id": "ERROR_GUILD_LEVELUP5"
+    },
+    {
+      "str": "Chỉ Hội Trưởng và Phó Hội Trưởng mới có thể thao tác",
+      "index": 920,
+      "id": "ERROR_GUILD_LEVELUP6"
+    },
+    {
+      "str": "Chỉ Hội Trưởng, Phó Hội Trưởng hoặc Quan Chức mới có thể thao tác",
+      "index": 921,
+      "id": "ERROR_GUILD_LEVELUP7"
+    },
+    {
+      "str": "Đã đạt cấp tối đa!",
+      "index": 922,
+      "id": "ERROR_GUILD_LEVELUP8"
+    },
+    {
+      "str": "Hoạt động %d/%d",
+      "index": 923,
+      "id": "GUILD_MANAGER"
+    },
+    {
+      "str": "Cống hiến %d/%d",
+      "index": 924,
+      "id": "GUILD_MANAGER1"
+    },
+    {
+      "str": "Đang online",
+      "index": 925,
+      "id": "GUILD_MANAGER2"
+    },
+    {
+      "str": "Lần cuối online: %d phút trước",
+      "index": 926,
+      "id": "GUILD_MANAGER3"
+    },
+    {
+      "str": "Lần cuối online: %d giờ trước",
+      "index": 927,
+      "id": "GUILD_MANAGER4"
+    },
+    {
+      "str": "Lần cuối online: %d ngày trước",
+      "index": 928,
+      "id": "GUILD_MANAGER5"
+    },
+    {
+      "str": "Thành viên này có lẽ đã mất tích~~",
+      "index": 929,
+      "id": "GUILD_MANAGER6"
+    },
+    {
+      "str": "Chưa thiết lập",
+      "index": 930,
+      "id": "ERROR_GUILD_SET_CONDITION"
+    },
+    {
+      "str": "Kỹ năng bang hội không tồn tại",
+      "index": 931,
+      "id": "ERROR_GUILD_SKILL_ID"
+    },
+    {
+      "str": "Chưa cấu hình kỹ năng",
+      "index": 932,
+      "id": "ERROR_GUILD_SKILL_CONFIG"
+    },
+    {
+      "str": "Kỹ năng bang hội chưa được mở khóa",
+      "index": 933,
+      "id": "ERROR_GUILD_SKILL_ACTIVE"
+    },
+    {
+      "str": "Mở khóa khi bang hội đạt cấp %d",
+      "index": 934,
+      "id": "GUILD_SKILL_ACTIVE"
+    },
+    {
+      "str": "Mở khóa giai đoạn tiếp theo khi bang hội đạt cấp %d",
+      "index": 935,
+      "id": "GUILD_SKILL_ACTIVE1"
+    },
+    {
+      "str": "Kỹ năng bang hội không tồn tại",
+      "index": 936,
+      "id": "ERROR_GUILD_SKILL1"
+    },
+    {
+      "str": "Kỹ năng bang hội chưa được mở khóa",
+      "index": 937,
+      "id": "ERROR_GUILD_SKILL2"
+    },
+    {
+      "str": "Đã đạt cấp tối đa",
+      "index": 938,
+      "id": "ERROR_GUILD_SKILL3"
+    },
+    {
+      "str": "Không thể cao hơn cấp người chơi",
+      "index": 939,
+      "id": "ERROR_GUILD_SKILL4"
+    },
+    {
+      "str": "Không đủ Xu Bang Hội",
+      "index": 940,
+      "id": "ERROR_GUILD_SKILL5"
+    },
+    {
+      "str": "Cần mở khóa giai đoạn mới",
+      "index": 941,
+      "id": "ERROR_GUILD_SKILL6"
+    },
+    {
+      "str": "Bạn đã bị Hội Trưởng trục xuất khỏi bang hội",
+      "index": 942,
+      "id": "GUILD_MEMBER_BEKICKED"
+    },
+    {
+      "str": "Bang hội đã bị giải tán",
+      "index": 943,
+      "id": "GUILD_BE_DISMISSED"
+    },
+    {
+      "str": "Chưa đến thời gian khiêu chiến",
+      "index": 944,
+      "id": "ERROR_WORLDBOSS_NOT_ACTIVE"
+    },
+    {
+      "str": "Suỵt!!!",
+      "index": 945,
+      "id": "ERROR_CUSTOM1"
+    },
+    {
+      "str": "Số lượt còn lại",
+      "index": 946,
+      "id": "TIMES_LEFT"
+    },
+    {
+      "str": "Cấp đề xuất:",
+      "index": 947,
+      "id": "RECOMMEND_LEVEL"
+    },
+    {
+      "str": "Xếp hạng của tôi",
+      "index": 948,
+      "id": "MY_RANK_TITLE"
+    },
+    {
+      "str": "%s   %d",
+      "index": 949,
+      "id": "WORLDBOSS_MSG_HP"
+    },
+    {
+      "str": "Bạn thân mến, đừng thao tác quá nhanh nhé",
+      "index": 950,
+      "id": "WORLDBOSS_OPERATE_QUICK"
+    },
+    {
+      "str": "Bạn thân mến! Sự kiện chưa mở nên chưa thể tự động chiến đấu",
+      "index": 951,
+      "id": "AUTO_BATTLE_SET"
+    },
+    {
+      "str": "Đếm ngược bắt đầu",
+      "index": 952,
+      "id": "AUTO_BATTLE0"
+    },
+    {
+      "str": "Tự động mua thể lực",
+      "index": 953,
+      "id": "AUTO_BATTLE1"
+    },
+    {
+      "str": "Không thể mua thêm thể lực, thoát chế độ tự động chiến đấu.",
+      "index": 954,
+      "id": "AUTO_BATTLE2"
+    },
+    {
+      "str": "Tự động hồi sinh",
+      "index": 955,
+      "id": "AUTO_BATTLE3"
+    },
+    {
+      "str": "Không thể mua thêm lượt hồi sinh, đang chờ hồi sinh",
+      "index": 956,
+      "id": "AUTO_BATTLE4"
+    },
+    {
+      "str": "Chưa có đội hình, hãy thiết lập trước nhé.",
+      "index": 957,
+      "id": "AUTO_BATTLE_EMPTY_TEAM"
+    },
+    {
+      "str": "Bắt đầu treo máy",
+      "index": 958,
+      "id": "AUTO_BATTLE_OK"
+    },
+    {
+      "str": "Hủy treo máy",
+      "index": 959,
+      "id": "AUTO_BATTLE_CANCEL"
+    },
+    {
+      "str": "Tổng điểm vòng quay",
+      "index": 960,
+      "id": "RANK_0_1"
+    },
+    {
+      "str": "Điểm vòng quay sự kiện",
+      "index": 961,
+      "id": "RANK_0_2"
+    },
+    {
+      "str": "Cấp",
+      "index": 962,
+      "id": "RANK_0_3"
+    },
+    {
+      "str": "Tổng vàng đã tiêu",
+      "index": 963,
+      "id": "RANK_0_4"
+    },
+    {
+      "str": "Vàng đã tiêu trong sự kiện",
+      "index": 964,
+      "id": "RANK_0_5"
+    },
+    {
+      "str": "Tổng Kim Cương đã tiêu",
+      "index": 965,
+      "id": "RANK_0_6"
+    },
+    {
+      "str": "Kim Cương đã tiêu trong sự kiện",
+      "index": 966,
+      "id": "RANK_0_7"
+    },
+    {
+      "str": "Tổng thể lực đã dùng",
+      "index": 967,
+      "id": "RANK_0_8"
+    },
+    {
+      "str": "Thể lực đã dùng trong sự kiện",
+      "index": 968,
+      "id": "RANK_0_9"
+    },
+    {
+      "str": "Tham số không hợp lệ hoặc bị trống",
+      "index": 969,
+      "id": "REG_TIPS1"
+    },
+    {
+      "str": "Hai lần nhập mật khẩu không khớp",
+      "index": 970,
+      "id": "REG_TIPS2"
+    },
+    {
+      "str": "Mật khẩu sai",
+      "index": 971,
+      "id": "REG_TIPS_PSERR"
+    },
+    {
+      "str": "Mật khẩu cũ sai",
+      "index": 972,
+      "id": "REG_TIPS_OLDPSERR"
+    },
+    {
+      "str": "Tài khoản đã tồn tại",
+      "index": 973,
+      "id": "REG_TIPS_USEREXITING"
+    },
+    {
+      "str": "Tài khoản không tồn tại",
+      "index": 974,
+      "id": "REG_TIPS_NOUSER"
+    },
+    {
+      "str": "Lỗi khác",
+      "index": 975,
+      "id": "REG_TIPS_OTHERERR"
+    },
+    {
+      "str": "Đăng ký thành công",
+      "index": 976,
+      "id": "REG_TIPS_SUCCESS"
+    },
+    {
+      "str": "Đổi mật khẩu thành công",
+      "index": 977,
+      "id": "REG_TIPS_PWMODIFYSUCCESS"
+    },
+    {
+      "str": "Mật khẩu phải có ít nhất 6 ký tự.",
+      "index": 978,
+      "id": "REG_TIPS_PWD_SHORT"
+    },
+    {
+      "str": "Đang tải thỏa thuận người dùng...",
+      "index": 979,
+      "id": "LOGIN_LOAD_AGREEMENTCONTENT"
+    },
+    {
+      "str": "Cấp kỹ năng trang phục không thể cao hơn cấp Anh Hùng",
+      "index": 980,
+      "id": "SKINSKILLERR_LEVEL"
+    },
+    {
+      "str": "Đã đổi trang phục Anh Hùng",
+      "index": 981,
+      "id": "SKIN_CHANGED"
+    },
+    {
+      "str": "+%d",
+      "index": 982,
+      "id": "PET_SKIN_LV"
+    },
+    {
+      "str": "Độ chính xác của trang phục",
+      "index": 983,
+      "id": "PET_SKIN_ACCURACY_ADD"
+    },
+    {
+      "str": "Sức mạnh của trang phục",
+      "index": 984,
+      "id": "PET_SKIN_ATKCURE_ADD"
+    },
+    {
+      "str": "Mở khi Triệu Hồi Sư đạt cấp %d",
+      "index": 985,
+      "id": "PET_SKIN_OPEN_LV"
+    },
+    {
+      "str": "Cấp Triệu Hồi Sư chưa đạt yêu cầu",
+      "index": 986,
+      "id": "ERROR_SKIN_LV_LIMIT"
+    },
+    {
+      "str": "Không đủ đá linh hồn\\nBạn có muốn đến nơi nhận không?",
+      "index": 987,
+      "id": "ERROR_SHARD_THEN_GAIN"
+    },
+    {
+      "str": "Bạn có chắc muốn kích hoạt trang phục này không?",
+      "index": 988,
+      "id": "PET_BUY_SKIN_TIPS"
+    },
+    {
+      "str": "%s đã trở thành Đội Trưởng",
+      "index": 989,
+      "id": "CAPTAIN_CHANGE"
+    },
+    {
+      "str": "Cần dùng đá linh hồn [^q=6^d=20,20][^] và vàng [^q=11^d=20,20][^], bạn có muốn tiếp tục không?\\n[^f=simhei_18](Không nhắc lại)[^]",
+      "index": 990,
+      "id": "SKIN_NOTICE"
+    },
+    {
+      "str": "Đá Linh Hồn Vạn Năng",
+      "index": 991,
+      "id": "TOKEN_0"
+    },
+    {
+      "str": "Có thể thay thế bất kỳ đá linh hồn nào để triệu hồi hoặc tăng sao",
+      "index": 992,
+      "id": "TOKEN_DESC0"
+    },
+    {
+      "str": "Thứ hạng của mục tiêu đã thay đổi, không thể khiêu chiến",
+      "index": 993,
+      "id": "ERROR_PVP_TARGET_RANK"
+    },
+    {
+      "str": "Bạn có chắc muốn khóa không?",
+      "index": 994,
+      "id": "ERROR_ISLOCKROLE"
+    },
+    {
+      "str": "Bạn có chắc muốn cấm chat không?",
+      "index": 995,
+      "id": "ERROR_ISNOSPEAKING"
+    },
+    {
+      "str": "Xem trước trang bị",
+      "index": 996,
+      "id": "TIPS_PETTRAIN_PREVIEW_EQUIP"
+    },
+    {
+      "str": "Xem trước tăng sao",
+      "index": 997,
+      "id": "TIPS_PETTRAIN_PREVIEW_STAR"
+    },
+    {
+      "str": "Không thể cao hơn cấp Triệu Hồi Sư",
+      "index": 998,
+      "id": "ERROR_COMBO_OVERPLAYERLV"
+    },
+    {
+      "str": "Kỹ năng hỗ trợ đã đạt giới hạn cấp hiện tại",
+      "index": 999,
+      "id": "ERROR_COMBO_SKLV"
+    },
+    {
+      "str": "Chưa đến giờ nhận phần thưởng~",
+      "index": 1000,
+      "id": "ONLINETIME_NOT_ENOUGH"
+    },
+    {
+      "str": "Bạn chưa thể làm vậy",
+      "index": 1001,
+      "id": "ERROR_COMBO_INVALID"
+    },
+    {
+      "str": "Phó bản chưa mở!~",
+      "index": 1002,
+      "id": "COPYISNOTOPEN"
+    },
+    {
+      "str": "Hiện chưa có bạn bè\\nBạn có thể tìm bạn bè và gửi lời mời.",
+      "index": 1003,
+      "id": "NOFRIEND"
+    },
+    {
+      "str": "Hiện chưa có lời mời kết bạn",
+      "index": 1004,
+      "id": "NOFRIENDREQUEST"
+    },
+    {
+      "str": "0",
+      "index": 1005,
+      "id": "LANGUAGETYPE"
+    },
+    {
+      "str": "Vạn",
+      "index": 1006,
+      "id": "GOLDNUMBER1"
+    },
+    {
+      "str": "Trăm triệu",
+      "index": 1007,
+      "id": "GOLDNUMBER2"
+    },
+    {
+      "str": "Nghìn tỷ",
+      "index": 1008,
+      "id": "GOLDNUMBER3"
+    },
+    {
+      "str": "Anh Hùng đã đạt số sao tối đa.\\nCó thể nâng cấp trang phục để tăng thuộc tính tương ứng.",
+      "index": 1009,
+      "id": "PET_MAX_STARS"
+    },
+    {
+      "str": "Đã đạt giới hạn số lượng",
+      "index": 1010,
+      "id": "ITEM_FULL"
+    },
+    {
+      "str": "Thời lượng",
+      "index": 1011,
+      "id": "PROTECT_TIME"
+    },
+    {
+      "str": "[^c=aaafd7FF]Thời lượng +%.2fs[^]",
+      "index": 1012,
+      "id": "PET_SKILL_DESC_PROTECT_TIME_ADD"
+    },
+    {
+      "str": "Hãy kích hoạt tiềm năng trước khi lưu",
+      "index": 1013,
+      "id": "ERROR_POTENTIAL"
+    },
+    {
+      "str": "Mở khóa tiềm năng khi đạt phẩm bậc %s",
+      "index": 1014,
+      "id": "POTENTIAL_UNLOCK"
+    },
+    {
+      "str": "Chạm để mở khóa tiềm năng",
+      "index": 1015,
+      "id": "POTENTIAL_LOCK"
+    },
+    {
+      "str": "%s +%d",
+      "index": 1016,
+      "id": "POTENTIAL_ATTRIB_VALUE"
+    },
+    {
+      "str": "Phạm vi tiềm năng: %d ~ %d",
+      "index": 1017,
+      "id": "POTENTIAL_ATTRIB_RANGE"
+    },
+    {
+      "str": "Tiềm năng: %s +%d/%d",
+      "index": 1018,
+      "id": "POTENTIAL_ATTRIB_VALUE_RANGE"
+    },
+    {
+      "str": "Số lượt còn lại dùng vàng (%d/%d)",
+      "index": 1019,
+      "id": "POTENTIAL_COST_DES0"
+    },
+    {
+      "str": "Lượt giảm nửa giá hôm nay (%d/%d)",
+      "index": 1020,
+      "id": "POTENTIAL_COST_DES1"
+    },
+    {
+      "str": "Điểm may mắn %+.2f%%",
+      "index": 1021,
+      "id": "POTENTIAL_COST_DES2"
+    },
+    {
+      "str": "[^v=2]Bạn có muốn lưu thuộc tính mới không?[^][^i=/data/script/local/head/head_06.png^s=2,2,250,250^d=110,110]",
+      "index": 1022,
+      "id": "POTENTIAL_ENTER"
+    },
+    {
+      "str": "[^f=simhei_18s^c=1AEDF2AF]Thuộc tính và phạm vi có thể kích hoạt[^]",
+      "index": 1023,
+      "id": "POTENTIAL_PROMPT_DES0"
+    },
+    {
+      "str": "[^f=simhei_18s^c=FE87FEFF]Thuộc tính và phạm vi có thể kích hoạt[^]",
+      "index": 1024,
+      "id": "POTENTIAL_PROMPT_DES1"
+    },
+    {
+      "str": "[^f=simhei_18s^c=C94F13FF]Thuộc tính và phạm vi có thể kích hoạt[^]",
+      "index": 1025,
+      "id": "POTENTIAL_PROMPT_DES2"
+    },
+    {
+      "str": "%-20s%-5d~%5d",
+      "index": 1026,
+      "id": "POTENTIAL_PROMPT_LINE"
+    },
+    {
+      "str": "Phẩm bậc Anh Hùng chưa đủ để kích hoạt tiềm năng này",
+      "index": 1027,
+      "id": "ERROR_PET_RARE"
+    },
+    {
+      "str": "——Hướng dẫn tiềm năng——\\n\\n[^a=0]1. Đạt phẩm bậc yêu cầu để [^c=fe87feff]mở khóa tiềm năng[^]; thuộc tính từ các tiềm năng có thể [^c=fe87feff]cộng dồn[^][^]\\n[^a=0]2. Chạm [^c=fe87feff]Mở khóa tiềm năng[^] để nhận ngẫu nhiên một thuộc tính ban đầu có giá trị [^c=fe87feff]1[^][^] \\n[^a=0]3. Chạm nút [^c=fe87feff]Kích hoạt[^] để nhận ngẫu nhiên một thuộc tính; phải [^c=fe87feff]lưu[^] thì thuộc tính mới có hiệu lực[^]\\n[^a=0]4. Nhấn giữ ô tiềm năng để xem thuộc tính và phạm vi[^]\\n[^a=0]5. Năm [^c=fe87feff]lượt[^] kích hoạt đầu mỗi ngày có giá nửa; hết lượt nửa giá sẽ hiển thị điểm may mắn[^]\\n[^a=0]6. Điểm may mắn càng cao, cơ hội nhận tiềm năng tốt càng lớn[^]\\n[^a=0]7. Phẩm bậc Anh Hùng ảnh hưởng đến giá trị trong phạm vi tiềm năng[^]",
+      "index": 1028,
+      "id": "DLGPOTIAL_HELP"
+    },
+    {
+      "str": "Lưu thành công",
+      "index": 1029,
+      "id": "ERROR_HEROPRAY"
+    },
+    {
+      "str": "Ghép",
+      "index": 1030,
+      "id": "ITEM_COMBINE_DIRECT"
+    },
+    {
+      "str": "VIP%d",
+      "index": 1031,
+      "id": "MARKETING_BUY_VIP"
+    },
+    {
+      "str": "Đạt mức chi tiêu cá nhân để nhận thưởng\\nHãy nhận thưởng kịp thời!",
+      "index": 1032,
+      "id": "MARKETING_FUND_PLAYER_STR1"
+    },
+    {
+      "str": "Số tiền đã mua:",
+      "index": 1033,
+      "id": "MARKETING_FUND_PLAYER_STR2"
+    },
+    {
+      "str": "Chi tiêu đạt %d để nhận phần thưởng sau",
+      "index": 1034,
+      "id": "MARKETING_FUND_PLAYER_STR3"
+    },
+    {
+      "str": "Chi tiêu đạt %d để nhận phần thưởng hằng ngày tốt hơn",
+      "index": 1035,
+      "id": "MARKETING_FUND_PLAYER_STR4"
+    },
+    {
+      "str": "Đạt số lượt mua toàn máy chủ để người tham gia nhận thưởng\\nMua càng sớm càng có lợi!",
+      "index": 1036,
+      "id": "MARKETING_FUND_SERVER_STR1"
+    },
+    {
+      "str": "Số lượt mua:",
+      "index": 1037,
+      "id": "MARKETING_FUND_SERVER_STR2"
+    },
+    {
+      "str": "Đạt %d lượt mua để nhận phần thưởng sau",
+      "index": 1038,
+      "id": "MARKETING_FUND_SERVER_STR3"
+    },
+    {
+      "str": "Đạt %d lượt mua để nhận phần thưởng hằng ngày tốt hơn",
+      "index": 1039,
+      "id": "MARKETING_FUND_SERVER_STR4"
+    },
+    {
+      "str": "Cấp VIP chưa đủ",
+      "index": 1040,
+      "id": "ERROR_VIP"
+    },
+    {
+      "str": "Sự kiện đã kết thúc",
+      "index": 1041,
+      "id": "ERROR_TIME"
+    },
+    {
+      "str": "Vàng: %s",
+      "index": 1042,
+      "id": "CAMPSITE_GOLD_DESC"
+    },
+    {
+      "str": "Vàng: %s (đầy)",
+      "index": 1043,
+      "id": "CAMPSITE_FULL_GOLD_DESC"
+    },
+    {
+      "str": "(đầy)",
+      "index": 1044,
+      "id": "CAMPSITE_FULL_GUILDEXP_DESC"
+    },
+    {
+      "str": "Hôm nay đã dùng hết số lượt mua",
+      "index": 1045,
+      "id": "ERROR_MAX_GUILD_BUFF"
+    }
+  ]
+}
