@@ -161,7 +161,14 @@ async def run(bind: str, port: int, timeout: float,
     finally:
         server.close()
         await server.wait_closed()
-    return 0 if outcome["guard_reply_sent"] else 2
+    # A one-shot diagnostic often ends because the IPA rejects a synthetic
+    # reply and closes its socket. That is a protocol result, not a probe
+    # execution failure. Keep the caller's interactive shell alive when it
+    # uses `set -e`; report protocol progress in stdout instead of the exit
+    # status. Bind/setup errors still raise and exit nonzero.
+    result = "GUARD_REPLY_SENT" if outcome["guard_reply_sent"] else "INCOMPLETE"
+    print(f"PROBE_RESULT={result}", flush=True)
+    return 0
 
 
 def main() -> None:
