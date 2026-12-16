@@ -14,7 +14,7 @@ fi
 SOURCE=$(realpath "$1")
 OUT_DIR=$(realpath -m "${2:-/root/tk-apk-retarget}")
 EXPECTED_SHA256=FEE1A45BE4EE44A855F160371919258BA2AB7FADE269E4DEB5B9ABBE52D6B6A1
-SERVER_LIST_URL=http://103.232.122.74/game_api/server_list
+SERVER_LIST_URL=http://103.232.122.74/server_apk.xml
 SIGN_DIR=/root/.tk-apk-signing
 KEYSTORE="$SIGN_DIR/tk-client-upload.jks"
 PASSWORD_FILE="$SIGN_DIR/keystore.pass"
@@ -42,13 +42,17 @@ fi
 SERVER_XML=$(mktemp)
 trap 'rm -f "$SERVER_XML"' EXIT
 curl -fsS --max-time 10 -H 'Host: 103.232.122.74' \
-  http://127.0.0.1/game_api/server_list -o "$SERVER_XML"
+  http://127.0.0.1/server_apk.xml -o "$SERVER_XML"
 grep -Fq '103.232.122.74' "$SERVER_XML" || {
   echo 'Local game server-list endpoint does not advertise this VPS IP.' >&2
   exit 1
 }
 grep -Fq 'port="8902"' "$SERVER_XML" || {
   echo 'Local game server-list endpoint does not advertise gateway port 8902.' >&2
+  exit 1
+}
+grep -Fq 'name="demecia"' "$SERVER_XML" || {
+  echo 'Local server list does not advertise the expected demecia server.' >&2
   exit 1
 }
 

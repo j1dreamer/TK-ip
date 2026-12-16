@@ -3,7 +3,7 @@
 The current workspace APK (`lol truyền kỳ update_btd.apk`, SHA-256
 `FEE1A45BE4EE44A855F160371919258BA2AB7FADE269E4DEB5B9ABBE52D6B6A1`) uses
 `assets/thinclient.xml` to fetch its game server list. The retarget tool changes
-that URL to `http://103.232.122.74/game_api/server_list`; it does not change
+that URL to `http://103.232.122.74/server_apk.xml`; it does not change
 other bundled SDK endpoints.
 
 ## Copy the APK to the VPS
