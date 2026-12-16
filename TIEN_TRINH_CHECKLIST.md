@@ -1,26 +1,22 @@
 # Tiến trình
 
-**Mục tiêu:** IPA vào sảnh và chơi PvE qua server Linux.
+**Mục tiêu:** IPA vào game bằng tài khoản riêng; hiển thị tên tướng đúng; xử lý vùng Dynamic Island khi có mã nguồn iOS thật.
 
 ## ● Đã làm
 
-- IPA tải tài nguyên và hiện `Vietnam-demecia`.
-- IPA kết nối tới `8902`; gateway chuyển yêu cầu đăng nhập tới manager.
-- Đã khôi phục giới hạn gateway `10000`; Wine core chạy lại và các cổng `8400`, `8902` đang nghe.
-- Log live xác nhận manager gọi `P_LOGINSERVER_CHECKACCOUNT2` khi đăng nhập.
-- VPS xác nhận view và hai procedure truy vấn được sau khi sửa; IPA chuyển từ lỗi SQL sang báo sai tài khoản/mật khẩu.
-- IdentityService live chạy qua Unix socket; Caddy đã route handoff tới service này.
-- Tài khoản `admin` không có trong `hp_account_head.t_mall_account` live (`rows_found=0`).
+- IPA tải tài nguyên và hiện server `Vietnam-demecia`.
+- Đăng ký và đăng nhập đã đi qua IdentityService tới database game.
+- Tìm ra nguyên nhân tên tướng `???`: patch `2.4.52` ghi tên Trung vào `/config/job.xml`, còn font trong IPA không có glyph CJK.
+- Đã tạo patch `2.4.63` thay tên Trung bằng tên trong IPA gốc; không cần build lại IPA.
 
-## ◐ Đang xử lí
+## ◐ Đang làm
 
-- IPA tạo `/loginproxy/auth.php` từ URL `ucloginproxy`; route HTTP IP này vẫn đi qua nginx backend cũ, không phải IdentityService.
-- Đã sửa helper Caddy để chuyển cả auth và handoff HTTP IP về IdentityService live.
+- Đưa patch `2.4.63` vào patch store của VPS và thêm entry vào `/patch/patch.xml`.
+- Khởi động lại IPA để kiểm tra tên ở đội trưởng, rương và màn ải.
 
 ## ○ Chưa làm
 
-- Deploy route auth HTTP IP; xác nhận đăng ký tạo dòng trong MariaDB live và đăng nhập IPA.
-- Xác minh tạo nhân vật, vào sảnh và chơi PvE.
-- Hoàn thiện backend game native Linux; hiện game core vẫn chạy bằng Wine.
+- Chưa thêm viền đen/thu nhỏ vùng game cho Dynamic Island. IPA hiện có là binary; `ios-port/ios-app` chỉ là prototype, không có mã nguồn giao diện/engine của game để sửa vùng vẽ và tọa độ chạm.
+- Chưa xác nhận hoàn tất PvE trên server.
 
-**Trạng thái:** IPA tới được login flow; cần đồng bộ IdentityService với database live trước khi xác minh gameplay.
+**Tiếp theo:** xác định mount/path của `backend-game_http-1`, deploy patch và cập nhật manifest.
