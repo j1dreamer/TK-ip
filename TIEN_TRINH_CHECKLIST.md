@@ -12,18 +12,18 @@
 - `OnNetEventConnect` gửi bản tin ID `1` dài 196 byte; 4 byte transport header khớp chênh lệch `200 - 196`.
 - Đã xác định cả hai từ 16-bit trong capture là ciphertext; transform đổi 198 byte đầu và để nguyên 2 byte cuối.
 - Capture mới giải mã thành công: ID `1`, dài 196 byte, control `0x524a`, sequence `1`, đúng một ứng viên; payload không được ghi.
+- Đã chuẩn bị probe một kết nối để kiểm tra client có gửi guard `0x26` sau phản hồi giả lập hay không.
 
 ## ◐ Đang xử lí
 
-- Phục hồi phản hồi đăng nhập phía server để IPA gửi tiếp guard ID `0x26`; schema/giá trị hợp lệ chưa đủ căn cứ.
-- Implement listener Linux giữ state kết nối và trả đúng phản hồi đã xác minh; hiện capture listener vẫn đóng socket.
+- Chạy probe trên VPS và xem IPA có đi tiếp sau gói ID `0x01` và phản hồi guard giả lập không.
+- Xác minh state mã hóa khi server trả gói; các phản hồi hiện tại chỉ là ứng viên kiểm tra, chưa được IPA xác nhận.
 - HTTP công khai được chấp nhận tạm thời theo yêu cầu; `sid` có thể lộ mật khẩu.
 
 ## ○ Chưa làm
 
-- VPS hiện không có gateway Linux nghe cổng `8902`; capture listener đóng kết nối và game sẽ timeout.
-- Viết native gateway sau khi giải mã được gói đầu và các phản hồi bắt buộc: bắt tay, đăng nhập, sảnh, dữ liệu người chơi, PvE.
+- Viết gateway Linux thật sau khi xác minh handshake: đăng nhập, guard, sảnh, dữ liệu người chơi và PvE.
 - Tương thích guard: IPA gửi ID `0x26`/20 byte; binary server cũ đăng ký ID `0x27` và đọc vượt kích thước đó.
 - Build, ký và cài IPA mới; xác minh bằng capture tới cổng game.
 
-**Trạng thái:** chưa có IPA chơi được; gateway Linux `8902` chưa có. Gói đầu đã giải mã được; bước chặn hiện tại là dựng phản hồi server và guard đúng giao thức IPA trước khi gửi bootstrap.
+**Trạng thái:** IPA chưa vào game. Gói đầu đã giải mã được; bước kế tiếp là chạy probe một lần trên VPS. Probe không xác thực tài khoản và không phải server chơi game.

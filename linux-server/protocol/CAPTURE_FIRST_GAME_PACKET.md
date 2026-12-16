@@ -3,8 +3,8 @@
 `tcp_capture_first_frame.py` is a one-connection diagnostic listener. It is
 not a game gateway and deliberately closes the connection after the client
 goes idle. It prints framing metadata and uses the IPA v14 transport tables to
-try decoding the first message with zero-initialized connection state. It only
-prints the decoded message ID and length, never packet or login bytes.
+infer the first packet's effective transform keys. It only prints decoded
+metadata, never packet or login bytes.
 
 On the VPS, after updating `/opt/loltk/linux-server` from this repository and
 confirming port 8902 is free:
@@ -33,5 +33,30 @@ should report `DECODE_STATUS=OK_WITH_INFERRED_KEYS`, message ID `0x0001`, and
 length `196`. The latest VPS capture did so with control `0x524a`, sequence
 `1`, and one candidate. This verifies decoding of the first client packet
 only. The listener still closes the socket, so it is not a gateway and cannot
-make the IPA log in. Do not try guessed server replies; the next step is to
-trace and implement the IPA login-event/guard response safely.
+make the IPA log in.
+
+## One-connection login/guard probe
+
+`tcp_login_handshake_probe.py` is a temporary protocol probe, not a playable
+gateway. It accepts one connection, checks the first packet, sends a minimal
+zero-filled server ID-1 event, and replies to a structurally valid client
+ID-0x26 guard request with a zero-filled ID-0x26 packet. It has no database
+connection, does not authenticate an account, and does not log packet fields.
+The ID-1 and guard replies are synthetic candidates whose acceptance is not
+known. The probe is useful only to find out whether the IPA advances to another
+client message after those replies.
+
+After updating `/opt/loltk/linux-server` and confirming that no process owns
+port 8902, run:
+
+```sh
+cd /opt/loltk/linux-server
+python3 protocol/tcp_login_handshake_probe.py --port 8902 --timeout 120
+```
+
+While it says `PROBE_LISTENING`, open the IPA and attempt one login. Copy only
+the `CLIENT_*`, `SENT_SYNTHETIC_*`, and timeout/close status lines. Do not copy
+payload bytes or account credentials. Then stop the probe with Ctrl+C if it is
+still waiting. A decoded first packet or guard exchange does not mean login
+succeeded; a real Linux gateway still needs verified authentication, player
+bootstrap, and PvE handling.
