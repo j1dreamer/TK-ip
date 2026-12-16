@@ -27,6 +27,7 @@
 - Lấy phản hồi ID `0x01` thật từ gateway/manager; hiện 8902 chưa có game server native.
 - Đọc log ứng dụng trong `/var/log/ttyx-wine` và xác minh nhánh từ chối đăng nhập; `journalctl` không có log mới.
 - VPS xác nhận manager `max_online=6000`; hai file gateway/core có `sgw-max-user-count=REPLACE_ME`, còn cấu hình gốc đặt `10000`.
+- Disassembly xác nhận gateway đọc khóa này dạng số; nhánh thiếu/không hợp lệ giữ giới hạn ở `0` rồi khởi tạo bảng capacity với `0` slot. Đây là nguyên nhân rất có khả năng gây báo đầy; cần xác nhận bằng lần đăng nhập sau khi sửa.
 - Log manager ghi thiếu `weeklyrank.xml` và đường dẫn script Windows không nhận; cần đánh giá sau khi sửa giới hạn gateway.
 - Dựng game gateway Linux chạy lâu dài; cổng `8902` hiện chưa có server game native.
 - Xác minh transport và luồng đăng nhập bằng phản hồi thật, không dùng gói giả lập.
