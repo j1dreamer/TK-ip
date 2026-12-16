@@ -13,8 +13,9 @@
 - Đã xác định cả hai từ 16-bit trong capture là ciphertext; transform đổi 198 byte đầu và để nguyên 2 byte cuối.
 - Capture mới giải mã thành công: ID `1`, dài 196 byte, control `0x524a`, sequence `1`, đúng một ứng viên; payload không được ghi.
 - Trace tĩnh gateway gốc: ID `0x01` phải đúng 196 byte; gateway chuyển đăng nhập thành ID `0x02`/208 byte gửi manager.
-- Probe gửi ID `0x01` toàn byte 0 với transport chưa xác minh; IPA đóng socket sau phản hồi giả.
-- `Session stopped` là tiến trình probe một lần kết thúc bình thường, không phải VPS/SSH bị tắt.
+- Probe mới xác nhận IPA vào được listener `8902`, gửi ID `0x01` dài 196 byte; probe gửi gói giả rồi IPA đóng socket.
+- `Session stopped` là probe một lần kết thúc sau khi client đóng socket; không phải VPS/SSH bị tắt.
+- Lần chạy dùng commit cũ `6b17240`; commit hiện tại đã đổi kết quả giao thức chưa hoàn tất thành exit code 0, nhưng probe vẫn kết thúc sau một client.
 - IPA chỉ gửi guard `0x26` khi cờ nội bộ `+0x33f8` khác 0; nếu cờ bằng 0, client đi nhánh khác.
 - Chưa biết IPA đóng vì transform, sequence hay nội dung event; cần phản hồi thật từ backend.
 

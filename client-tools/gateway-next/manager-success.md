@@ -65,4 +65,4 @@ These instructions show player-data processing and follow-on task scheduling. Th
 
 ## Next static targets
 
-To continue, resolve callees `0x402dc0`, `0x4527c0`, and `0x452280`, and trace the producer/consumer of the session record passed from `0x4a2d00`. Then inspect the manager/gateway connection send path and correlate any constructed message ID with its RTTI/registration and receiving handler. Runtime or capture evidence is still needed to call the resulting exchange a successful client login.
+The call sites for `0x452280` and `0x4527c0` are now mapped to record and gameplay-input processing; see [manager-next.md](manager-next.md). The next static step is to identify the destination/protocol layer behind `0x4a5ff0` and trace how the `0x04` login-success and bootstrap messages are routed to the IPA session. Runtime or capture evidence is still needed to call the resulting exchange a successful client login.

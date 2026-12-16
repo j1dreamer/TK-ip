@@ -18,15 +18,34 @@ This function obtains a record using `0x464d90`, initializes a local message obj
 
 This function also initializes a local message object, this time at `[ebp-0x7a4]`, and writes `0x7b` at its start. Its later call to `0x442730` likewise passes length `0x738` and that object address. The two routines therefore construct same-ID, same-sized messages, with distinct source data/control flow.
 
+### Direct callers and `0x4a2d00` context
+
+A direct-call scan of the manager `.text` section found these call sites:
+
+| Target | Direct call sites |
+|---|---|
+| `0x452280` | `0x449d35`, `0x4a2ed7`, `0x4a6807` |
+| `0x4527c0` | `0x449daa`, `0x4a2e6b`, `0x4a6898` |
+
+The pair at `0x4a2ed7` / `0x4a2e6b` is inside task `0x4a2d00`, queued by `0x4a2a90`. That task walks 64-byte records, resolves a session for each record, and chooses one of the two `0x7b` builders based on a record flag. Records that do not take either builder path are passed to task `0x4a2fc0`, which formats a diagnostic string and submits it to `0x402dc0`.
+
+The other four callers are in two separate routines. `0x449b50` dispatches on the first byte of an input record and calls `0x452280` in one case. Routine `0x4a6680` branches on a byte at input offset `+0x14`; its `0x2d` and `0x33` cases call `0x452280` and `0x4527c0` after parsing the input. The meanings of those command cases are not recovered. These call sites place the `0x7b` builders in record and gameplay-input processing; they do not identify the receiver or any login-success response.
+
 ### Send wrapper `0x442730`
 
 `0x442730` forwards its two arguments and fixed transport parameters to `0x4a5ff0` through an object rooted at `0x3f82d98`. This supports that the buffers are handed to a network-send path. The destination semantics and protocol layer are not resolved by this wrapper alone.
 
+### Session routing in `0x4a5ff0`
+
+`0x4a5ff0` resolves a session using argument `+0x10` and drops the send when no session is found or its state byte at `+0x37` is zero. With argument `+0x14 == 0`, it sends the supplied buffer and length through the session connection's vtable slot `+0x34`. With a nonzero `+0x14`, it builds a route envelope and calls the manager's network dispatch slot at `0x4dc2e8`.
+
+The manager wrapper `0x442730` supplies session fields at `+0x3ac0` and `+0x3ac8`, flag `1`, and envelope ID `0xdf`; its input buffer remains the inner message. The gateway registration inventory maps ID `0xdf`/223 to `GMS2C_COMMON`. This establishes the manager-to-gateway common-envelope route used by the `0x7b` builders. The downstream socket framing and client transport encryption are separate layers and are not decoded by this trace.
+
 ## Protocol conclusion
 
-The evidence supports an outbound message buffer whose first 16-bit word is `0x007b` and whose passed length is `0x738` bytes (1848 decimal), from each of `0x452280` and `0x4527c0`. This is **not** enough to call it a client-facing login-success response: the exact message class, destination, total-vs-payload length convention, and field layout are not established here. The large body is populated through additional routines and remains unmapped. No evidence in these target bodies links either routine to the post-player-load task `0x4a2a90`/`0x4a2d00`, and neither establishes the registered gateway message ID 391 (`GM2S_SELECT_PLAYER`).
+The evidence supports an outbound message buffer whose first 16-bit word is `0x007b` and whose passed length is `0x738` bytes (1848 decimal), from each of `0x452280` and `0x4527c0`. The inspected call sites use these builders in record or gameplay-input processing, not in the ID-`0x04` login-success constructor. This is insufficient to identify them as a client-facing login-success response: the exact message class, destination, total-vs-payload length convention, and field layout are not established here. The large body is populated through additional routines and remains unmapped. Neither constructor establishes the registered gateway message ID 391 (`GM2S_SELECT_PLAYER`).
 
-Accordingly, the next client response after player-data load remains unidentified. Do not add a protocol encoder based on ID `0x7b` alone. Continue by resolving callers of `0x452280`/`0x4527c0`, identifying the singleton/transport behind `0x4a5ff0`, and tracing `0x4a2d00` into those callers or a separate response constructor.
+Accordingly, the next client response after player-data load remains unidentified. Do not add a protocol encoder based on ID `0x7b` alone. Continue by identifying the destination and protocol layer behind `0x4a5ff0`, then trace how the manager's `0x04` login-success packet and bootstrap packets reach the IPA session.
 
 ## Reproduction notes
 
