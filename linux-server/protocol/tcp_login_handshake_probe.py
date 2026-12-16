@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import struct
+import sys
+from pathlib import Path
 
 try:
     from .ios_v14 import decode_guard_password_request, decode_login_event
@@ -22,13 +24,14 @@ try:
     )
     from .transport import read_message, write_message
 except ImportError:  # direct execution from protocol/ on the VPS
-    from ios_v14 import decode_guard_password_request, decode_login_event
-    from ipa_v14_transport import (
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from protocol.ios_v14 import decode_guard_password_request, decode_login_event
+    from protocol.ipa_v14_transport import (
         decode_client_message,
         decode_first_message,
         encode_server_message,
     )
-    from transport import read_message, write_message
+    from protocol.transport import read_message, write_message
 
 
 LOGIN_EVENT_ID = 0x0001

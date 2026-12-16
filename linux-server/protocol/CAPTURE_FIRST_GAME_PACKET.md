@@ -51,7 +51,7 @@ port 8902, run:
 
 ```sh
 cd /opt/loltk/linux-server
-python3 protocol/tcp_login_handshake_probe.py --port 8902 --timeout 120
+python3 -m protocol.tcp_login_handshake_probe --port 8902 --timeout 120
 ```
 
 While it says `PROBE_LISTENING`, open the IPA and attempt one login. Copy only
