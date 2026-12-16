@@ -11,13 +11,31 @@ The legacy `login_query_a4399.php` validates `sid` with the external 4399
 service. That does not match direct username/password accounts. The Linux
 identity service instead validates `userId` and `sid` against the legacy MySQL
 login procedure and emits the response shape expected by the IPA. Registration
-uses `P_CREATE_ACCOUNT`, serializes concurrent requests through a MySQL named
-lock, and confirms the stored password digest before returning success.
+mirrors the recovered account insert, serializes concurrent requests through a
+MySQL named lock, and confirms the stored password digest before returning
+success.
 
-## Private service
+## Database modes
 
-Install this repository under `/opt/loltk/linux-server` and install PyMySQL
-for the system Python (`apt-get install python3-pymysql` on Ubuntu). Create
+The container mode below is for isolated recovery checks only. The Wine game
+manager reads the host MariaDB database; an account stored only in
+`tk-mysql55-case-check` cannot authenticate to that game server.
+
+For IPA play, install this repository under `/opt/loltk/linux-server`, install
+PyMySQL for the system Python (`apt-get install python3-pymysql` on Ubuntu),
+and run `sh deploy/switch-identity-handoff-to-game-db.sh` as root. The helper
+creates a least-privilege MariaDB user, stores its generated credential in a
+root-only option file, points IdentityService at the host game database through
+its local Unix socket, and routes both auth and handoff requests through the
+same service. It backs up
+the previous identity environment first.
+
+The live service registers in `hp_account_head.t_mall_account` and verifies
+through `hp_game_head.P_LOGINSERVER_CHECKACCOUNT2`, the same database used by
+the Wine game manager. Registration mirrors the recovered `P_CREATE_ACCOUNT`
+insert body, avoiding dependence on its old DEFINER account.
+
+To run the isolated compatibility-check mode instead, create
 `/etc/loltk/identity.env` with mode `0600`:
 
 ```ini
@@ -64,10 +82,9 @@ remains available. Registration continues to use the public HTTPS auth route
 and the same MySQL database.
 This route does not implement the native game gateway on port `8902`, player
 bootstrap, battle, lobby, or PvE services.
-This is a compatibility-test service without production rate limiting or
-account recovery. Do not treat it as the finished public identity service. The
-MySQL source must be the intended account database; the isolated recovery copy
-is for compatibility checks only.
+This compatibility service has no production rate limiting or account
+recovery. The isolated recovery copy is only for checks, never the IPA's live
+account store.
 
 Request logging must stay disabled for these endpoints because the IPA sends
 the password in the `sid` query parameter. Do not enable Caddy access logs,

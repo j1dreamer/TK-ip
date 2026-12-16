@@ -3,12 +3,15 @@
 Use this for the operator-requested temporary setup. Static IPA analysis
 indicates that the handoff downloader accepts `http://` but not `https://`. Its
 query parameter `sid` may contain the account password, so public HTTP can
-expose credentials on the network. Account registration/login remains on the
-existing HTTPS `/auth.php` route.
+expose credentials on the network. Route HTTPS registration and the HTTP
+handoff through the same IdentityService and live game database; the isolated
+`tk-mysql55-case-check` clone is only for compatibility checks.
 
 This setup routes the public IP's handoff requests to IdentityService on
-`127.0.0.1:8444`, and serves an updated single-server XML. It does **not** add a
-game gateway; port `8902` must still have a compatible native Linux service.
+`127.0.0.1:8444`, and serves an updated single-server XML. The helper
+`switch-identity-handoff-to-game-db.sh` configures registration and handoff to
+use the host MariaDB read by the Wine game manager. This does **not** add a game
+gateway; port `8902` still needs a compatible server.
 
 ## Update source on the VPS
 
@@ -40,7 +43,8 @@ sh deploy/enable-public-http-handoff-caddy.sh
 
 The helper backs up `/etc/caddy/loltk.caddy`, adds the static server-list route
 and HTTP handoff proxy, validates Caddy, then reloads it. The route does not log
-query strings.
+query strings. `enable-identity-handoff-caddy.sh` routes the HTTPS auth phase
+to the same IdentityService.
 
 After a native gateway is listening on `8902`, the IPA can be retested. Until
 then, handoff may succeed but the game connection will still fail.

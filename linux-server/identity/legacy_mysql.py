@@ -16,10 +16,10 @@ class LegacyMySQLLoginStore:
         self._connect = connection_factory
 
     def register(self, username: str, password: str) -> bool:
-        """Create an account through the recovered procedure.
+        """Create an account with the same fields as the recovered procedure.
 
         A MySQL named lock serializes registrations made through this service.
-        The account is re-read after the procedure so success means the
+        The account is re-read after insertion so success means the
         expected password digest is actually present.
         """
         digest = hashlib.md5(password.encode('utf-8'), usedforsecurity=False).hexdigest()
@@ -42,11 +42,15 @@ class LegacyMySQLLoginStore:
                 if cursor.fetchone()[0]:
                     return False
 
+                # P_CREATE_ACCOUNT's recovered body only inserts these four
+                # fields. Use the equivalent statement directly so live
+                # deployments do not depend on a possibly missing legacy
+                # routine DEFINER account.
                 cursor.execute(
-                    'CALL hp_account_head.P_CREATE_ACCOUNT(%s, %s, %s)',
+                    'INSERT INTO hp_account_head.t_mall_account '
+                    '(ACCOUNT, PASSWORD, CREATETIME, GUARD_PWD) '
+                    'VALUES (%s, %s, NOW(), %s)',
                     (username, digest, ''))
-                while cursor.nextset():
-                    pass
 
                 cursor.execute(
                     'SELECT COUNT(*) FROM hp_account_head.t_mall_account '
