@@ -319,6 +319,24 @@ serializes dirty PvE/resource state and submits queue records through
 unverified. Do not equate receiving this response with a successful,
 persistent PvE completion.
 
+### Conditional guard request
+
+The IPA does not always send guard ID `0x26` after receiving the ID-`0x01`
+login event. `PlayerFullData::sendGuardPwd` first checks a byte at object
+offset `+0x33f8`; if it is zero, it returns false without creating the guard
+packet. `setOnlineClient` then takes a separate state/update path. If the byte
+is nonzero, the client builds four selected indices and sends ID `0x26`.
+The inspected `onClPlayerLogin` callback does not set this flag directly, and
+its source remains unresolved. Therefore the one-shot probe's expectation of
+an ID-`0x26` follow-up is conditional and cannot be treated as the next packet
+for every account/session.
+
+The all-zero ID-`0x01` reply used by the probe is still an unverified server
+message. `CLIENT_CLOSED_CONNECTION` only establishes that the IPA closed after
+that synthetic reply; it does not identify whether the transport transform,
+sequence, or event contents caused the close. A real backend response is
+needed to distinguish those cases.
+
 ## Guard mismatch
 
 The iOS request builder writes `0x26` into its 20-byte local message. The

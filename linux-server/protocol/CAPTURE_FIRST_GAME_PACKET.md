@@ -57,9 +57,13 @@ python3 -m protocol.tcp_login_handshake_probe --port 8902 --timeout 120
 While it says `PROBE_LISTENING`, open the IPA and attempt one login. Copy only
 the `CLIENT_*`, `SENT_SYNTHETIC_*`, and timeout/close status lines. Do not copy
 payload bytes or account credentials. Then stop the probe with Ctrl+C if it is
-still waiting. After one client connection the probe ends by design; `CLIENT_CLOSED_CONNECTION`
-means the IPA closed the socket after the synthetic response. It prints
+still waiting. After one client connection the probe ends by design.
+`CLIENT_CLOSED_CONNECTION` means the IPA closed that socket after the synthetic
+response; it does not mean the VPS or SSH service stopped. It prints
 `PROBE_RESULT=INCOMPLETE` and exits with status 0 for this expected diagnostic
-outcome, so a shell running with `set -e` stays open. A decoded first packet or
-guard exchange does not mean login succeeded; a real Linux gateway still needs
-verified authentication, player bootstrap, and PvE handling.
+outcome. If a remote terminal was started with only this command, its session
+will show as stopped when the one-shot process exits; that is normal process
+completion. A decoded first packet or guard exchange does not mean login
+succeeded. Also, ID `0x26` is a conditional follow-up: the IPA sends it only
+when its internal guard flag is set. A real backend response is needed to
+continue the handshake reliably.
