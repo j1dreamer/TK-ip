@@ -51,7 +51,7 @@
       <header class="topbar">
         <div>
           <p class="section-kicker">Bàn điều hành</p>
-          <h1>Người chơi</h1>
+          <h1 id="page-title">Người chơi</h1>
         </div>
         <div class="operator">
           <span class="operator-seal" aria-hidden="true">GM</span>
@@ -60,6 +60,12 @@
         </div>
       </header>
 
+      <nav class="gm-tabs" aria-label="Công cụ GM">
+        <button class="gm-tab is-active" type="button" data-view="players">Người chơi</button>
+        <button class="gm-tab" type="button" data-view="gift-codes">Mã vật phẩm</button>
+      </nav>
+
+      <div id="players-view">
       <section class="search-band" aria-labelledby="search-title">
         <div class="search-intro">
           <span class="search-glyph" aria-hidden="true">⌕</span>
@@ -70,8 +76,9 @@
         </div>
         <form id="search-form" class="search-form">
           <label class="visually-hidden" for="search-query">Tên, tài khoản hoặc ID</label>
-          <input id="search-query" name="q" minlength="2" maxlength="64" placeholder="Ví dụ: demecia hoặc 10001" required>
+          <input id="search-query" name="q" minlength="2" maxlength="64" placeholder="Để trống để xem toàn bộ; hoặc nhập tên, tài khoản, ID">
           <button class="button button-primary" type="submit">Tra cứu</button>
+          <button id="all-players-button" class="button button-quiet" type="button">Toàn bộ</button>
         </form>
       </section>
 
@@ -80,7 +87,7 @@
           <div class="panel-heading">
             <div>
               <p class="section-kicker">Danh sách</p>
-              <h2 id="results-title">Kết quả tìm kiếm</h2>
+            <h2 id="results-title">Toàn bộ tài khoản</h2>
             </div>
             <span id="result-count" class="result-count">—</span>
           </div>
@@ -91,7 +98,12 @@
               <span>Nhập ít nhất 2 ký tự để tìm người chơi.</span>
             </div>
           </div>
-          <p class="list-limit">Hiển thị tối đa 50 hồ sơ phù hợp.</p>
+          <div class="player-pagination">
+            <button id="players-prev" class="button button-quiet" type="button" disabled>Trước</button>
+            <span id="players-page">Trang 1</span>
+            <button id="players-next" class="button button-quiet" type="button" disabled>Tiếp</button>
+          </div>
+          <p id="players-total" class="list-limit">Đang tải danh sách tài khoản.</p>
         </section>
 
         <section id="profile-panel" class="profile-panel" aria-labelledby="profile-title">
@@ -102,6 +114,38 @@
           </div>
         </section>
       </div>
+      </div>
+
+      <section id="gift-codes-view" class="gift-view is-hidden" aria-labelledby="gift-title">
+        <div class="gift-intro">
+          <p class="section-kicker">Phát vật phẩm qua thư trong game</p>
+          <h2 id="gift-title">Tạo mã vật phẩm</h2>
+          <p>Mã được giới hạn lượt dùng và có thể đặt ngày hết hạn. Client hiện chưa xác nhận màn nhập mã đổi quà.</p>
+        </div>
+        <form id="gift-form" class="gift-form">
+          <label for="gift-item-id">Vật phẩm</label>
+          <select id="gift-item-id" name="item_id" required>
+            <option value="">Đang tải danh mục vật phẩm…</option>
+          </select>
+          <small>Danh mục tên Việt từ tài nguyên client; mã vẫn lưu ID vật phẩm.</small>
+          <label for="gift-quantity">Số lượng</label>
+          <input id="gift-quantity" name="quantity" type="number" min="1" max="32767" value="1" step="1" required>
+          <label for="gift-code-count">Số mã cần tạo</label>
+          <input id="gift-code-count" name="count" type="number" min="1" max="100" value="1" step="1" required>
+          <label for="gift-max-claims">Lượt dùng tối đa mỗi mã</label>
+          <input id="gift-max-claims" name="max_claims" type="number" min="1" max="1000000" value="1" step="1" required>
+          <label for="gift-expiry">Hết hạn sau (ngày; 0 = không hết hạn)</label>
+          <input id="gift-expiry" name="expires_in_days" type="number" min="0" max="3650" value="0" step="1" required>
+          <button class="button button-primary" type="submit">Tạo mã</button>
+        </form>
+        <section class="gift-results" aria-live="polite">
+          <div class="panel-heading"><div><p class="section-kicker">Mã mới</p><h3>Kết quả</h3></div></div>
+          <p id="gift-code-note" class="muted">Mã chỉ hiện đầy đủ ngay sau khi tạo. Hãy lưu lại trước khi rời trang.</p>
+          <div id="gift-code-results" class="gift-code-list"></div>
+          <div class="gift-history-heading"><p class="section-kicker">Gần đây</p><h3>Mã đã tạo</h3></div>
+          <div id="gift-code-history" class="gift-code-history" aria-live="polite"></div>
+        </section>
+      </section>
       <footer class="page-footer"><span>Truyền Kỳ · Quản trị riêng</span><span>Thay đổi được ghi vào nhật ký máy chủ.</span></footer>
     </main>
   </div>

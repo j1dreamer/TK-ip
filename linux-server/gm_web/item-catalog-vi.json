@@ -1,0 +1,1568 @@
+{
+  "1": {
+    "name": "Bùa Tiên"
+  },
+  "2": {
+    "name": "Ngọc Trị Thương"
+  },
+  "3": {
+    "name": "Dao Thợ Săn"
+  },
+  "4": {
+    "name": "Giáp Vải"
+  },
+  "5": {
+    "name": "Giày Tốc Độ"
+  },
+  "6": {
+    "name": "Kiếm Sắt"
+  },
+  "7": {
+    "name": "Khiên Thánh"
+  },
+  "8": {
+    "name": "Lưỡi Kiếm Phép"
+  },
+  "9": {
+    "name": "Xu Cổ"
+  },
+  "10": {
+    "name": "Kiếm Ngắn"
+  },
+  "11": {
+    "name": "Nhẫn Doran"
+  },
+  "12": {
+    "name": "Găng Đấu Sĩ"
+  },
+  "13": {
+    "name": "Áo Choàng Kháng Phép"
+  },
+  "14": {
+    "name": "Sách Phép Nhỏ"
+  },
+  "15": {
+    "name": "Kiếm Doran"
+  },
+  "16": {
+    "name": "Khiên Doran"
+  },
+  "17": {
+    "name": "Hồng Ngọc"
+  },
+  "18": {
+    "name": "Đá Mắt"
+  },
+  "19": {
+    "name": "Móng Vuốt Đỏ"
+  },
+  "20": {
+    "name": "Nước Mắt Nữ Thần"
+  },
+  "21": {
+    "name": "Áo Choàng Kháng Phép"
+  },
+  "22": {
+    "name": "Giáp Xích"
+  },
+  "23": {
+    "name": "Áo Choàng Chí Mạng"
+  },
+  "24": {
+    "name": "Kiếm Tham Lam"
+  },
+  "25": {
+    "name": "Gậy Hút Máu"
+  },
+  "26": {
+    "name": "Dây Chuyền Nanh Xương"
+  },
+  "27": {
+    "name": "Dải Băng Thủy Ngân"
+  },
+  "28": {
+    "name": "Sách Ác Quỷ"
+  },
+  "29": {
+    "name": "Targon"
+  },
+  "30": {
+    "name": "Nanh Băng"
+  },
+  "31": {
+    "name": "Ấn Du Mục"
+  },
+  "32": {
+    "name": "Hồng Ngọc Pháp Sư"
+  },
+  "33": {
+    "name": "Gậy Phép Vàng"
+  },
+  "34": {
+    "name": "Cuốc Chim"
+  },
+  "35": {
+    "name": "Chén Thánh Nhỏ"
+  },
+  "36": {
+    "name": "Cung Tốc Độ"
+  },
+  "37": {
+    "name": "Đá Khai Sáng"
+  },
+  "38": {
+    "name": "Giày Cuồng Nộ"
+  },
+  "39": {
+    "name": "Giày Khai Sáng"
+  },
+  "40": {
+    "name": "Giày Ninja"
+  },
+  "41": {
+    "name": "Giày Cơ Động"
+  },
+  "42": {
+    "name": "Giày Linh Hoạt"
+  },
+  "43": {
+    "name": "Đai Khổng Lồ"
+  },
+  "44": {
+    "name": "Cường Hóa: Trọng Lực"
+  },
+  "45": {
+    "name": "Giáp Quan Sát"
+  },
+  "46": {
+    "name": "Cường Hóa: Tử Vong"
+  },
+  "47": {
+    "name": "Giày Pháp Sư"
+  },
+  "48": {
+    "name": "Bao Tay Thám Hiểm"
+  },
+  "49": {
+    "name": "Cung Vàng"
+  },
+  "50": {
+    "name": "Giày Thủy Ngân"
+  },
+  "51": {
+    "name": "Kiếm Xanh"
+  },
+  "52": {
+    "name": "Kiếm Sát Nhân"
+  },
+  "53": {
+    "name": "Đá Khai Hóa"
+  },
+  "54": {
+    "name": "Súng Lục"
+  },
+  "55": {
+    "name": "Sách Sát Nhân"
+  },
+  "56": {
+    "name": "Nọc Ong"
+  },
+  "57": {
+    "name": "Búa Rìu Gãy"
+  },
+  "58": {
+    "name": "Sức Mạnh Tàn Bạo"
+  },
+  "59": {
+    "name": "Rìu Mãng Xà Ma"
+  },
+  "60": {
+    "name": "Giáp Băng"
+  },
+  "61": {
+    "name": "Kiếm Cong Bilgewater"
+  },
+  "62": {
+    "name": "Áo Choàng Ma Hồn"
+  },
+  "63": {
+    "name": "Mặt Nạ Ma Hồn"
+  },
+  "64": {
+    "name": "Đại Kiếm"
+  },
+  "65": {
+    "name": "Chén Tẩy"
+  },
+  "66": {
+    "name": "Gậy Lớn"
+  },
+  "67": {
+    "name": "Đèn Lồng"
+  },
+  "68": {
+    "name": "Cường Hóa Giày Cuồng Nộ"
+  },
+  "69": {
+    "name": "Cường Hóa Giày Khai Sáng"
+  },
+  "70": {
+    "name": "Cường Hóa Giày Pháp Sư"
+  },
+  "71": {
+    "name": "Cường Hóa Giày Thủy Ngân"
+  },
+  "72": {
+    "name": "Cường Hóa Giày Ninja"
+  },
+  "73": {
+    "name": "Cường Hóa Giày Cơ Động"
+  },
+  "74": {
+    "name": "Cường Hóa Giày Linh Hoạt"
+  },
+  "75": {
+    "name": "Khiên Quân Đoàn"
+  },
+  "76": {
+    "name": "Rìu Cuồng Chiến"
+  },
+  "77": {
+    "name": "Án Tử"
+  },
+  "78": {
+    "name": "Núi Sơn"
+  },
+  "79": {
+    "name": "Tinh Hoa Thằn Lằn"
+  },
+  "80": {
+    "name": "Tinh Hoa Cổ Đại"
+  },
+  "81": {
+    "name": "Tinh Hoa Vỡ Vụn"
+  },
+  "82": {
+    "name": "Chiếu Chỉ Nữ Hoàng"
+  },
+  "83": {
+    "name": "Bùa Thăng Hoa"
+  },
+  "84": {
+    "name": "Tinh Thể Nhiễu Loạn"
+  },
+  "85": {
+    "name": "Song Sinh"
+  },
+  "86": {
+    "name": "Lưỡi Kiếm Ma Tông"
+  },
+  "87": {
+    "name": "Thánh Kiếm"
+  },
+  "88": {
+    "name": "Bí Điển Ma Thuật"
+  },
+  "89": {
+    "name": "Giáp Gai"
+  },
+  "90": {
+    "name": "Trượng Hư Không"
+  },
+  "91": {
+    "name": "Cái Chĩa"
+  },
+  "92": {
+    "name": "Lời Nhắc Tử Vong"
+  },
+  "93": {
+    "name": "Kiếm Trí Tuệ"
+  },
+  "94": {
+    "name": "Cuồng Cung"
+  },
+  "95": {
+    "name": "Cờ Lệnh"
+  },
+  "96": {
+    "name": "Sứ Giả Zeke"
+  },
+  "97": {
+    "name": "Dao Điện"
+  },
+  "98": {
+    "name": "Hộp Sắt"
+  },
+  "99": {
+    "name": "Vực Thẳm"
+  },
+  "100": {
+    "name": "Quỷ Kiếm"
+  },
+  "101": {
+    "name": "Chén Thánh"
+  },
+  "102": {
+    "name": "Áo Choàng Lửa"
+  },
+  "103": {
+    "name": "Youmuu"
+  },
+  "104": {
+    "name": "Trượng Thiên Sứ"
+  },
+  "105": {
+    "name": "Giáp Thiên Thần"
+  },
+  "106": {
+    "name": "Giáp Tâm Linh"
+  },
+  "107": {
+    "name": "Dây Chuyền Banshee"
+  },
+  "108": {
+    "name": "Ma Vũ Song Kiếm"
+  },
+  "109": {
+    "name": "Trượng Trường Sinh"
+  },
+  "110": {
+    "name": "Giáp Máu Warmog"
+  },
+  "111": {
+    "name": "Phong Kiếm"
+  },
+  "112": {
+    "name": "Mặt Nạ Lớn"
+  },
+  "113": {
+    "name": "Trượng Băng"
+  },
+  "114": {
+    "name": "Tim Băng"
+  },
+  "115": {
+    "name": "Nanh Nashor"
+  },
+  "116": {
+    "name": "Kiếm Lich Bane"
+  },
+  "117": {
+    "name": "Rìu Đen"
+  },
+  "118": {
+    "name": "Khiên Băng Randuin"
+  },
+  "119": {
+    "name": "Lửa Tử Thần"
+  },
+  "120": {
+    "name": "Gươm Của Vua Vô Danh"
+  },
+  "121": {
+    "name": "Rìu Mãng Xà Lớn"
+  },
+  "122": {
+    "name": "Kiếm Hút Máu"
+  },
+  "123": {
+    "name": "Găng Tay Băng Giá"
+  },
+  "124": {
+    "name": "Đồng Hồ Zhonya"
+  },
+  "125": {
+    "name": "Búa Băng"
+  },
+  "126": {
+    "name": "Rìu Mãng Xà"
+  },
+  "127": {
+    "name": "Mũ Diệt Vong"
+  },
+  "128": {
+    "name": "Kiếm Súng Hextech"
+  },
+  "129": {
+    "name": "Kiếm Thủy Ngân"
+  },
+  "130": {
+    "name": "Tam Hợp Kiếm"
+  },
+  "131": {
+    "name": "Vô Cực Kiếm"
+  },
+  "132": {
+    "name": "Lõi Hextech"
+  },
+  "133": {
+    "name": "Lam Ngọc"
+  },
+  "134": {
+    "name": "Đá Tinh Hoa"
+  },
+  "135": {
+    "name": "Muramana"
+  },
+  "136": {
+    "name": "Seraph"
+  },
+  "137": {
+    "name": "Lửa U Ám"
+  },
+  "138": {
+    "name": "Màn Che Odyn"
+  },
+  "139": {
+    "name": "Giáp Bá Vương"
+  },
+  "140": {
+    "name": "Rìu Hèn Hạ"
+  },
+  "141": {
+    "name": "Búa Băng Giá"
+  },
+  "142": {
+    "name": "Kẻ Cướp Vandamm"
+  },
+  "143": {
+    "name": "Sứ Giả Ánh Sáng"
+  },
+  "144": {
+    "name": "Máy Dò Hextech"
+  },
+  "145": {
+    "name": "Đèn Ma Hồn"
+  },
+  "146": {
+    "name": "Nhẫn Thám Hiểm"
+  },
+  "147": {
+    "name": "Lưỡi Cong Thám Hiểm"
+  },
+  "148": {
+    "name": "Linh Hồn Mùa Đông"
+  },
+  "149": {
+    "name": "Cường Hóa: Năng Lượng"
+  },
+  "150": {
+    "name": "Tù Và Hộ Vệ"
+  },
+  "151": {
+    "name": "Mũ Pháp Sư Woglet"
+  },
+  "152": {
+    "name": "Tai Họa Đỏ Máu"
+  },
+  "153": {
+    "name": "Ý Chí Cổ Xưa"
+  },
+  "154": {
+    "name": "Kiếm Ánh Trăng"
+  },
+  "155": {
+    "name": "Mảnh Áo Choàng Kháng Phép"
+  },
+  "156": {
+    "name": "Mảnh Giáp Xích"
+  },
+  "157": {
+    "name": "Mảnh Áo Choàng Chí Mạng"
+  },
+  "158": {
+    "name": "Mảnh Dây Chuyền Nanh Xương"
+  },
+  "159": {
+    "name": "Mảnh Gậy Phép Vàng"
+  },
+  "160": {
+    "name": "Mảnh Cuốc Chim"
+  },
+  "161": {
+    "name": "Mảnh Cung Tốc Độ"
+  },
+  "162": {
+    "name": "Mảnh Đai Khổng Lồ"
+  },
+  "163": {
+    "name": "Mảnh Đại Kiếm"
+  },
+  "164": {
+    "name": "Mảnh Gậy Lớn"
+  },
+  "165": {
+    "name": "Mảnh Đá Tinh Hoa"
+  },
+  "166": {
+    "name": "Mảnh Nhẫn Thám Hiểm"
+  },
+  "167": {
+    "name": "Mảnh Lưỡi Cong Thám Hiểm"
+  },
+  "168": {
+    "name": "Cuộn Sách Kinh Nghiệm Nhỏ"
+  },
+  "169": {
+    "name": "Cuộn Sách Kinh Nghiệm Vừa"
+  },
+  "170": {
+    "name": "Sách Kinh Nghiệm Lớn"
+  },
+  "171": {
+    "name": "Sách Kinh Nghiệm Siêu Cấp"
+  },
+  "172": {
+    "name": "Táo Pha Lê"
+  },
+  "173": {
+    "name": "Thỏi Vàng"
+  },
+  "174": {
+    "name": "Biển Số Xe"
+  },
+  "175": {
+    "name": "Giấy Chứng Nhận Nhà Đất"
+  },
+  "176": {
+    "name": "Bụi Dị Thường"
+  },
+  "177": {
+    "name": "Bụi Ảo Ảnh"
+  },
+  "178": {
+    "name": "Bụi Vô Hạn"
+  },
+  "179": {
+    "name": "Bụi Linh Hồn"
+  },
+  "180": {
+    "name": "Đá Hồn Garen"
+  },
+  "181": {
+    "name": "Đá Hồn Ashe"
+  },
+  "182": {
+    "name": "Đá Hồn Brand"
+  },
+  "183": {
+    "name": "Đá Hồn Karthus"
+  },
+  "184": {
+    "name": "Đá Hồn Amumu"
+  },
+  "185": {
+    "name": "Đá Hồn Ahri"
+  },
+  "186": {
+    "name": "Đá Hồn Fizz"
+  },
+  "187": {
+    "name": "Đá Hồn Lux"
+  },
+  "188": {
+    "name": "Đá Hồn Soraka"
+  },
+  "189": {
+    "name": "Đá Hồn Graves"
+  },
+  "190": {
+    "name": "Đá Hồn Talon"
+  },
+  "191": {
+    "name": "Đá Hồn Leona"
+  },
+  "192": {
+    "name": "Đá Hồn Katarina"
+  },
+  "193": {
+    "name": "Đá Hồn Swain"
+  },
+  "194": {
+    "name": "Đá Hồn Cassiopeia"
+  },
+  "195": {
+    "name": "Đá Hồn Caitlyn"
+  },
+  "196": {
+    "name": "Đá Hồn Jarvan IV"
+  },
+  "197": {
+    "name": "Đá Hồn Cho'Gath"
+  },
+  "198": {
+    "name": "Đá Hồn Tryndamere"
+  },
+  "199": {
+    "name": "Đá Hồn Gangplank"
+  },
+  "200": {
+    "name": "Đá Hồn Xin Zhao"
+  },
+  "201": {
+    "name": "Đá Hồn Fiddlesticks"
+  },
+  "202": {
+    "name": "Đá Hồn Kayle"
+  },
+  "203": {
+    "name": "Đá Hồn Master Yi"
+  },
+  "204": {
+    "name": "Đá Hồn Alistar"
+  },
+  "205": {
+    "name": "Đá Hồn Sivir"
+  },
+  "206": {
+    "name": "Đá Hồn Miss Fortune"
+  },
+  "207": {
+    "name": "Đá Hồn Rammus"
+  },
+  "208": {
+    "name": "Đá Hồn Sona"
+  },
+  "209": {
+    "name": "Đá Hồn Janna"
+  },
+  "210": {
+    "name": "Đá Hồn Taric"
+  },
+  "211": {
+    "name": "Đá Hồn Kennen"
+  },
+  "212": {
+    "name": "Đá Hồn Ezreal"
+  },
+  "213": {
+    "name": "Đá Hồn Malphite"
+  },
+  "214": {
+    "name": "Đá Hồn Teemo"
+  },
+  "215": {
+    "name": "Đá Hồn Lucian"
+  },
+  "216": {
+    "name": "Đá Hồn Twisted Fate"
+  },
+  "217": {
+    "name": "Đá Hồn Akali"
+  },
+  "218": {
+    "name": "Đá Hồn Pantheon"
+  },
+  "219": {
+    "name": "Đá Hồn Gragas"
+  },
+  "220": {
+    "name": "Đá Hồn Jax"
+  },
+  "221": {
+    "name": "Đá Hồn Zilean"
+  },
+  "222": {
+    "name": "Đá Hồn Corki"
+  },
+  "223": {
+    "name": "Đá Hồn Karthus"
+  },
+  "224": {
+    "name": "Đá Hồn Morgana"
+  },
+  "225": {
+    "name": "Đá Hồn Annie"
+  },
+  "226": {
+    "name": "Đá Hồn Irelia"
+  },
+  "227": {
+    "name": "Đá Hồn Veigar"
+  },
+  "228": {
+    "name": "Đá Hồn Lee Sin"
+  },
+  "229": {
+    "name": "Đá Hồn Ngộ Không"
+  },
+  "230": {
+    "name": "Đá Hồn Riven"
+  },
+  "231": {
+    "name": "Đá Hồn Braum"
+  },
+  "232": {
+    "name": "Đá Hồn Jinx"
+  },
+  "233": {
+    "name": "Đá Hồn Nami"
+  },
+  "234": {
+    "name": "Đá Hồn Thresh"
+  },
+  "235": {
+    "name": "Đá Hồn Vladimir"
+  },
+  "236": {
+    "name": "Đá Hồn Lulu"
+  },
+  "237": {
+    "name": "Đá Hồn Anivia"
+  },
+  "238": {
+    "name": "Đá Hồn Vayne"
+  },
+  "239": {
+    "name": "Đá Hồn Kog'Maw"
+  },
+  "240": {
+    "name": "Đá Hồn Volibear"
+  },
+  "241": {
+    "name": "Đá Hồn Zyra"
+  },
+  "242": {
+    "name": "Đá Hồn Teemo Ma Pháp"
+  },
+  "243": {
+    "name": "Đá Hồn Zilean"
+  },
+  "244": {
+    "name": "Đá Hồn Renekton"
+  },
+  "245": {
+    "name": "Đá Hồn Singed"
+  },
+  "246": {
+    "name": "Đá Hồn Rek'Sai"
+  },
+  "247": {
+    "name": "Đá Hồn Tryndamere Ma Hóa"
+  },
+  "248": {
+    "name": "Đá Hồn Lucian Ma Hóa"
+  },
+  "249": {
+    "name": "Đá Hồn Veigar Ma Hóa"
+  },
+  "312": {
+    "name": "Rương Hồn Lee Sin"
+  },
+  "313": {
+    "name": "Rương Bí Thuật Ánh Sáng"
+  },
+  "314": {
+    "name": "Rương Hồn Ngộ Không"
+  },
+  "315": {
+    "name": "Rương Hồn Nami"
+  },
+  "330": {
+    "name": "Rương Hồn Tryndamere Ma Hóa"
+  },
+  "331": {
+    "name": "Rương Hồn Lucian Ma Hóa"
+  },
+  "332": {
+    "name": "Rương Hồn Veigar Ma Hóa"
+  },
+  "333": {
+    "name": "Rương Hồn Lulu"
+  },
+  "334": {
+    "name": "Rương Nguyên Tố Bóng Tối"
+  },
+  "335": {
+    "name": "Rương Năm Mới"
+  },
+  "380": {
+    "name": "Bữa Ăn Tình Thương"
+  },
+  "381": {
+    "name": "Huy Hiệu Triệu Hồi Sư"
+  },
+  "400": {
+    "name": "Mặt Nạ Quỷ"
+  },
+  "401": {
+    "name": "Địa Ngục"
+  },
+  "402": {
+    "name": "Giáp Thánh Chiến"
+  },
+  "403": {
+    "name": "Ngọc Châu Lừa Gạt"
+  },
+  "404": {
+    "name": "Nanh Rồng"
+  },
+  "405": {
+    "name": "Khiên Long Nhân"
+  },
+  "406": {
+    "name": "Cầu Phúc"
+  },
+  "407": {
+    "name": "Tro Tàn Sa Ngã"
+  },
+  "408": {
+    "name": "Quel'Sera"
+  },
+  "409": {
+    "name": "Cầu Phúc · Trục Chú"
+  },
+  "410": {
+    "name": "Kiếm Huynh Đệ"
+  },
+  "411": {
+    "name": "Bất Khả Chiến Bại"
+  },
+  "412": {
+    "name": "Giày Thuật Sĩ"
+  },
+  "413": {
+    "name": "Ủng Liềm Xương"
+  },
+  "414": {
+    "name": "Giày Trật Tự"
+  },
+  "415": {
+    "name": "Đức Tin"
+  },
+  "416": {
+    "name": "Nanh Máu"
+  },
+  "417": {
+    "name": "Nguồn Sáng"
+  },
+  "418": {
+    "name": "Tiên Tri"
+  },
+  "419": {
+    "name": "Lưỡi Hái Tử Thần"
+  },
+  "420": {
+    "name": "Phán Quyết Ánh Sáng"
+  },
+  "421": {
+    "name": "Trái Tim Ác Quỷ"
+  },
+  "422": {
+    "name": "Bi Thương Màn Đêm"
+  },
+  "423": {
+    "name": "Trái Tim Sấm Sét"
+  },
+  "424": {
+    "name": "Mưa Đạn Ma Pháp"
+  },
+  "425": {
+    "name": "Huyết Hống"
+  },
+  "426": {
+    "name": "Búa Công Lý"
+  },
+  "427": {
+    "name": "Ủng Thợ Săn"
+  },
+  "428": {
+    "name": "Ủng Tai Ương"
+  },
+  "429": {
+    "name": "Ủng Vô Úy"
+  },
+  "430": {
+    "name": "Mảnh Mặt Nạ Quỷ"
+  },
+  "431": {
+    "name": "Mảnh Địa Ngục"
+  },
+  "432": {
+    "name": "Mảnh Giáp Thánh Chiến"
+  },
+  "433": {
+    "name": "Mảnh Ngọc Châu Lừa Gạt"
+  },
+  "434": {
+    "name": "Mảnh Nanh Rồng"
+  },
+  "435": {
+    "name": "Mảnh Khiên Long Nhân"
+  },
+  "436": {
+    "name": "Mảnh Cầu Phúc"
+  },
+  "437": {
+    "name": "Mảnh Tro Tàn Sa Ngã"
+  },
+  "438": {
+    "name": "Mảnh Quel'Sera"
+  },
+  "439": {
+    "name": "Mảnh Cầu Phúc · Trục Chú"
+  },
+  "440": {
+    "name": "Mảnh Kiếm Huynh Đệ"
+  },
+  "441": {
+    "name": "Mảnh Bất Khả Chiến Bại"
+  },
+  "442": {
+    "name": "Bản Vẽ Giày Thuật Sĩ"
+  },
+  "443": {
+    "name": "Bản Vẽ Ủng Liềm Xương"
+  },
+  "444": {
+    "name": "Bản Vẽ Giày Trật Tự"
+  },
+  "445": {
+    "name": "Bản Vẽ Đức Tin"
+  },
+  "446": {
+    "name": "Bản Vẽ Nanh Máu"
+  },
+  "447": {
+    "name": "Bản Vẽ Nguồn Sáng"
+  },
+  "448": {
+    "name": "Bản Vẽ Tiên Tri"
+  },
+  "449": {
+    "name": "Bản Vẽ Lưỡi Hái Tử Thần"
+  },
+  "450": {
+    "name": "Bản Vẽ Phán Quyết Ánh Sáng"
+  },
+  "451": {
+    "name": "Bản Vẽ Trái Tim Ác Quỷ"
+  },
+  "452": {
+    "name": "Bản Vẽ Bi Thương Màn Đêm"
+  },
+  "453": {
+    "name": "Bản Vẽ Trái Tim Sấm Sét"
+  },
+  "454": {
+    "name": "Bản Vẽ Mưa Đạn Ma Pháp"
+  },
+  "455": {
+    "name": "Bản Vẽ Huyết Hống"
+  },
+  "456": {
+    "name": "Bản Vẽ Búa Công Lý"
+  },
+  "457": {
+    "name": "Khiên Chống Bạo Loạn"
+  },
+  "458": {
+    "name": "Lưỡi Dao Lóc Xương"
+  },
+  "459": {
+    "name": "Áo Choàng Ảnh Lưu"
+  },
+  "460": {
+    "name": "Mảnh Bản Vẽ Giày Thuật Sĩ"
+  },
+  "461": {
+    "name": "Mảnh Bản Vẽ Ủng Liềm Xương"
+  },
+  "462": {
+    "name": "Mảnh Bản Vẽ Giày Trật Tự"
+  },
+  "463": {
+    "name": "Mảnh Bản Vẽ Đức Tin"
+  },
+  "464": {
+    "name": "Mảnh Bản Vẽ Nanh Máu"
+  },
+  "465": {
+    "name": "Mảnh Bản Vẽ Nguồn Sáng"
+  },
+  "466": {
+    "name": "Mảnh Bản Vẽ Tiên Tri"
+  },
+  "467": {
+    "name": "Mảnh Bản Vẽ Lưỡi Hái Tử Thần"
+  },
+  "468": {
+    "name": "Mảnh Bản Vẽ Phán Quyết Ánh Sáng"
+  },
+  "469": {
+    "name": "Mảnh Bản Vẽ Trái Tim Ác Quỷ"
+  },
+  "470": {
+    "name": "Mảnh Bản Vẽ Bi Thương Màn Đêm"
+  },
+  "471": {
+    "name": "Mảnh Bản Vẽ Trái Tim Sấm Sét"
+  },
+  "472": {
+    "name": "Mảnh Bản Vẽ Mưa Đạn Ma Pháp"
+  },
+  "473": {
+    "name": "Mảnh Bản Vẽ Huyết Hống"
+  },
+  "474": {
+    "name": "Mảnh Bản Vẽ Búa Công Lý"
+  },
+  "500": {
+    "name": "Rương Vàng"
+  },
+  "501": {
+    "name": "Rương Bạc"
+  },
+  "502": {
+    "name": "Rương Đồng"
+  },
+  "503": {
+    "name": "Rương Sắt"
+  },
+  "504": {
+    "name": "Rương Gỗ"
+  },
+  "505": {
+    "name": "Đầu Cự Tượng"
+  },
+  "506": {
+    "name": "Trái Tim Cự Tượng"
+  },
+  "507": {
+    "name": "Túi Báu Vật Xa Hoa"
+  },
+  "508": {
+    "name": "Túi Vải Ma Pháp"
+  },
+  "509": {
+    "name": "Túi Ma Pháp Rách Nát"
+  },
+  "510": {
+    "name": "Rương Linh Hồn Mù"
+  },
+  "511": {
+    "name": "Rương Bí Thuật Ánh Sáng"
+  },
+  "512": {
+    "name": "Hộp Lạc Lối"
+  },
+  "513": {
+    "name": "Thích Hải Thương"
+  },
+  "514": {
+    "name": "Kính Vô Cực"
+  },
+  "515": {
+    "name": "Lưỡi Kiếm Định Mệnh"
+  },
+  "516": {
+    "name": "Kiếm Xích Huyết"
+  },
+  "517": {
+    "name": "Bí Điển Diệt Thế"
+  },
+  "518": {
+    "name": "Dây Chuyền Chiến Hỏa"
+  },
+  "519": {
+    "name": "Trượng Thôn Hồn"
+  },
+  "520": {
+    "name": "Đao Long Văn"
+  },
+  "521": {
+    "name": "Găng Tay Nanh Rồng"
+  },
+  "522": {
+    "name": "Nanh Độc"
+  },
+  "523": {
+    "name": "Túi Ngàn Lông Vũ"
+  },
+  "524": {
+    "name": "Tù Và Anh Dũng"
+  },
+  "525": {
+    "name": "Mặt Dây Chuyền Đầu Chó"
+  },
+  "526": {
+    "name": "Dao Găm Liệt Hồn"
+  },
+  "527": {
+    "name": "Khiên Bình Minh"
+  },
+  "528": {
+    "name": "Chày Hàng Ma"
+  },
+  "529": {
+    "name": "Lưỡi Đao Phong Hầu"
+  },
+  "530": {
+    "name": "Nhật Ký Kẻ Hủy Diệt"
+  },
+  "531": {
+    "name": "Khiên Ác Quỷ"
+  },
+  "532": {
+    "name": "Mặt Dây Chuyền Man Tộc"
+  },
+  "533": {
+    "name": "Trượng Tu La"
+  },
+  "534": {
+    "name": "Áo Choàng Tắm Máu"
+  },
+  "535": {
+    "name": "Giáp Chân Bá Vương"
+  },
+  "536": {
+    "name": "Mạng Che Dối Trá"
+  },
+  "537": {
+    "name": "Ủng Đồ Sát"
+  },
+  "538": {
+    "name": "Ủng Sương Hỏa"
+  },
+  "539": {
+    "name": "Ủng Chuộc Tội"
+  },
+  "540": {
+    "name": "Nhẫn Kiêu Hãnh"
+  },
+  "541": {
+    "name": "Lưỡi Hái Ngày Tận Thế"
+  },
+  "542": {
+    "name": "Mũ Vinh Quang"
+  },
+  "543": {
+    "name": "Cung Truy Nhật"
+  },
+  "544": {
+    "name": "Mặt Nạ Tử Thần"
+  },
+  "545": {
+    "name": "Quạt Ma Cổ"
+  },
+  "546": {
+    "name": "Kiếm Ngưng Sương"
+  },
+  "547": {
+    "name": "Long Hầu"
+  },
+  "548": {
+    "name": "Găng Tay Hoàn Mỹ"
+  },
+  "549": {
+    "name": "Kẻ Thu Hoạch"
+  },
+  "550": {
+    "name": "Giáp Bá Vương"
+  },
+  "551": {
+    "name": "Tiếng Vọng Hư Không"
+  },
+  "552": {
+    "name": "Kiếm Long Uyên"
+  },
+  "553": {
+    "name": "Kiếm Bích Thủy"
+  },
+  "554": {
+    "name": "Kẻ Rút Máu"
+  },
+  "555": {
+    "name": "Chùy Dời Núi"
+  },
+  "556": {
+    "name": "Phách Băng Tinh"
+  },
+  "557": {
+    "name": "Rìu Khai Sơn"
+  },
+  "558": {
+    "name": "Đao Khai Thiên"
+  },
+  "559": {
+    "name": "Mũ Pháp Sư"
+  },
+  "560": {
+    "name": "Thương Thiêu Hồn"
+  },
+  "561": {
+    "name": "Đao Vô Cực"
+  },
+  "562": {
+    "name": "Quạt Lăng Phong"
+  },
+  "563": {
+    "name": "Rìu Phá Hồn"
+  },
+  "564": {
+    "name": "Lõi Bất Tường"
+  },
+  "565": {
+    "name": "Đàn Đạp Sóng"
+  },
+  "566": {
+    "name": "Bản Vẽ Ủng Thợ Săn"
+  },
+  "567": {
+    "name": "Bản Vẽ Ủng Tai Ương"
+  },
+  "568": {
+    "name": "Bản Vẽ Ủng Vô Úy"
+  },
+  "569": {
+    "name": "Bản Vẽ Khiên Chống Bạo Loạn"
+  },
+  "570": {
+    "name": "Bản Vẽ Lưỡi Dao Lóc Xương"
+  },
+  "571": {
+    "name": "Bản Vẽ Áo Choàng Ảnh Lưu"
+  },
+  "572": {
+    "name": "Bản Vẽ Hộp Lạc Lối"
+  },
+  "573": {
+    "name": "Bản Vẽ Thích Hải Thương"
+  },
+  "574": {
+    "name": "Bản Vẽ Kính Vô Cực"
+  },
+  "575": {
+    "name": "Bản Vẽ Lưỡi Kiếm Định Mệnh"
+  },
+  "576": {
+    "name": "Bản Vẽ Kiếm Xích Huyết"
+  },
+  "577": {
+    "name": "Bản Vẽ Bí Điển Diệt Thế"
+  },
+  "578": {
+    "name": "Bản Vẽ Dây Chuyền Chiến Hỏa"
+  },
+  "579": {
+    "name": "Bản Vẽ Trượng Thôn Hồn"
+  },
+  "580": {
+    "name": "Bản Vẽ Đao Long Văn"
+  },
+  "581": {
+    "name": "Bản Vẽ Găng Tay Nanh Rồng"
+  },
+  "582": {
+    "name": "Bản Vẽ Nanh Độc"
+  },
+  "583": {
+    "name": "Bản Vẽ Túi Ngàn Lông Vũ"
+  },
+  "584": {
+    "name": "Bản Vẽ Tù Và Anh Dũng"
+  },
+  "585": {
+    "name": "Bản Vẽ Mặt Dây Chuyền Đầu Chó"
+  },
+  "586": {
+    "name": "Bản Vẽ Dao Găm Liệt Hồn"
+  },
+  "587": {
+    "name": "Bản Vẽ Khiên Bình Minh"
+  },
+  "588": {
+    "name": "Bản Vẽ Chày Hàng Ma"
+  },
+  "589": {
+    "name": "Bản Vẽ Lưỡi Đao Phong Hầu"
+  },
+  "590": {
+    "name": "Bản Vẽ Nhật Ký Kẻ Hủy Diệt"
+  },
+  "591": {
+    "name": "Bản Vẽ Khiên Ác Quỷ"
+  },
+  "592": {
+    "name": "Bản Vẽ Mặt Dây Chuyền Man Tộc"
+  },
+  "593": {
+    "name": "Bản Vẽ Trượng Tu La"
+  },
+  "594": {
+    "name": "Bản Vẽ Áo Choàng Tắm Máu"
+  },
+  "595": {
+    "name": "Bản Vẽ Giáp Chân Bá Vương"
+  },
+  "596": {
+    "name": "Bản Vẽ Mạng Che Dối Trá"
+  },
+  "597": {
+    "name": "Bản Vẽ Ủng Đồ Sát"
+  },
+  "598": {
+    "name": "Bản Vẽ Ủng Sương Hỏa"
+  },
+  "599": {
+    "name": "Bản Vẽ Ủng Chuộc Tội"
+  },
+  "600": {
+    "name": "Bản Vẽ Nhẫn Kiêu Hãnh"
+  },
+  "601": {
+    "name": "Bản Vẽ Lưỡi Hái Ngày Tận Thế"
+  },
+  "602": {
+    "name": "Bản Vẽ Mũ Vinh Quang"
+  },
+  "603": {
+    "name": "Bản Vẽ Cung Truy Nhật"
+  },
+  "604": {
+    "name": "Bản Vẽ Mặt Nạ Tử Thần"
+  },
+  "605": {
+    "name": "Bản Vẽ Quạt Ma Cổ"
+  },
+  "606": {
+    "name": "Bản Vẽ Kiếm Ngưng Sương"
+  },
+  "607": {
+    "name": "Bản Vẽ Long Hầu"
+  },
+  "608": {
+    "name": "Bản Vẽ Găng Tay Hoàn Mỹ"
+  },
+  "609": {
+    "name": "Bản Vẽ Kẻ Thu Hoạch"
+  },
+  "610": {
+    "name": "Bản Vẽ Giáp Bá Vương"
+  },
+  "611": {
+    "name": "Bản Vẽ Tiếng Vọng Hư Không"
+  },
+  "612": {
+    "name": "Bản Vẽ Kiếm Long Uyên"
+  },
+  "613": {
+    "name": "Bản Vẽ Kiếm Bích Thủy"
+  },
+  "614": {
+    "name": "Bản Vẽ Kẻ Rút Máu"
+  },
+  "615": {
+    "name": "Bản Vẽ Chùy Dời Núi"
+  },
+  "616": {
+    "name": "Bản Vẽ Phách Băng Tinh"
+  },
+  "617": {
+    "name": "Bản Vẽ Rìu Khai Sơn"
+  },
+  "618": {
+    "name": "Bản Vẽ Đao Khai Thiên"
+  },
+  "619": {
+    "name": "Bản Vẽ Mũ Pháp Sư"
+  },
+  "620": {
+    "name": "Bản Vẽ Thương Thiêu Hồn"
+  },
+  "621": {
+    "name": "Bản Vẽ Đao Vô Cực"
+  },
+  "622": {
+    "name": "Bản Vẽ Quạt Lăng Phong"
+  },
+  "623": {
+    "name": "Bản Vẽ Rìu Phá Hồn"
+  },
+  "624": {
+    "name": "Bản Vẽ Lõi Bất Tường"
+  },
+  "625": {
+    "name": "Bản Vẽ Đàn Đạp Sóng"
+  },
+  "626": {
+    "name": "Mảnh Bản Vẽ Ủng Thợ Săn"
+  },
+  "627": {
+    "name": "Mảnh Bản Vẽ Ủng Tai Ương"
+  },
+  "628": {
+    "name": "Mảnh Bản Vẽ Ủng Vô Úy"
+  },
+  "629": {
+    "name": "Mảnh Bản Vẽ Khiên Chống Bạo Loạn"
+  },
+  "630": {
+    "name": "Mảnh Bản Vẽ Lưỡi Dao Lóc Xương"
+  },
+  "631": {
+    "name": "Mảnh Bản Vẽ Áo Choàng Ảnh Lưu"
+  },
+  "632": {
+    "name": "Mảnh Bản Vẽ Hộp Lạc Lối"
+  },
+  "633": {
+    "name": "Mảnh Bản Vẽ Thích Hải Thương"
+  },
+  "634": {
+    "name": "Mảnh Bản Vẽ Kính Vô Cực"
+  },
+  "635": {
+    "name": "Mảnh Bản Vẽ Lưỡi Kiếm Định Mệnh"
+  },
+  "636": {
+    "name": "Mảnh Bản Vẽ Kiếm Xích Huyết"
+  },
+  "637": {
+    "name": "Mảnh Bản Vẽ Bí Điển Diệt Thế"
+  },
+  "638": {
+    "name": "Mảnh Bản Vẽ Dây Chuyền Chiến Hỏa"
+  },
+  "639": {
+    "name": "Mảnh Bản Vẽ Trượng Thôn Hồn"
+  },
+  "640": {
+    "name": "Mảnh Bản Vẽ Đao Long Văn"
+  },
+  "641": {
+    "name": "Mảnh Bản Vẽ Găng Tay Nanh Rồng"
+  },
+  "642": {
+    "name": "Mảnh Bản Vẽ Nanh Độc"
+  },
+  "643": {
+    "name": "Mảnh Bản Vẽ Túi Ngàn Lông Vũ"
+  },
+  "644": {
+    "name": "Mảnh Bản Vẽ Tù Và Anh Dũng"
+  },
+  "645": {
+    "name": "Mảnh Bản Vẽ Mặt Dây Chuyền Đầu Chó"
+  },
+  "646": {
+    "name": "Mảnh Bản Vẽ Dao Găm Liệt Hồn"
+  },
+  "647": {
+    "name": "Mảnh Bản Vẽ Khiên Bình Minh"
+  },
+  "648": {
+    "name": "Mảnh Bản Vẽ Chày Hàng Ma"
+  },
+  "649": {
+    "name": "Mảnh Bản Vẽ Lưỡi Đao Phong Hầu"
+  },
+  "650": {
+    "name": "Mảnh Bản Vẽ Nhật Ký Kẻ Hủy Diệt"
+  },
+  "651": {
+    "name": "Mảnh Bản Vẽ Khiên Ác Quỷ"
+  },
+  "652": {
+    "name": "Mảnh Bản Vẽ Mặt Dây Chuyền Man Tộc"
+  },
+  "653": {
+    "name": "Mảnh Bản Vẽ Trượng Tu La"
+  },
+  "654": {
+    "name": "Mảnh Bản Vẽ Áo Choàng Tắm Máu"
+  },
+  "655": {
+    "name": "Mảnh Bản Vẽ Giáp Chân Bá Vương"
+  },
+  "656": {
+    "name": "Mảnh Bản Vẽ Mạng Che Dối Trá"
+  },
+  "657": {
+    "name": "Mảnh Bản Vẽ Ủng Đồ Sát"
+  },
+  "658": {
+    "name": "Mảnh Bản Vẽ Ủng Sương Hỏa"
+  },
+  "659": {
+    "name": "Mảnh Bản Vẽ Ủng Chuộc Tội"
+  },
+  "660": {
+    "name": "Mảnh Bản Vẽ Nhẫn Kiêu Hãnh"
+  },
+  "661": {
+    "name": "Mảnh Bản Vẽ Lưỡi Hái Ngày Tận Thế"
+  },
+  "662": {
+    "name": "Mảnh Bản Vẽ Mũ Vinh Quang"
+  },
+  "663": {
+    "name": "Mảnh Bản Vẽ Cung Truy Nhật"
+  },
+  "664": {
+    "name": "Mảnh Bản Vẽ Mặt Nạ Tử Thần"
+  },
+  "665": {
+    "name": "Mảnh Bản Vẽ Quạt Ma Cổ"
+  },
+  "666": {
+    "name": "Mảnh Bản Vẽ Kiếm Ngưng Sương"
+  },
+  "667": {
+    "name": "Mảnh Bản Vẽ Long Hầu"
+  },
+  "668": {
+    "name": "Mảnh Bản Vẽ Găng Tay Hoàn Mỹ"
+  },
+  "669": {
+    "name": "Mảnh Bản Vẽ Kẻ Thu Hoạch"
+  },
+  "670": {
+    "name": "Mảnh Bản Vẽ Giáp Bá Vương"
+  },
+  "671": {
+    "name": "Mảnh Bản Vẽ Tiếng Vọng Hư Không"
+  },
+  "672": {
+    "name": "Mảnh Bản Vẽ Kiếm Long Uyên"
+  },
+  "673": {
+    "name": "Mảnh Bản Vẽ Kiếm Bích Thủy"
+  },
+  "674": {
+    "name": "Mảnh Bản Vẽ Kẻ Rút Máu"
+  },
+  "675": {
+    "name": "Mảnh Bản Vẽ Chùy Dời Núi"
+  },
+  "676": {
+    "name": "Mảnh Bản Vẽ Phách Băng Tinh"
+  },
+  "677": {
+    "name": "Mảnh Bản Vẽ Rìu Khai Sơn"
+  },
+  "678": {
+    "name": "Mảnh Bản Vẽ Đao Khai Thiên"
+  },
+  "679": {
+    "name": "Mảnh Bản Vẽ Mũ Pháp Sư"
+  },
+  "680": {
+    "name": "Mảnh Bản Vẽ Thương Thiêu Hồn"
+  },
+  "681": {
+    "name": "Mảnh Bản Vẽ Đao Vô Cực"
+  },
+  "682": {
+    "name": "Mảnh Bản Vẽ Quạt Lăng Phong"
+  },
+  "683": {
+    "name": "Mảnh Bản Vẽ Rìu Phá Hồn"
+  },
+  "684": {
+    "name": "Mảnh Bản Vẽ Lõi Bất Tường"
+  },
+  "685": {
+    "name": "Mảnh Bản Vẽ Đàn Đạp Sóng"
+  }
+}

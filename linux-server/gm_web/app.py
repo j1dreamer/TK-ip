@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import hmac
+import ipaddress
 import json
 import logging
 import os
@@ -10,7 +11,7 @@ import re
 import secrets
 import threading
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,12 +21,19 @@ LOG = logging.getLogger("gm_web")
 SESSION_SECONDS = 8 * 60 * 60
 MAX_BODY = 16 * 1024
 MAX_SEARCH = 64
+PAGE_SIZE = 50
+GIFT_CODE_PATTERN = re.compile(r"TK-[0-9A-F]{20}")
 PASSWORD_ITERATIONS = 310_000
 
-READ_COLUMNS = (
+PLAYER_READ_COLUMNS = (
     "PLAYER_ID, ACCOUNT, PLAYER_NAME, LV, EXP, GOLD, FOOD, FRIENDPOINT, "
     "MALLPOINT, VIP, CLIENT_BUILD, STA, PVPRANK, CREATE_TIME, LAST_LOGIN, "
     "LAST_LOGOUT, LOCK_TIME, NO_SPEAKING_TIME"
+)
+ACCOUNT_LIST_COLUMNS = (
+    "p.PLAYER_ID, a.ACCOUNT, p.PLAYER_NAME, p.LV, p.EXP, p.GOLD, p.FOOD, "
+    "p.FRIENDPOINT, p.MALLPOINT, p.VIP, p.CLIENT_BUILD, p.STA, p.PVPRANK, "
+    "p.CREATE_TIME, p.LAST_LOGIN, p.LAST_LOGOUT, p.LOCK_TIME, p.NO_SPEAKING_TIME"
 )
 PUBLIC_FIELDS = {
     "PLAYER_ID": "player_id",
@@ -220,6 +228,19 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
     limiter = LoginLimiter()
     api_limiter = WindowLimiter()
     asset_root = Path(__file__).with_name("static")
+    try:
+        item_ids = {int(value) for value in json.loads(
+            Path(__file__).with_name("item-ids.json").read_text(encoding="utf-8"))}
+        item_names = {
+            int(item_id): str(item.get("name") or f"Vat pham #{item_id}")
+            for item_id, item in json.loads(
+                Path(__file__).with_name("item-catalog-vi.json").read_text(encoding="utf-8")
+            ).items()
+        }
+    except (OSError, ValueError, TypeError) as exc:
+        raise RuntimeError("GM item catalog is unavailable") from exc
+    if not item_ids or not item_ids.issubset(item_names):
+        raise RuntimeError("GM item catalog does not cover the client item IDs")
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "TKGM"
@@ -246,6 +267,116 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
             self.end_headers()
             self.wfile.write(encoded)
 
+        def _send_text(self, status: int, body: str):
+            encoded = body.encode("ascii")
+            self.send_response(status)
+            self._headers("text/plain; charset=us-ascii", len(encoded))
+            self.end_headers()
+            self.wfile.write(encoded)
+
+        def _redeem_gift_code(self, query_string: str):
+            if not api_limiter.allow(f"gift:{self._client_address()}", 12, 60):
+                self._send_text(200, "error=1;code=4")
+                return
+            params = parse_qs(query_string, keep_blank_values=True)
+            raw_player = params.get("user", [""])[0]
+            code = params.get("code", [""])[0].strip().upper()
+            if not raw_player.isdigit() or not GIFT_CODE_PATTERN.fullmatch(code):
+                self._send_text(200, "error=1;code=3")
+                return
+            player_id = int(raw_player)
+            if not 1 <= player_id <= 2_147_483_647:
+                self._send_text(200, "error=1;code=3")
+                return
+            code_hash = hashlib.sha256(code.encode("ascii")).digest()
+            now = datetime.utcnow()
+            try:
+                with connect_db() as db:
+                    with db.cursor() as cursor:
+                        cursor.execute("SELECT PLAYER_ID FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
+                                       (player_id,))
+                        if cursor.fetchone() is None:
+                            self._send_text(200, "error=1;code=3")
+                            return
+
+                        db.begin()
+                        cursor.execute(
+                            "SELECT code_id,item_id,quantity,max_claims,claim_count,expires_at "
+                            "FROM hp_gm_head.tk_gift_code WHERE code_hash=%s FOR UPDATE",
+                            (code_hash,))
+                        gift = cursor.fetchone()
+                        if gift is None:
+                            db.rollback()
+                            self._send_text(200, "error=1;code=3")
+                            return
+                        if gift["expires_at"] is not None and gift["expires_at"] <= now:
+                            db.rollback()
+                            self._send_text(200, "error=1;code=3")
+                            return
+
+                        cursor.execute(
+                            "SELECT status,updated_at FROM hp_gm_head.tk_gift_claim "
+                            "WHERE code_id=%s AND player_id=%s FOR UPDATE",
+                            (gift["code_id"], player_id))
+                        claim = cursor.fetchone()
+                        if claim and claim["status"] == "delivered":
+                            db.rollback()
+                            self._send_text(200, "error=2;code=-10012")
+                            return
+                        if claim and claim["status"] == "processing":
+                            elapsed = (now - claim["updated_at"]).total_seconds()
+                            if elapsed < 120:
+                                db.rollback()
+                                self._send_text(200, "error=1;code=1")
+                                return
+                            cursor.execute(
+                                "UPDATE hp_gm_head.tk_gift_claim SET updated_at=UTC_TIMESTAMP() "
+                                "WHERE code_id=%s AND player_id=%s",
+                                (gift["code_id"], player_id))
+                        else:
+                            if int(gift["claim_count"]) >= int(gift["max_claims"]):
+                                db.rollback()
+                                self._send_text(200, "error=1;code=3")
+                                return
+                            cursor.execute(
+                                "INSERT INTO hp_gm_head.tk_gift_claim "
+                                "(code_id,player_id,status,created_at,updated_at) "
+                                "VALUES (%s,%s,'processing',UTC_TIMESTAMP(),UTC_TIMESTAMP())",
+                                (gift["code_id"], player_id))
+                            cursor.execute(
+                                "UPDATE hp_gm_head.tk_gift_code SET claim_count=claim_count+1 "
+                                "WHERE code_id=%s",
+                                (gift["code_id"],))
+                        db.commit()
+
+                        marker = f"@@gift_code={code}"
+                        cursor.execute(
+                            "SELECT COUNT(*) AS sent FROM hp_game_head.t_mail_web "
+                            "WHERE RecverID=%s AND Content LIKE %s",
+                            (player_id, f"%{marker}%"))
+                        already_sent = int(cursor.fetchone()["sent"]) > 0
+                        if not already_sent:
+                            packed_item = int(gift["quantity"]) * 65_536 + int(gift["item_id"])
+                            args = [player_id, "Truyen Ky", "Qua tang", 
+                                    f"Ban nhan duoc vat pham qua ma doi thuong.{marker}", 1_296_000,
+                                    7, packed_item]
+                            args.extend([0, 0] * 11)
+                            cursor.execute(
+                                "CALL hp_game_head.P_CREATE_MAIL_WEB2(" +
+                                ",".join(["%s"] * len(args)) + ")", tuple(args))
+                            while cursor.nextset():
+                                pass
+                        cursor.execute(
+                            "UPDATE hp_gm_head.tk_gift_claim SET status='delivered', "
+                            "updated_at=UTC_TIMESTAMP(), delivered_at=UTC_TIMESTAMP() "
+                            "WHERE code_id=%s AND player_id=%s",
+                            (gift["code_id"], player_id))
+                LOG.info("gift_redeemed player_id=%s code_hint=%s", player_id, code[-6:])
+                self._send_text(200, "error=0")
+            except Exception:
+                LOG.exception("GM gift redemption failed player_id=%s", player_id)
+                self._send_text(200, "error=1;code=1")
+
         def _send_static(self, name: str, content_type: str):
             path = asset_root / name
             try:
@@ -266,6 +397,16 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 return morsel.value if morsel else None
             except Exception:
                 return None
+
+        def _client_address(self):
+            remote = self.client_address[0]
+            if remote in ("127.0.0.1", "::1"):
+                forwarded = self.headers.get("X-Forwarded-For", "").split(",", 1)[0].strip()
+                try:
+                    return str(ipaddress.ip_address(forwarded))
+                except ValueError:
+                    pass
+            return remote
 
         def _require_origin(self) -> bool:
             if self.headers.get("Origin") != origin:
@@ -300,7 +441,9 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
 
         def do_GET(self):
             target = urlsplit(self.path)
-            if target.path in ("/gm", "/gm/"):
+            if target.path == "/loginproxy/gift.php":
+                self._redeem_gift_code(target.query)
+            elif target.path in ("/gm", "/gm/"):
                 self._send_static("index.html", "text/html; charset=utf-8")
             elif target.path == "/gm/assets/app.css":
                 self._send_static("app.css", "text/css; charset=utf-8")
@@ -313,6 +456,47 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 else:
                     self._send_json(200, {"authenticated": True,
                                           "username": item[0], "csrf": item[1]})
+            elif target.path == "/gm/api/gift-codes":
+                session = sessions.get(self._cookie_token())
+                if session is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                if not api_limiter.allow(f"gift-list:{session[0]}", 30, 60):
+                    self._send_json(429, {"error": "Gift code list rate limit reached"})
+                    return
+                try:
+                    with connect_db() as db:
+                        with db.cursor() as cursor:
+                            cursor.execute(
+                                "SELECT code_id,code_hint,item_id,quantity,claim_count,max_claims,"
+                                "expires_at,created_by,created_at FROM hp_gm_head.tk_gift_code "
+                                "ORDER BY code_id DESC LIMIT 100")
+                            codes = []
+                            for row in cursor.fetchall():
+                                expires = row["expires_at"]
+                                state = ("het han" if expires is not None and expires <= datetime.utcnow()
+                                         else "da du luot" if row["claim_count"] >= row["max_claims"]
+                                         else "dang dung")
+                                codes.append({
+                                    "code_hint": row["code_hint"], "item_id": row["item_id"],
+                                    "quantity": row["quantity"], "claim_count": row["claim_count"],
+                                    "max_claims": row["max_claims"], "expires_at": _json_value(expires),
+                                    "created_by": row["created_by"],
+                                    "created_at": _json_value(row["created_at"]), "state": state,
+                                })
+                    self._send_json(200, {"gift_codes": codes})
+                except Exception:
+                    LOG.exception("GM gift code list failed")
+                    self._send_json(503, {"error": "Gift code list unavailable"})
+            elif target.path == "/gm/api/item-catalog":
+                session = sessions.get(self._cookie_token())
+                if session is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                self._send_json(200, {"items": [
+                    {"item_id": item_id, "name": item_names[item_id]}
+                    for item_id in sorted(item_ids)
+                ]})
             elif target.path == "/gm/api/players":
                 session = sessions.get(self._cookie_token())
                 if session is None:
@@ -321,23 +505,45 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 if not api_limiter.allow(f"search:{session[0]}", 60, 60):
                     self._send_json(429, {"error": "Search rate limit reached"})
                     return
-                query = parse_qs(target.query, keep_blank_values=True).get("q", [""])[0].strip()
-                if len(query) < 2 or len(query) > MAX_SEARCH:
-                    self._send_json(400, {"error": "Enter at least 2 characters"})
+                params = parse_qs(target.query, keep_blank_values=True)
+                query = params.get("q", [""])[0].strip()
+                raw_page = params.get("page", ["1"])[0]
+                if query and len(query) < 2:
+                    self._send_json(400, {"error": "Enter at least 2 characters, or clear the search to browse all players"})
                     return
-                escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-                pattern = f"%{escaped}%"
-                sql = (
-                    f"SELECT {READ_COLUMNS} FROM hp_game_head.t_player "
-                    "WHERE CAST(PLAYER_ID AS CHAR) LIKE %s OR ACCOUNT LIKE %s "
-                    "OR PLAYER_NAME LIKE %s ORDER BY PLAYER_ID DESC LIMIT 50"
+                if len(query) > MAX_SEARCH or not raw_page.isdigit():
+                    self._send_json(400, {"error": "Invalid player list request"})
+                    return
+                page = int(raw_page)
+                if not 1 <= page <= 2_000_000:
+                    self._send_json(400, {"error": "Invalid page number"})
+                    return
+                where = ""
+                values: tuple = ()
+                if query:
+                    escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                    pattern = f"%{escaped}%"
+                    where = (" WHERE CAST(COALESCE(p.PLAYER_ID,0) AS CHAR) LIKE %s "
+                             "OR a.ACCOUNT LIKE %s OR p.PLAYER_NAME LIKE %s")
+                    values = (pattern, pattern, pattern)
+                from_sql = (
+                    " FROM hp_account_head.t_mall_account AS a "
+                    "LEFT JOIN hp_game_head.t_player AS p ON p.ACCOUNT=a.ACCOUNT"
                 )
                 try:
                     with connect_db() as db:
                         with db.cursor() as cursor:
-                            cursor.execute(sql, (pattern, pattern, pattern))
+                            cursor.execute("SELECT COUNT(*) AS total" + from_sql + where,
+                                           values)
+                            total = int(cursor.fetchone()["total"])
+                            cursor.execute(
+                                f"SELECT {ACCOUNT_LIST_COLUMNS}" + from_sql + where +
+                                " ORDER BY COALESCE(p.PLAYER_ID,0) DESC,a.ACCOUNT ASC LIMIT %s OFFSET %s",
+                                (*values, PAGE_SIZE, (page - 1) * PAGE_SIZE))
                             players = [_public_player(row) for row in cursor.fetchall()]
-                    self._send_json(200, {"players": players})
+                    self._send_json(200, {"players": players, "total": total,
+                                          "page": page, "page_size": PAGE_SIZE,
+                                          "query": query})
                 except Exception:
                     LOG.exception("GM player search failed")
                     self._send_json(503, {"error": "Database search failed"})
@@ -350,7 +556,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     with connect_db() as db:
                         with db.cursor() as cursor:
                             cursor.execute(
-                                f"SELECT {READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
+                                f"SELECT {PLAYER_READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
                                 (player_id,))
                             row = cursor.fetchone()
                     if row is None:
@@ -365,7 +571,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
 
         def do_POST(self):
             target = urlsplit(self.path)
-            if target.path not in ("/gm/api/login", "/gm/api/logout"):
+            if target.path not in ("/gm/api/login", "/gm/api/logout", "/gm/api/gift-codes"):
                 self._send_json(404, {"error": "Not found"})
                 return
             if not self._require_origin():
@@ -377,7 +583,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 return
 
             if target.path == "/gm/api/login":
-                address = self.client_address[0]
+                address = self._client_address()
                 if not limiter.allowed(address):
                     self._send_json(429, {"error": "Too many attempts; wait 5 minutes"})
                     return
@@ -407,6 +613,52 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
 
             session = self._session()
             if session is None:
+                return
+            if target.path == "/gm/api/gift-codes":
+                if not api_limiter.allow(f"gift-create:{session[1]}", 10, 3600):
+                    self._send_json(429, {"error": "Gift code creation limit reached"})
+                    return
+                fields = ("item_id", "quantity", "count", "max_claims", "expires_in_days")
+                values = [data.get(field) for field in fields]
+                if any(isinstance(value, bool) or not isinstance(value, int) for value in values):
+                    self._send_json(400, {"error": "All gift code fields must be integers"})
+                    return
+                item_id, quantity, count, max_claims, expiry_days = values
+                if item_id not in item_ids:
+                    self._send_json(400, {"error": "Item ID is not present in the client item catalog"})
+                    return
+                if not 1 <= quantity <= 32_767:
+                    self._send_json(400, {"error": "Quantity must be from 1 to 32767"})
+                    return
+                if not 1 <= count <= 100 or not 1 <= max_claims <= 1_000_000:
+                    self._send_json(400, {"error": "Code count or redemption limit is invalid"})
+                    return
+                if not 0 <= expiry_days <= 3_650:
+                    self._send_json(400, {"error": "Expiry days must be from 0 to 3650"})
+                    return
+                expires_at = datetime.utcnow() + timedelta(days=expiry_days) if expiry_days else None
+                created_codes = []
+                try:
+                    with connect_db() as db:
+                        db.begin()
+                        with db.cursor() as cursor:
+                            for _ in range(count):
+                                code = "TK-" + secrets.token_hex(10).upper()
+                                code_hash = hashlib.sha256(code.encode("ascii")).digest()
+                                cursor.execute(
+                                    "INSERT INTO hp_gm_head.tk_gift_code "
+                                    "(code_hash,code_hint,item_id,quantity,max_claims,claim_count,expires_at,created_by) "
+                                    "VALUES (%s,%s,%s,%s,%s,0,%s,%s)",
+                                    (code_hash, code[-6:], item_id, quantity, max_claims,
+                                     expires_at, session[1]))
+                                created_codes.append(code)
+                        db.commit()
+                    LOG.info("gm_audit admin=%s gift_codes_created=%s item_id=%s quantity=%s max_claims=%s",
+                             session[1], count, item_id, quantity, max_claims)
+                    self._send_json(201, {"codes": created_codes})
+                except Exception:
+                    LOG.exception("GM gift code creation failed admin=%s", session[1])
+                    self._send_json(503, {"error": "Gift codes could not be created"})
                 return
             sessions.remove(session[0])
             self._send_json(200, {"authenticated": False},
@@ -447,7 +699,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 with connect_db() as db:
                     with db.cursor() as cursor:
                         cursor.execute(
-                            f"SELECT {READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
+                            f"SELECT {PLAYER_READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
                             (player_id,))
                         before = cursor.fetchone()
                         if before is None:
@@ -457,7 +709,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                         cursor.execute(f"UPDATE hp_game_head.t_player SET {assignments} WHERE PLAYER_ID=%s",
                                        (*changes.values(), player_id))
                         cursor.execute(
-                            f"SELECT {READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
+                            f"SELECT {PLAYER_READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
                             (player_id,))
                         after = cursor.fetchone()
                 change_summary = {

@@ -7,12 +7,18 @@
   const searchInput = document.getElementById('search-query');
   const results = document.getElementById('results');
   const resultCount = document.getElementById('result-count');
+  const resultTitle = document.getElementById('results-title');
+  const pageLabel = document.getElementById('players-page');
+  const totalLabel = document.getElementById('players-total');
   const profilePanel = document.getElementById('profile-panel');
   const operatorName = document.getElementById('operator-name');
   const toast = document.getElementById('toast');
   let csrf = '';
   let selectedId = null;
   let original = null;
+  let currentPage = 1;
+  let currentQuery = '';
+  let itemCatalogLoaded = false;
   let toastTimer = null;
 
   const fields = [
@@ -85,8 +91,15 @@
     return node;
   }
 
-  function renderResults(players) {
+  function renderResults(result) {
+    const players = result.players || [];
+    currentPage = Number(result.page || 1);
     resultCount.textContent = String(players.length);
+    resultTitle.textContent = result.query ? 'Kết quả tài khoản' : 'Toàn bộ tài khoản';
+    pageLabel.textContent = `Trang ${currentPage}`;
+    totalLabel.textContent = `Tổng ${Number(result.total || 0).toLocaleString('vi-VN')} tài khoản · mỗi trang ${Number(result.page_size || 50)} tài khoản.`;
+    document.getElementById('players-prev').disabled = currentPage <= 1;
+    document.getElementById('players-next').disabled = currentPage * Number(result.page_size || 50) >= Number(result.total || 0);
     results.replaceChildren();
     if (!players.length) {
       setEmptyResults('Không tìm thấy người chơi', 'Thử tìm bằng tên, tài khoản hoặc ID khác.');
@@ -94,19 +107,21 @@
     }
     for (const player of players) {
       const row = document.createElement('article');
-      row.className = `player-row${Number(player.player_id) === Number(selectedId) ? ' selected' : ''}`;
+      const hasCharacter = player.player_id !== null && player.player_id !== undefined;
+      row.className = `player-row${hasCharacter && Number(player.player_id) === Number(selectedId) ? ' selected' : ''}`;
       const main = document.createElement('div');
       main.className = 'player-main';
-      addCell(main, 'player-name', player.name);
-      addCell(main, 'player-meta', `#${player.player_id} · ${player.account}`);
+      addCell(main, 'player-name', hasCharacter ? player.name : 'Tài khoản chưa tạo nhân vật');
+      addCell(main, 'player-meta', hasCharacter ? `#${player.player_id} · ${player.account}` : `Tài khoản · ${player.account}`);
       const stats = document.createElement('span');
       stats.className = 'player-stats';
-      stats.textContent = `Cấp ${player.level ?? 0} · VIP ${player.vip ?? 0}`;
+      stats.textContent = hasCharacter ? `Cấp ${player.level ?? 0} · VIP ${player.vip ?? 0}` : 'Chưa có nhân vật';
       const open = document.createElement('button');
       open.type = 'button';
       open.className = 'player-open';
-      open.textContent = 'Mở hồ sơ';
-      open.addEventListener('click', () => loadPlayer(player.player_id));
+      open.textContent = hasCharacter ? 'Mở hồ sơ' : 'Chưa có hồ sơ';
+      open.disabled = !hasCharacter;
+      if (hasCharacter) open.addEventListener('click', () => loadPlayer(player.player_id));
       row.append(main, stats, open);
       results.append(row);
     }
@@ -248,8 +263,7 @@
         method: 'PATCH', body: JSON.stringify(changes),
       });
       renderPlayer(result.player);
-      const q = searchInput.value.trim();
-      if (q.length >= 2) await runSearch(q, false);
+      await runSearch(currentQuery, currentPage, false);
       showToast('Đã lưu chỉ số người chơi.');
     } catch (error) {
       button.disabled = false;
@@ -287,16 +301,83 @@
     }
   }
 
-  async function runSearch(query, showMessage = true) {
+  async function runSearch(query = currentQuery, page = 1, showMessage = true) {
+    currentQuery = query;
     results.innerHTML = '<div class="loading">Đang tìm hồ sơ…</div>';
     try {
-      const result = await api(`/gm/api/players?q=${encodeURIComponent(query)}`);
-      renderResults(result.players || []);
+      const result = await api(`/gm/api/players?q=${encodeURIComponent(query)}&page=${page}`);
+      renderResults(result);
       if (!result.players?.length && showMessage) showToast('Không tìm thấy người chơi.');
     } catch (error) {
       setEmptyResults('Tìm kiếm chưa hoàn tất', error.message);
       resultCount.textContent = '—';
       showToast(error.message, true);
+    }
+  }
+
+  async function loadGiftHistory() {
+    const history = document.getElementById('gift-code-history');
+    history.replaceChildren();
+    try {
+      const result = await api('/gm/api/gift-codes');
+      const codes = result.gift_codes || [];
+      if (!codes.length) {
+        const empty = document.createElement('p');
+        empty.className = 'muted';
+        empty.textContent = 'Chưa có mã vật phẩm.';
+        history.append(empty);
+        return;
+      }
+      const stateText = { 'dang dung': 'Đang dùng', 'da du luot': 'Đã hết lượt', 'het han': 'Hết hạn' };
+      for (const code of codes) {
+        const row = document.createElement('div');
+        row.className = 'gift-history-row';
+        const main = document.createElement('div');
+        const hint = document.createElement('strong');
+        hint.textContent = `••••••${code.code_hint}`;
+        const detail = document.createElement('span');
+        detail.textContent = `Vật phẩm #${code.item_id} × ${code.quantity} · ${code.claim_count}/${code.max_claims} lượt`;
+        const state = document.createElement('small');
+        state.textContent = `${stateText[code.state] || code.state} · ${code.created_at || ''}`;
+        main.append(hint, detail, state);
+        row.append(main);
+        history.append(row);
+      }
+    } catch (error) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = error.message;
+      history.append(note);
+    }
+  }
+
+  async function loadItemCatalog() {
+    if (itemCatalogLoaded) return;
+    const select = document.getElementById('gift-item-id');
+    select.disabled = true;
+    try {
+      const result = await api('/gm/api/item-catalog');
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Chọn vật phẩm';
+      const options = [placeholder];
+      for (const item of result.items || []) {
+        const option = document.createElement('option');
+        option.value = String(item.item_id);
+        option.textContent = `#${item.item_id} · ${item.name}`;
+        options.push(option);
+      }
+      select.replaceChildren(...options);
+      itemCatalogLoaded = true;
+    } catch (error) {
+      select.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Không tải được danh mục';
+      select.append(placeholder);
+      showToast(error.message, true);
+    } finally {
+      select.disabled = false;
     }
   }
 
@@ -316,6 +397,7 @@
       });
       loginForm.elements.password.value = '';
       showApp(result.username, result.csrf);
+      runSearch('', 1, false);
       searchInput.focus();
     } catch (error) {
       loginError.textContent = error.message;
@@ -328,13 +410,79 @@
   searchForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const query = searchInput.value.trim();
-    if (query.length < 2) {
-      searchInput.setCustomValidity('Nhập ít nhất 2 ký tự.');
+    if (query.length === 1) {
+      searchInput.setCustomValidity('Nhập ít nhất 2 ký tự hoặc để trống để xem toàn bộ.');
       searchInput.reportValidity();
       return;
     }
     searchInput.setCustomValidity('');
-    runSearch(query);
+    runSearch(query, 1);
+  });
+
+  document.getElementById('all-players-button').addEventListener('click', () => {
+    searchInput.value = '';
+    searchInput.setCustomValidity('');
+    runSearch('', 1);
+  });
+  document.getElementById('players-prev').addEventListener('click', () => {
+    if (currentPage > 1) runSearch(currentQuery, currentPage - 1, false);
+  });
+  document.getElementById('players-next').addEventListener('click', () => {
+    runSearch(currentQuery, currentPage + 1, false);
+  });
+
+  const playerView = document.getElementById('players-view');
+  const giftView = document.getElementById('gift-codes-view');
+  document.querySelectorAll('.gm-tab').forEach((tab) => tab.addEventListener('click', () => {
+    const isGift = tab.dataset.view === 'gift-codes';
+    document.querySelectorAll('.gm-tab').forEach((item) => item.classList.toggle('is-active', item === tab));
+    playerView.classList.toggle('is-hidden', isGift);
+    giftView.classList.toggle('is-hidden', !isGift);
+    document.getElementById('page-title').textContent = isGift ? 'Mã vật phẩm' : 'Người chơi';
+    if (isGift) {
+      loadItemCatalog();
+      loadGiftHistory();
+    }
+  }));
+
+  document.getElementById('gift-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const body = Object.fromEntries(new FormData(form));
+    for (const key of ['item_id', 'quantity', 'count', 'max_claims', 'expires_in_days']) body[key] = Number(body[key]);
+    button.disabled = true;
+    button.textContent = 'Đang tạo…';
+    try {
+      const result = await api('/gm/api/gift-codes', { method: 'POST', body: JSON.stringify(body) });
+      const list = document.getElementById('gift-code-results');
+      list.replaceChildren();
+      for (const code of result.codes || []) {
+        const row = document.createElement('div');
+        row.className = 'gift-code-row';
+        const value = document.createElement('code');
+        value.textContent = code;
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'button button-quiet';
+        copy.textContent = 'Chép mã';
+        copy.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(code);
+          showToast('Đã chép mã.');
+        });
+        row.append(value, copy);
+        list.append(row);
+      }
+      const selectedItem = form.elements.item_id.selectedOptions[0]?.textContent || `#${body.item_id}`;
+      document.getElementById('gift-code-note').textContent = `Đã tạo ${result.codes?.length || 0} mã cho ${selectedItem}. Hãy lưu lại; mã đầy đủ chỉ hiện một lần.`;
+      await loadGiftHistory();
+      showToast('Đã tạo mã vật phẩm.');
+    } catch (error) {
+      showToast(error.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Tạo mã';
+    }
   });
 
   document.getElementById('logout-button').addEventListener('click', async () => {
@@ -344,7 +492,10 @@
   });
 
   api('/gm/api/session').then((session) => {
-    if (session.authenticated) showApp(session.username, session.csrf);
+    if (session.authenticated) {
+      showApp(session.username, session.csrf);
+      runSearch('', 1, false);
+    }
     else loginForm.elements.username.focus();
   }).catch(() => { loginError.textContent = 'Không kết nối được GM server.'; });
 })();

@@ -61,11 +61,48 @@ if [ "$player_table" != 1 ]; then
     echo 'hp_game_head.t_player was not found; no GM account was created.' >&2
     exit 1
 fi
+account_column=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_account_head' AND TABLE_NAME='t_mall_account' AND COLUMN_NAME='ACCOUNT'")
+if [ "$account_column" != 1 ]; then
+    echo 'hp_account_head.t_mall_account.ACCOUNT was not found; full account browsing cannot be enabled.' >&2
+    exit 1
+fi
 required_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_player' AND COLUMN_NAME IN ('PLAYER_ID','ACCOUNT','PLAYER_NAME','LV','EXP','GOLD','FOOD','FRIENDPOINT','MALLPOINT','VIP','CLIENT_BUILD','STA','PVPRANK','CREATE_TIME','LAST_LOGIN','LAST_LOGOUT','LOCK_TIME','NO_SPEAKING_TIME')")
 if [ "$required_columns" != 18 ]; then
     echo 'The player table does not match the GM field map; no GM account was created.' >&2
     exit 1
 fi
+mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_mail_web' AND COLUMN_NAME IN ('RecverID','Content','Attach0','AttachNum0','Attach11','AttachNum11')")
+gift_procedure=$(db_query -e "SELECT COUNT(*) FROM information_schema.routines WHERE ROUTINE_SCHEMA='hp_game_head' AND ROUTINE_NAME='P_CREATE_MAIL_WEB2' AND ROUTINE_TYPE='PROCEDURE'")
+if [ "$mail_columns" != 6 ] || [ "$gift_procedure" != 1 ]; then
+    echo 'The game mail schema or P_CREATE_MAIL_WEB2 procedure is missing; gift-code setup stopped.' >&2
+    exit 1
+fi
+
+db_query -e "CREATE TABLE IF NOT EXISTS hp_gm_head.tk_gift_code (
+    code_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    code_hash BINARY(32) NOT NULL,
+    code_hint CHAR(6) NOT NULL,
+    item_id SMALLINT UNSIGNED NOT NULL,
+    quantity SMALLINT UNSIGNED NOT NULL,
+    max_claims INT UNSIGNED NOT NULL,
+    claim_count INT UNSIGNED NOT NULL DEFAULT 0,
+    expires_at DATETIME NULL,
+    created_by VARCHAR(50) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (code_id),
+    UNIQUE KEY uq_tk_gift_code_hash (code_hash),
+    KEY ix_tk_gift_code_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS hp_gm_head.tk_gift_claim (
+    code_id BIGINT UNSIGNED NOT NULL,
+    player_id INT NOT NULL,
+    status ENUM('processing','delivered') NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    delivered_at DATETIME NULL,
+    PRIMARY KEY (code_id,player_id),
+    KEY ix_tk_gift_claim_player (player_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
 printf 'GM login name (3-50 chars, letters/numbers/._@-): '
 IFS= read -r admin_user
@@ -105,6 +142,11 @@ db_password=$(openssl rand -hex 32)
     printf "REVOKE ALL PRIVILEGES, GRANT OPTION FROM '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT SELECT (PLAYER_ID, ACCOUNT, PLAYER_NAME, LV, EXP, GOLD, FOOD, FRIENDPOINT, MALLPOINT, VIP, CLIENT_BUILD, STA, PVPRANK, CREATE_TIME, LAST_LOGIN, LAST_LOGOUT, LOCK_TIME, NO_SPEAKING_TIME) ON hp_game_head.t_player TO '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT UPDATE (LV, EXP, GOLD, FOOD, FRIENDPOINT, MALLPOINT, VIP, STA, LOCK_TIME, NO_SPEAKING_TIME) ON hp_game_head.t_player TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT SELECT (ACCOUNT) ON hp_account_head.t_mall_account TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT SELECT, INSERT, UPDATE ON hp_gm_head.tk_gift_code TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT SELECT, INSERT, UPDATE ON hp_gm_head.tk_gift_claim TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT SELECT (RecverID, Content) ON hp_game_head.t_mail_web TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT EXECUTE ON PROCEDURE hp_game_head.P_CREATE_MAIL_WEB2 TO '%s'@'localhost';\n" "$MYSQL_USER"
 } | "$DBCLI" --protocol=socket --user=root
 
 install -d -m 0750 -o root -g www-data /etc/loltk
@@ -163,18 +205,38 @@ import time
 
 path = Path(sys.argv[1])
 text = path.read_text(encoding="utf-8")
-route = '''\n\t@tkGmPortal path /gm /gm/*\n\thandle @tkGmPortal {\n\t\treverse_proxy 127.0.0.1:8091\n\t}\n'''
-if "@tkGmPortal path /gm /gm/*" in text:
-    if "reverse_proxy 127.0.0.1:8091" not in text:
-        raise SystemExit("Existing GM Caddy matcher has no expected upstream; stopped.")
+def add_route(source, marker, route, route_marker):
+    if source.count(marker) != 1:
+        raise SystemExit(f"Could not uniquely locate Caddy site: {marker}")
+    start = source.index(marker) + len(marker) - 1
+    depth = 0
+    end = None
+    for index in range(start, len(source)):
+        if source[index] == "{": depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                end = index
+                break
+    if end is None:
+        raise SystemExit(f"Unclosed Caddy site: {marker}")
+    if route_marker in source[start:end + 1]:
+        return source
+    return source[:start + 1] + route + source[start + 1:]
+
+updated = add_route(
+    text, "loltk.teck.io.vn {",
+    '\n\thandle /loginproxy/gift.php {\n\t\treverse_proxy 127.0.0.1:8091\n\t}\n',
+    "handle /loginproxy/gift.php")
+updated = add_route(
+    updated, "http://103.232.122.74 {",
+    '\n\thandle /loginproxy/gift.php {\n\t\treverse_proxy 127.0.0.1:8091\n\t}\n',
+    "handle /loginproxy/gift.php")
+if updated == text:
     print("ALREADY_CONFIGURED")
     raise SystemExit(0)
-marker = "loltk.teck.io.vn {"
-if text.count(marker) != 1:
-    raise SystemExit("Could not uniquely locate the loltk.teck.io.vn Caddy site; stopped.")
 backup = path.with_name(path.name + ".bak-gm-" + time.strftime("%Y%m%d-%H%M%S", time.gmtime()))
 shutil.copy2(path, backup)
-updated = text.replace(marker, marker + route, 1)
 temporary = path.with_name(path.name + ".tmp-gm")
 temporary.write_text(updated, encoding="utf-8")
 shutil.copystat(path, temporary)
