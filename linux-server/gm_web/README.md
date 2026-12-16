@@ -20,7 +20,19 @@ and writes require a CSRF token plus the configured same-origin header.
 
 ## Install on the VPS
 
-Run `linux-server/deploy/install-gm-web.sh` as root on the existing Ubuntu VPS.
+Download and extract the current repo branch on the VPS, then run the installer
+as root. This command uses a fresh temporary directory so it does not mix with
+an older checkout:
+
+```sh
+set -e
+WORK="$(mktemp -d /root/tk-gm-deploy.XXXXXX)"
+curl -fL "https://github.com/j1dreamer/TK-ip/archive/refs/heads/linux-client-work-20261214.tar.gz" \
+  -o "$WORK/repo.tar.gz"
+tar -xzf "$WORK/repo.tar.gz" --strip-components=1 -C "$WORK"
+bash "$WORK/linux-server/deploy/install-gm-web.sh"
+```
+
 The installer checks the live MySQL socket and player schema, asks for a new
 GM username and password without echoing the password, creates a restricted
 database user, installs the systemd service, inserts a Caddy route, validates

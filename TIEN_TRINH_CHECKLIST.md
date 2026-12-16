@@ -9,11 +9,14 @@
 - Tìm ra nguyên nhân tên tướng `???`: patch `2.4.52` ghi tên Trung vào `/config/job.xml`, còn font trong IPA không có glyph CJK.
 - Đã tạo patch `2.4.63` thay tên Trung bằng tên trong IPA gốc; không cần build lại IPA.
 - Đã thêm `2.4.63` vào allowlist, build lại `route_api`; endpoint trả file đúng SHA-256.
+- Đã làm web GM tiếng Việt: đăng nhập riêng, tra cứu và chỉnh hồ sơ bằng quyền DB giới hạn.
+- Đã có installer VPS cho `https://loltk.teck.io.vn/gm`; code đã đẩy lên branch GitHub.
+- Đã chuẩn bị script retarget/ký APK trên VPS; chưa build hay kiểm tra đăng nhập bằng APK.
 
 ## ◐ Đang làm
 
-- Web GM bản đầu: đăng nhập riêng, tra cứu hồ sơ người chơi, chỉnh chỉ số có giới hạn.
 - Cài web GM lên VPS, kiểm tra đăng nhập và quyền database.
+- Retarget APK về danh sách máy chủ VPS rồi cài thử trên Android.
 
 ## ○ Chưa làm
 
@@ -22,4 +25,4 @@
 - Chưa kiểm tra patch `2.4.63` hiển thị tên tướng trong IPA.
 - Chưa xác nhận hoàn tất PvE trên server.
 
-**Tiếp theo:** deploy `linux-server/deploy/install-gm-web.sh` trên VPS rồi đăng nhập tại `https://loltk.teck.io.vn/gm`.
+**Tiếp theo:** cài GM bằng lệnh trong `linux-server/gm_web/README.md`; sau đó build APK theo `client-tools/APK_VPS_BUILD.md`.
