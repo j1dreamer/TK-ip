@@ -18,7 +18,10 @@
   let original = null;
   let currentPage = 1;
   let currentQuery = '';
-  let itemCatalogLoaded = false;
+  let itemCatalogQuery = '';
+  let itemSearchTimer = null;
+  let selectedGiftItem = null;
+  let giftRewards = [];
   let toastTimer = null;
 
   const fields = [
@@ -324,7 +327,7 @@
       if (!codes.length) {
         const empty = document.createElement('p');
         empty.className = 'muted';
-        empty.textContent = 'Chưa có mã vật phẩm.';
+        empty.textContent = 'Chưa có mã quà tặng.';
         history.append(empty);
         return;
       }
@@ -336,7 +339,13 @@
         const hint = document.createElement('strong');
         hint.textContent = `••••••${code.code_hint}`;
         const detail = document.createElement('span');
-        detail.textContent = `Vật phẩm #${code.item_id} × ${code.quantity} · ${code.claim_count}/${code.max_claims} lượt`;
+        const rewardText = (code.rewards || []).map((reward) => {
+          if (reward.type === 'item') return `${reward.name || `#${reward.item_id}`} × ${reward.quantity}`;
+          if (reward.type === 'diamonds') return `Kim cương × ${reward.amount}`;
+          if (reward.type === 'player_exp') return `Kinh nghiệm × ${reward.amount}`;
+          return 'Phần thưởng không xác định';
+        }).join(' · ');
+        detail.textContent = `${rewardText || 'Không có phần thưởng'} · ${code.claim_count}/${code.max_claims} lượt`;
         const state = document.createElement('small');
         state.textContent = `${stateText[code.state] || code.state} · ${code.created_at || ''}`;
         main.append(hint, detail, state);
@@ -351,34 +360,77 @@
     }
   }
 
-  async function loadItemCatalog() {
-    if (itemCatalogLoaded) return;
-    const select = document.getElementById('gift-item-id');
-    select.disabled = true;
-    try {
-      const result = await api('/gm/api/item-catalog');
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = 'Chọn vật phẩm';
-      const options = [placeholder];
-      for (const item of result.items || []) {
-        const option = document.createElement('option');
-        option.value = String(item.item_id);
-        option.textContent = `#${item.item_id} · ${item.name}`;
-        options.push(option);
-      }
-      select.replaceChildren(...options);
-      itemCatalogLoaded = true;
-    } catch (error) {
-      select.replaceChildren();
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = 'Không tải được danh mục';
-      select.append(placeholder);
-      showToast(error.message, true);
-    } finally {
-      select.disabled = false;
+  async function loadItemCatalog(query = '') {
+    const matches = document.getElementById('gift-item-matches');
+    itemCatalogQuery = query;
+    matches.replaceChildren();
+    if (!query.trim()) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Nhập tên hoặc ID để tìm vật phẩm.';
+      matches.append(note);
+      return;
     }
+    if (query.trim().length === 1 && !/^\d$/.test(query.trim())) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Nhập thêm ký tự để tìm.';
+      matches.append(note);
+      return;
+    }
+    try {
+      const result = await api(`/gm/api/item-catalog?q=${encodeURIComponent(query.trim())}`);
+      if (itemCatalogQuery !== query) return;
+      for (const item of result.items || []) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'gift-item-match';
+        option.setAttribute('role', 'option');
+        const label = document.createElement('span');
+        label.textContent = `#${item.item_id} · ${item.name}`;
+        option.append(label);
+        option.addEventListener('click', () => {
+          selectedGiftItem = item;
+          document.getElementById('gift-item-search').value = `#${item.item_id} · ${item.name}`;
+          matches.replaceChildren();
+        });
+        matches.append(option);
+      }
+      if (!result.items?.length) {
+        const note = document.createElement('p');
+        note.className = 'muted';
+        note.textContent = 'Không tìm thấy vật phẩm.';
+        matches.append(note);
+      }
+    } catch (error) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = error.message;
+      matches.append(note);
+    }
+  }
+
+  function renderGiftRewards() {
+    const list = document.getElementById('gift-reward-list');
+    list.replaceChildren();
+    giftRewards.forEach((reward, index) => {
+      const row = document.createElement('div');
+      row.className = 'gift-reward-row';
+      const label = document.createElement('span');
+      label.textContent = reward.type === 'item'
+        ? `#${reward.item_id} · ${reward.name} × ${reward.quantity}`
+        : `${reward.type === 'diamonds' ? 'Kim cương' : 'Kinh nghiệm người chơi'} × ${reward.amount}`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'button button-quiet';
+      remove.textContent = 'Bỏ';
+      remove.addEventListener('click', () => {
+        giftRewards = giftRewards.filter((_, rewardIndex) => rewardIndex !== index);
+        renderGiftRewards();
+      });
+      row.append(label, remove);
+      list.append(row);
+    });
   }
 
   loginForm.addEventListener('submit', async (event) => {
@@ -438,19 +490,92 @@
     document.querySelectorAll('.gm-tab').forEach((item) => item.classList.toggle('is-active', item === tab));
     playerView.classList.toggle('is-hidden', isGift);
     giftView.classList.toggle('is-hidden', !isGift);
-    document.getElementById('page-title').textContent = isGift ? 'Mã vật phẩm' : 'Người chơi';
+    document.getElementById('page-title').textContent = isGift ? 'Mã quà tặng' : 'Người chơi';
     if (isGift) {
       loadItemCatalog();
       loadGiftHistory();
     }
   }));
 
-  document.getElementById('gift-form').addEventListener('submit', async (event) => {
+  const giftForm = document.getElementById('gift-form');
+  const giftType = document.getElementById('gift-reward-type');
+  const giftItemPicker = document.getElementById('gift-item-picker');
+  const giftRewardAmount = document.getElementById('gift-reward-amount');
+  const giftCodeCount = document.getElementById('gift-code-count');
+  giftType.addEventListener('change', () => {
+    const isItem = giftType.value === 'item';
+    giftItemPicker.classList.toggle('is-hidden', !isItem);
+    giftRewardAmount.max = isItem ? '32767' : '2147483647';
+    giftRewardAmount.value = '1';
+  });
+  document.getElementById('gift-item-search').addEventListener('input', (event) => {
+    selectedGiftItem = null;
+    clearTimeout(itemSearchTimer);
+    const query = event.currentTarget.value;
+    itemSearchTimer = setTimeout(() => loadItemCatalog(query), 180);
+  });
+  document.getElementById('gift-add-reward').addEventListener('click', () => {
+    const amount = Number(giftRewardAmount.value);
+    if (!Number.isSafeInteger(amount) || amount < 1 || giftRewards.length >= 12) {
+      showToast('Số lượng không hợp lệ hoặc đã đủ 12 phần thưởng.', true);
+      return;
+    }
+    if (giftType.value === 'item') {
+      if (!selectedGiftItem) {
+        showToast('Hãy chọn vật phẩm trong kết quả tìm kiếm.', true);
+        return;
+      }
+      const existing = giftRewards.find((reward) => reward.type === 'item' && reward.item_id === selectedGiftItem.item_id);
+      if (existing) {
+        if (existing.quantity + amount > 32767) {
+          showToast('Tổng số lượng vật phẩm vượt giới hạn.', true);
+          return;
+        }
+        existing.quantity += amount;
+      } else {
+        giftRewards.push({ type: 'item', item_id: selectedGiftItem.item_id,
+          name: selectedGiftItem.name, quantity: amount });
+      }
+    } else {
+      const type = giftType.value;
+      if (!['diamonds', 'player_exp'].includes(type)) {
+        showToast('Loại phần thưởng này chưa khả dụng.', true);
+        return;
+      }
+      const existing = giftRewards.find((reward) => reward.type === type);
+      if (existing) {
+        if (existing.amount + amount > 2147483647) {
+          showToast('Tổng phần thưởng vượt giới hạn.', true);
+          return;
+        }
+        existing.amount += amount;
+      } else {
+        giftRewards.push({ type, amount });
+      }
+    }
+    renderGiftRewards();
+  });
+  document.getElementById('gift-custom-code').addEventListener('input', (event) => {
+    if (event.currentTarget.value.trim()) giftCodeCount.value = '1';
+    giftCodeCount.disabled = Boolean(event.currentTarget.value.trim());
+  });
+
+  giftForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const button = form.querySelector('button[type="submit"]');
-    const body = Object.fromEntries(new FormData(form));
-    for (const key of ['item_id', 'quantity', 'count', 'max_claims', 'expires_in_days']) body[key] = Number(body[key]);
+    if (!giftRewards.length) {
+      showToast('Thêm ít nhất một phần thưởng trước khi tạo mã.', true);
+      return;
+    }
+    const body = {
+      custom_code: document.getElementById('gift-custom-code').value.trim(),
+      count: Number(giftCodeCount.value),
+      max_claims: Number(form.elements.max_claims.value),
+      expires_in_days: Number(form.elements.expires_in_days.value),
+      rewards: giftRewards.map(({ type, item_id, quantity, amount }) =>
+        type === 'item' ? { type, item_id, quantity } : { type, amount }),
+    };
     button.disabled = true;
     button.textContent = 'Đang tạo…';
     try {
@@ -473,10 +598,14 @@
         row.append(value, copy);
         list.append(row);
       }
-      const selectedItem = form.elements.item_id.selectedOptions[0]?.textContent || `#${body.item_id}`;
-      document.getElementById('gift-code-note').textContent = `Đã tạo ${result.codes?.length || 0} mã cho ${selectedItem}. Hãy lưu lại; mã đầy đủ chỉ hiện một lần.`;
+      const codeLabel = body.custom_code ? ` mã ${body.custom_code.toUpperCase()}` : ` ${result.codes?.length || 0} mã`;
+      document.getElementById('gift-code-note').textContent = `Đã tạo${codeLabel} với ${giftRewards.length} phần thưởng. Hãy lưu mã; mã đầy đủ chỉ hiện một lần.`;
+      if (body.custom_code) {
+        document.getElementById('gift-custom-code').value = '';
+        giftCodeCount.disabled = false;
+      }
       await loadGiftHistory();
-      showToast('Đã tạo mã vật phẩm.');
+      showToast('Đã tạo mã quà tặng.');
     } catch (error) {
       showToast(error.message, true);
     } finally {

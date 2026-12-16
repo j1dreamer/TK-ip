@@ -11,6 +11,7 @@ import re
 import secrets
 import threading
 import time
+import unicodedata
 from datetime import date, datetime, timedelta
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,7 +23,9 @@ SESSION_SECONDS = 8 * 60 * 60
 MAX_BODY = 16 * 1024
 MAX_SEARCH = 64
 PAGE_SIZE = 50
-GIFT_CODE_PATTERN = re.compile(r"TK-[0-9A-F]{20}")
+GIFT_CODE_PATTERN = re.compile(r"[A-Z0-9][A-Z0-9_-]{3,31}")
+MAX_GIFT_REWARDS = 12
+MAX_REWARD_AMOUNT = 2_147_483_647
 PASSWORD_ITERATIONS = 310_000
 
 PLAYER_READ_COLUMNS = (
@@ -101,6 +104,52 @@ def _json_value(value):
     if isinstance(value, bytes):
         return value.decode("utf-8", errors="replace")
     return value
+
+
+def _parse_reward_bundle(raw, legacy_item_id=None, legacy_quantity=None):
+    """Return a validated stored reward list, preserving pre-bundle codes."""
+    if raw:
+        try:
+            rewards = json.loads(raw)
+        except (TypeError, ValueError):
+            rewards = None
+        if isinstance(rewards, list) and rewards:
+            return rewards
+    if legacy_item_id:
+        return [{"type": "item", "item_id": int(legacy_item_id),
+                 "quantity": int(legacy_quantity or 1)}]
+    return []
+
+
+def _validate_rewards(raw, item_ids):
+    if not isinstance(raw, list) or not 1 <= len(raw) <= MAX_GIFT_REWARDS:
+        raise ValueError("Add from 1 to 12 rewards")
+    rewards = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            raise ValueError("Invalid reward entry")
+        kind = entry.get("type")
+        if kind == "item":
+            item_id, quantity = entry.get("item_id"), entry.get("quantity")
+            if (isinstance(item_id, bool) or not isinstance(item_id, int) or item_id not in item_ids
+                    or isinstance(quantity, bool) or not isinstance(quantity, int)
+                    or not 1 <= quantity <= 32_767):
+                raise ValueError("Choose a valid item and quantity")
+            rewards.append({"type": "item", "item_id": item_id, "quantity": quantity})
+        elif kind in ("diamonds", "player_exp"):
+            amount = entry.get("amount")
+            if (isinstance(amount, bool) or not isinstance(amount, int)
+                    or not 1 <= amount <= MAX_REWARD_AMOUNT):
+                raise ValueError("Reward amount must be from 1 to 2147483647")
+            rewards.append({"type": kind, "amount": amount})
+        else:
+            raise ValueError("Unsupported reward type")
+    return rewards
+
+
+def _search_fold(value: str) -> str:
+    normalized = unicodedata.normalize("NFKD", value.casefold().replace("đ", "d"))
+    return "".join(char for char in normalized if not unicodedata.combining(char))
 
 
 def _public_player(row: dict) -> dict:
@@ -301,7 +350,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
 
                         db.begin()
                         cursor.execute(
-                            "SELECT code_id,item_id,quantity,max_claims,claim_count,expires_at "
+                            "SELECT code_id,item_id,quantity,reward_bundle,max_claims,claim_count,expires_at "
                             "FROM hp_gm_head.tk_gift_code WHERE code_hash=%s FOR UPDATE",
                             (code_hash,))
                         gift = cursor.fetchone()
@@ -315,7 +364,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                             return
 
                         cursor.execute(
-                            "SELECT status,updated_at FROM hp_gm_head.tk_gift_claim "
+                            "SELECT status,updated_at,stats_applied FROM hp_gm_head.tk_gift_claim "
                             "WHERE code_id=%s AND player_id=%s FOR UPDATE",
                             (gift["code_id"], player_id))
                         claim = cursor.fetchone()
@@ -340,8 +389,8 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                                 return
                             cursor.execute(
                                 "INSERT INTO hp_gm_head.tk_gift_claim "
-                                "(code_id,player_id,status,created_at,updated_at) "
-                                "VALUES (%s,%s,'processing',UTC_TIMESTAMP(),UTC_TIMESTAMP())",
+                                "(code_id,player_id,status,stats_applied,created_at,updated_at) "
+                                "VALUES (%s,%s,'processing',0,UTC_TIMESTAMP(),UTC_TIMESTAMP())",
                                 (gift["code_id"], player_id))
                             cursor.execute(
                                 "UPDATE hp_gm_head.tk_gift_code SET claim_count=claim_count+1 "
@@ -355,17 +404,37 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                             "WHERE RecverID=%s AND Content LIKE %s",
                             (player_id, f"%{marker}%"))
                         already_sent = int(cursor.fetchone()["sent"]) > 0
-                        if not already_sent:
-                            packed_item = int(gift["quantity"]) * 65_536 + int(gift["item_id"])
-                            args = [player_id, "Truyen Ky", "Qua tang", 
-                                    f"Ban nhan duoc vat pham qua ma doi thuong.{marker}", 1_296_000,
-                                    7, packed_item]
-                            args.extend([0, 0] * 11)
+                        rewards = _parse_reward_bundle(
+                            gift.get("reward_bundle"), gift.get("item_id"), gift.get("quantity"))
+                        item_rewards = [reward for reward in rewards if reward.get("type") == "item"]
+                        stat_rewards = [reward for reward in rewards
+                                        if reward.get("type") in ("diamonds", "player_exp")]
+                        if item_rewards and not already_sent:
+                            args = [player_id, "Truyen Ky", "Qua tang",
+                                    f"Qua doi thuong da duoc cap.{marker}", 1_296_000]
+                            for reward in item_rewards:
+                                packed_item = int(reward["quantity"]) * 65_536 + int(reward["item_id"])
+                                args.extend([7, packed_item])
+                            args.extend([0, 0] * (MAX_GIFT_REWARDS - len(item_rewards)))
                             cursor.execute(
                                 "CALL hp_game_head.P_CREATE_MAIL_WEB2(" +
                                 ",".join(["%s"] * len(args)) + ")", tuple(args))
                             while cursor.nextset():
                                 pass
+                        if stat_rewards and not (claim and claim.get("stats_applied")):
+                            diamonds = sum(reward["amount"] for reward in stat_rewards
+                                           if reward["type"] == "diamonds")
+                            player_exp = sum(reward["amount"] for reward in stat_rewards
+                                             if reward["type"] == "player_exp")
+                            cursor.execute(
+                                "UPDATE hp_game_head.t_player SET "
+                                "MALLPOINT=LEAST(2147483647,COALESCE(MALLPOINT,0)+%s), "
+                                "EXP=LEAST(2147483647,COALESCE(EXP,0)+%s) WHERE PLAYER_ID=%s",
+                                (diamonds, player_exp, player_id))
+                            cursor.execute(
+                                "UPDATE hp_gm_head.tk_gift_claim SET stats_applied=1 "
+                                "WHERE code_id=%s AND player_id=%s",
+                                (gift["code_id"], player_id))
                         cursor.execute(
                             "UPDATE hp_gm_head.tk_gift_claim SET status='delivered', "
                             "updated_at=UTC_TIMESTAMP(), delivered_at=UTC_TIMESTAMP() "
@@ -468,7 +537,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     with connect_db() as db:
                         with db.cursor() as cursor:
                             cursor.execute(
-                                "SELECT code_id,code_hint,item_id,quantity,claim_count,max_claims,"
+                            "SELECT code_id,code_hint,item_id,quantity,reward_bundle,claim_count,max_claims,"
                                 "expires_at,created_by,created_at FROM hp_gm_head.tk_gift_code "
                                 "ORDER BY code_id DESC LIMIT 100")
                             codes = []
@@ -477,9 +546,16 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                                 state = ("het han" if expires is not None and expires <= datetime.utcnow()
                                          else "da du luot" if row["claim_count"] >= row["max_claims"]
                                          else "dang dung")
+                                rewards = _parse_reward_bundle(
+                                    row.get("reward_bundle"), row.get("item_id"), row.get("quantity"))
+                                for reward in rewards:
+                                    if reward.get("type") == "item":
+                                        reward["name"] = item_names.get(int(reward["item_id"]),
+                                                                       f"Vat pham #{reward['item_id']}")
                                 codes.append({
                                     "code_hint": row["code_hint"], "item_id": row["item_id"],
-                                    "quantity": row["quantity"], "claim_count": row["claim_count"],
+                                    "quantity": row["quantity"], "rewards": rewards,
+                                    "claim_count": row["claim_count"],
                                     "max_claims": row["max_claims"], "expires_at": _json_value(expires),
                                     "created_by": row["created_by"],
                                     "created_at": _json_value(row["created_at"]), "state": state,
@@ -493,10 +569,18 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 if session is None:
                     self._send_json(401, {"error": "Login required"})
                     return
-                self._send_json(200, {"items": [
+                query = parse_qs(target.query, keep_blank_values=True).get("q", [""])[0].strip()
+                if len(query) > MAX_SEARCH:
+                    self._send_json(400, {"error": "Item search is too long"})
+                    return
+                folded = _search_fold(query)
+                matches = [
                     {"item_id": item_id, "name": item_names[item_id]}
                     for item_id in sorted(item_ids)
-                ]})
+                    if (not folded or folded in str(item_id) or folded in _search_fold(item_names[item_id]))
+                ]
+                self._send_json(200, {"items": matches if not folded else matches[:100],
+                                      "total": len(matches)})
             elif target.path == "/gm/api/players":
                 session = sessions.get(self._cookie_token())
                 if session is None:
@@ -618,43 +702,65 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 if not api_limiter.allow(f"gift-create:{session[1]}", 10, 3600):
                     self._send_json(429, {"error": "Gift code creation limit reached"})
                     return
-                fields = ("item_id", "quantity", "count", "max_claims", "expires_in_days")
+                fields = ("count", "max_claims", "expires_in_days")
                 values = [data.get(field) for field in fields]
                 if any(isinstance(value, bool) or not isinstance(value, int) for value in values):
-                    self._send_json(400, {"error": "All gift code fields must be integers"})
+                    self._send_json(400, {"error": "Code count and limits must be integers"})
                     return
-                item_id, quantity, count, max_claims, expiry_days = values
-                if item_id not in item_ids:
-                    self._send_json(400, {"error": "Item ID is not present in the client item catalog"})
-                    return
-                if not 1 <= quantity <= 32_767:
-                    self._send_json(400, {"error": "Quantity must be from 1 to 32767"})
-                    return
+                count, max_claims, expiry_days = values
                 if not 1 <= count <= 100 or not 1 <= max_claims <= 1_000_000:
                     self._send_json(400, {"error": "Code count or redemption limit is invalid"})
                     return
                 if not 0 <= expiry_days <= 3_650:
                     self._send_json(400, {"error": "Expiry days must be from 0 to 3650"})
                     return
+                raw_rewards = data.get("rewards")
+                if raw_rewards is None and "item_id" in data and "quantity" in data:
+                    raw_rewards = [{"type": "item", "item_id": data.get("item_id"),
+                                    "quantity": data.get("quantity")}]
+                try:
+                    rewards = _validate_rewards(raw_rewards, item_ids)
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                    return
+                custom_code = str(data.get("custom_code") or "").strip().upper()
+                if custom_code and (not GIFT_CODE_PATTERN.fullmatch(custom_code) or count != 1):
+                    self._send_json(400, {
+                        "error": "Custom codes use 4-32 letters, numbers, _ or -; create one custom code at a time"
+                    })
+                    return
                 expires_at = datetime.utcnow() + timedelta(days=expiry_days) if expiry_days else None
                 created_codes = []
+                legacy_item = next((reward for reward in rewards if reward["type"] == "item"), None)
+                item_id = legacy_item["item_id"] if legacy_item else 0
+                quantity = legacy_item["quantity"] if legacy_item else 0
+                bundle_json = json.dumps(rewards, ensure_ascii=False, separators=(",", ":"))
                 try:
                     with connect_db() as db:
                         db.begin()
                         with db.cursor() as cursor:
-                            for _ in range(count):
-                                code = "TK-" + secrets.token_hex(10).upper()
+                            codes_to_create = ([custom_code] if custom_code else
+                                               ["TK-" + secrets.token_hex(10).upper()
+                                                for _ in range(count)])
+                            for code in codes_to_create:
                                 code_hash = hashlib.sha256(code.encode("ascii")).digest()
+                                cursor.execute("SELECT code_id FROM hp_gm_head.tk_gift_code WHERE code_hash=%s",
+                                               (code_hash,))
+                                if cursor.fetchone() is not None:
+                                    db.rollback()
+                                    self._send_json(409, {"error": "This gift code already exists"})
+                                    return
                                 cursor.execute(
                                     "INSERT INTO hp_gm_head.tk_gift_code "
-                                    "(code_hash,code_hint,item_id,quantity,max_claims,claim_count,expires_at,created_by) "
-                                    "VALUES (%s,%s,%s,%s,%s,0,%s,%s)",
-                                    (code_hash, code[-6:], item_id, quantity, max_claims,
+                                    "(code_hash,code_hint,item_id,quantity,reward_bundle,max_claims,claim_count,expires_at,created_by) "
+                                    "VALUES (%s,%s,%s,%s,%s,%s,0,%s,%s)",
+                                    (code_hash, code[-6:], item_id, quantity, bundle_json, max_claims,
                                      expires_at, session[1]))
                                 created_codes.append(code)
                         db.commit()
-                    LOG.info("gm_audit admin=%s gift_codes_created=%s item_id=%s quantity=%s max_claims=%s",
-                             session[1], count, item_id, quantity, max_claims)
+                    reward_kinds = ",".join(sorted({reward["type"] for reward in rewards}))
+                    LOG.info("gm_audit admin=%s gift_codes_created=%s reward_kinds=%s reward_count=%s max_claims=%s",
+                             session[1], len(created_codes), reward_kinds, len(rewards), max_claims)
                     self._send_json(201, {"codes": created_codes})
                 except Exception:
                     LOG.exception("GM gift code creation failed admin=%s", session[1])

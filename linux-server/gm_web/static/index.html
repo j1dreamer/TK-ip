@@ -62,7 +62,7 @@
 
       <nav class="gm-tabs" aria-label="Công cụ GM">
         <button class="gm-tab is-active" type="button" data-view="players">Người chơi</button>
-        <button class="gm-tab" type="button" data-view="gift-codes">Mã vật phẩm</button>
+        <button class="gm-tab" type="button" data-view="gift-codes">Mã quà tặng</button>
       </nav>
 
       <div id="players-view">
@@ -118,18 +118,32 @@
 
       <section id="gift-codes-view" class="gift-view is-hidden" aria-labelledby="gift-title">
         <div class="gift-intro">
-          <p class="section-kicker">Phát vật phẩm qua thư trong game</p>
-          <h2 id="gift-title">Tạo mã vật phẩm</h2>
+          <p class="section-kicker">Quà trong game</p>
+          <h2 id="gift-title">Tạo mã quà tặng</h2>
           <p>Mã được giới hạn lượt dùng và có thể đặt ngày hết hạn. Client hiện chưa xác nhận màn nhập mã đổi quà.</p>
         </div>
         <form id="gift-form" class="gift-form">
-          <label for="gift-item-id">Vật phẩm</label>
-          <select id="gift-item-id" name="item_id" required>
-            <option value="">Đang tải danh mục vật phẩm…</option>
+          <label for="gift-custom-code">Mã tùy chỉnh (để trống để tạo mã ngẫu nhiên)</label>
+          <input id="gift-custom-code" name="custom_code" type="text" minlength="4" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{3,31}" autocomplete="off" placeholder="VD: TANGQUA2026">
+          <small>4–32 ký tự: chữ, số, gạch dưới hoặc gạch ngang. Mã được đổi thành chữ hoa.</small>
+          <label for="gift-reward-type">Loại phần thưởng</label>
+          <select id="gift-reward-type">
+            <option value="item">Vật phẩm</option>
+            <option value="diamonds">Kim cương</option>
+            <option value="player_exp">Kinh nghiệm người chơi</option>
+            <option value="vip_exp" disabled>Kinh nghiệm VIP — chưa khả dụng</option>
           </select>
-          <small>Danh mục tên Việt từ tài nguyên client; mã vẫn lưu ID vật phẩm.</small>
-          <label for="gift-quantity">Số lượng</label>
-          <input id="gift-quantity" name="quantity" type="number" min="1" max="32767" value="1" step="1" required>
+          <small>Kinh nghiệm VIP đang khóa: nguồn hiện chưa xác nhận trường dữ liệu của game, nên không gán nhầm vật phẩm.</small>
+          <div id="gift-item-picker">
+            <label for="gift-item-search">Tìm vật phẩm theo tên hoặc ID</label>
+            <input id="gift-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên hoặc ID vật phẩm">
+            <div id="gift-item-matches" class="gift-item-matches" role="listbox" aria-label="Kết quả vật phẩm"></div>
+          </div>
+          <label for="gift-reward-amount">Số lượng</label>
+          <input id="gift-reward-amount" type="number" min="1" max="32767" value="1" step="1" required>
+          <button id="gift-add-reward" class="button button-quiet" type="button">Thêm phần thưởng</button>
+          <div id="gift-reward-list" class="gift-reward-list" aria-live="polite"></div>
+          <small>Tối đa 12 phần thưởng trong mỗi mã. Kim cương dùng MALLPOINT; kinh nghiệm dùng EXP.</small>
           <label for="gift-code-count">Số mã cần tạo</label>
           <input id="gift-code-count" name="count" type="number" min="1" max="100" value="1" step="1" required>
           <label for="gift-max-claims">Lượt dùng tối đa mỗi mã</label>

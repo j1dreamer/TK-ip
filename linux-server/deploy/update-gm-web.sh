@@ -61,6 +61,17 @@ CREATE TABLE IF NOT EXISTS hp_gm_head.tk_gift_claim (
     KEY ix_tk_gift_claim_player (player_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
+# Extend existing gift tables safely; MySQL 5.5 does not support
+# ADD COLUMN IF NOT EXISTS, so inspect the schema before each ALTER.
+has_reward_bundle=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_gm_head' AND TABLE_NAME='tk_gift_code' AND COLUMN_NAME='reward_bundle'")
+if [ "$has_reward_bundle" = 0 ]; then
+    db_query -e "ALTER TABLE hp_gm_head.tk_gift_code ADD COLUMN reward_bundle MEDIUMTEXT NULL AFTER quantity"
+fi
+has_stats_applied=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_gm_head' AND TABLE_NAME='tk_gift_claim' AND COLUMN_NAME='stats_applied'")
+if [ "$has_stats_applied" = 0 ]; then
+    db_query -e "ALTER TABLE hp_gm_head.tk_gift_claim ADD COLUMN stats_applied TINYINT(1) NOT NULL DEFAULT 0 AFTER status"
+fi
+
 db_query -e "GRANT SELECT,INSERT,UPDATE ON hp_gm_head.tk_gift_code TO '$MYSQL_USER'@'localhost';
 GRANT SELECT,INSERT,UPDATE ON hp_gm_head.tk_gift_claim TO '$MYSQL_USER'@'localhost';
 GRANT SELECT (ACCOUNT) ON hp_account_head.t_mall_account TO '$MYSQL_USER'@'localhost';
