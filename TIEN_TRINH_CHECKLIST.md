@@ -12,6 +12,7 @@
 - `OnNetEventConnect` gửi bản tin ID `1` dài 196 byte; 4 byte transport header khớp chênh lệch `200 - 196`.
 - Đã xác định cả hai từ 16-bit trong capture là ciphertext; transform đổi 198 byte đầu và để nguyên 2 byte cuối.
 - Capture mới giải mã thành công: ID `1`, dài 196 byte, control `0x524a`, sequence `1`, đúng một ứng viên; payload không được ghi.
+- Trace tĩnh gateway gốc: ID `0x01` phải đúng 196 byte; gateway chuyển đăng nhập thành ID `0x02`/208 byte gửi manager.
 - Probe gửi ID `0x01` toàn byte 0 với transport chưa xác minh; IPA đóng socket sau phản hồi giả.
 - `Session stopped` là tiến trình probe một lần kết thúc bình thường, không phải VPS/SSH bị tắt.
 - IPA chỉ gửi guard `0x26` khi cờ nội bộ `+0x33f8` khác 0; nếu cờ bằng 0, client đi nhánh khác.
