@@ -195,7 +195,7 @@
     const actions = document.createElement('div');
     actions.className = 'profile-actions';
     const note = document.createElement('small');
-    note.textContent = 'Thay đổi có hiệu lực trực tiếp trên hồ sơ game.';
+    note.textContent = 'Ghi trực tiếp vào database; hãy thử trên nhân vật đang offline trước.';
     const save = document.createElement('button');
     save.type = 'button';
     save.className = 'button button-primary';

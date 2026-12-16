@@ -45,6 +45,8 @@ in with the credentials entered during installation. Service and audit logs:
 journalctl -u tk-gm-web.service -f -o cat
 ```
 
-The initial version edits only the listed scalar fields. It does not expose
+The initial version edits only the listed scalar fields directly in the game
+database. Try it on an offline test character first; a running game process may
+hold player state in memory. It does not expose
 SQL, password resets, mail attachments, GM command queues, or archived PHP
 pages.

@@ -24,5 +24,6 @@
 - Chưa xử lý vùng Dynamic Island trong IPA. IPA hiện có là binary; `ios-port/ios-app` chỉ là prototype, không có mã nguồn giao diện/engine của game để sửa vùng vẽ và tọa độ chạm.
 - Chưa kiểm tra patch `2.4.63` hiển thị tên tướng trong IPA.
 - Chưa xác nhận hoàn tất PvE trên server.
+- Game core hiện vẫn là các EXE Windows chạy qua Wine; chưa được viết lại native Linux.
 
 **Tiếp theo:** cài GM bằng lệnh trong `linux-server/gm_web/README.md`; sau đó build APK theo `client-tools/APK_VPS_BUILD.md`.
