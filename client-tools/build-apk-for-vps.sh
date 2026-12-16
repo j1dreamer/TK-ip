@@ -87,7 +87,7 @@ fi
 
 zipalign -f -p 4 "$UNSIGNED" "$ALIGNED"
 apksigner sign --ks "$KEYSTORE" --ks-key-alias "$ALIAS" \
-  --ks-pass "file:$PASSWORD_FILE" --key-pass "file:$PASSWORD_FILE" \
+  --ks-pass "file:$PASSWORD_FILE" \
   --out "$SIGNED" "$ALIGNED"
 apksigner verify --verbose --print-certs "$SIGNED"
 unzip -p "$SIGNED" assets/thinclient.xml | \
