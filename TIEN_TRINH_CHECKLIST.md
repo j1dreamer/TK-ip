@@ -11,7 +11,7 @@
 - Đã thêm `2.4.63` vào allowlist, build lại `route_api`; endpoint trả file đúng SHA-256.
 - Đã làm web GM tiếng Việt: đăng nhập riêng, tra cứu và chỉnh hồ sơ bằng quyền DB giới hạn.
 - Đã có installer VPS cho `https://loltk.teck.io.vn/gm`; code đã đẩy lên branch GitHub.
-- Đã chuẩn bị script retarget/ký APK trên VPS; chưa build hay kiểm tra đăng nhập bằng APK.
+- Đã chuẩn bị script retarget/ký APK trên VPS; APK nguồn là build `2.2.0`, chưa xác nhận tương thích server `2.4.52`.
 
 ## ◐ Đang làm
 

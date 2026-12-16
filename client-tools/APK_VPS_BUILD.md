@@ -36,6 +36,12 @@ This only verifies package retargeting and APK signature. A live game login
 still depends on the server-list/login-proxy and game gateway accepting this
 Android build's protocol.
 
+The source APK advertises build `2.2.0`, while the current iOS/server resources
+are at `2.4.52` (with the hero-name resource patch at `2.4.63`). Retargeting
+changes the server-list address; it does not upgrade the Android engine or its
+game resources. Treat the APK as a connection candidate until it is opened on
+Android and its gateway/login flow is confirmed.
+
 The signed output is `/root/tk-apk-retarget/tk-vps-signed.apk`. Copy it back to
 Windows with:
 
