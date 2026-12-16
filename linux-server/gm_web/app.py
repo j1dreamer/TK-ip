@@ -62,18 +62,26 @@ EDITABLE_FIELDS = {
 COOKIE_NAME = "tk_gm_session"
 
 
-def verify_password(password: str, encoded: str) -> bool:
+def parse_password_hash(encoded: str) -> tuple[int, bytes, bytes] | None:
     try:
         scheme, rounds, salt_hex, digest_hex = encoded.split("$", 3)
         iterations = int(rounds)
         salt = bytes.fromhex(salt_hex)
         expected = bytes.fromhex(digest_hex)
     except (ValueError, TypeError):
-        return False
+        return None
     if scheme != "pbkdf2_sha256" or not (100_000 <= iterations <= 2_000_000):
-        return False
+        return None
     if not (16 <= len(salt) <= 64 and len(expected) == 32):
+        return None
+    return iterations, salt, expected
+
+
+def verify_password(password: str, encoded: str) -> bool:
+    parsed = parse_password_hash(encoded)
+    if parsed is None:
         return False
+    iterations, salt, expected = parsed
     actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt,
                                  iterations, dklen=32)
     return hmac.compare_digest(actual, expected)
@@ -488,7 +496,7 @@ def main():
     password_hash = os.environ.get("GM_ADMIN_PASSWORD_HASH", "")
     if not re.fullmatch(r"[A-Za-z0-9_.@-]{3,50}", username):
         parser.error("GM_ADMIN_USER must be configured")
-    if not verify_password("startup-check", password_hash):
+    if parse_password_hash(password_hash) is None:
         parser.error("GM_ADMIN_PASSWORD_HASH must be a valid PBKDF2 hash")
     if not args.origin.startswith("https://"):
         parser.error("GM origin must use HTTPS")
