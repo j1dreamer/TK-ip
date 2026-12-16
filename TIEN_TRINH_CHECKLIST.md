@@ -30,7 +30,7 @@
 - Log manager ghi thiếu `weeklyrank.xml` và đường dẫn script Windows không nhận; cần đánh giá sau khi sửa giới hạn gateway.
 - Dựng game gateway Linux chạy lâu dài; cổng `8902` hiện chưa có server game native.
 - Xác minh transport và luồng đăng nhập bằng phản hồi thật, không dùng gói giả lập.
-- Khôi phục `sgw-max-user-count=10000` trong hai file VPS, restart Wine core, rồi thử đăng nhập IPA và kiểm tra thông báo.
+- Đã chuẩn bị `linux-server/deploy/repair-wine-gateway-limit.sh`: backup, khôi phục `sgw-max-user-count=10000`, restart Wine core; sau đó thử lại IPA.
 - HTTP công khai được chấp nhận tạm thời theo yêu cầu; `sid` có thể lộ mật khẩu.
 
 ## ○ Chưa làm
