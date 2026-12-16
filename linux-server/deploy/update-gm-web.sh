@@ -136,7 +136,17 @@ if ! systemctl is-active --quiet tk-gm-web.service; then
     echo 'GM service failed to start; restored the previous application files.' >&2
     exit 1
 fi
-curl -fsS --max-time 5 http://127.0.0.1:8091/gm -o /dev/null
+attempt=0
+until curl -fsS --max-time 2 http://127.0.0.1:8091/gm -o /dev/null; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 20 ]; then
+        systemctl status tk-gm-web.service --no-pager >&2 || true
+        journalctl -u tk-gm-web.service -n 40 --no-pager -o cat >&2 || true
+        echo 'GM local health endpoint did not become ready.' >&2
+        exit 1
+    fi
+    sleep 1
+done
 curl --fail --silent --show-error --max-time 12 --resolve loltk.teck.io.vn:443:127.0.0.1 \
     -o /dev/null -w 'GM_PUBLIC_HTTP=%{http_code}\n' https://loltk.teck.io.vn/gm
 echo 'GM_WEB_UPDATED'
