@@ -25,12 +25,12 @@ first 198 bytes, leaving the last two bytes clear. The captured `0x4a20` and
 `51619` values are encrypted on-wire words; neither should be interpreted as
 the plaintext control or sequence.
 
-`ipa_v14_transport.py` reverses the two table transforms and searches the
-16-bit control-word space. The initial path uses zero state words because the
-client initializes these per-connection fields before the later guard reply
-sets them. A successful diagnostic should report `DECODE_STATUS=OK`, message
-ID `0x0001`, and length `196`. This verifies decoding of the first client
-packet only. The listener still closes the socket, so it is not a gateway and
-cannot make the IPA log in. If decoding has no unique match, the zero-state
-assumption or transform activation needs another trace; do not try guessed
-server replies.
+`ipa_v14_transport.py` searches the effective transform offsets instead of
+assuming the connection state starts at zero. It accepts only the observed
+196-byte ID-1 layout and checks its four bounded C-string terminators in
+memory. It reports no key values or message contents. A successful diagnostic
+should report `DECODE_STATUS=OK_WITH_INFERRED_KEYS`, message ID `0x0001`, and
+length `196`. This verifies decoding of the first client packet only. The
+listener still closes the socket, so it is not a gateway and cannot make the
+IPA log in. If decoding has no unique match, do not try guessed server replies;
+the transport initialization or message-layout hypothesis needs another trace.

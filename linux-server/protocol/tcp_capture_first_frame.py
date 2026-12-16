@@ -77,12 +77,12 @@ async def run(bind: str, port: int, timeout: float, idle: float,
                 if attempt is None:
                     print("DECODE_STATUS=TRUNCATED_FRAME")
                 elif attempt.status != "ok":
-                    print(f"DECODE_STATUS={attempt.status.upper()}_WITH_ZERO_INITIAL_SEEDS")
+                    print(f"DECODE_STATUS={attempt.status.upper()}_WITH_INFERRED_KEYS")
                     print(f"DECODE_CANDIDATES={attempt.candidate_count}")
                 else:
                     decoded = attempt.decoded
                     assert decoded is not None
-                    print("DECODE_STATUS=OK")
+                    print("DECODE_STATUS=OK_WITH_INFERRED_KEYS")
                     print(f"DECODED_CONTROL_WORD_U16_LE=0x{decoded.control_word:04x}")
                     print(f"DECODED_SEQUENCE_U16_LE={decoded.sequence}")
                     print(f"APPLICATION_MESSAGE_ID=0x{decoded.message_id:04x}")
