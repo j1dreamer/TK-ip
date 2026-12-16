@@ -1,14 +1,16 @@
 # Public HTTP handoff for the current IPA
 
 Use this for the operator-requested temporary setup. Static IPA analysis
-indicates that the handoff downloader accepts `http://` but not `https://`. Its
-query parameter `sid` may contain the account password, so public HTTP can
-expose credentials on the network. Route HTTPS registration and the HTTP
-handoff through the same IdentityService and live game database; the isolated
-`tk-mysql55-case-check` clone is only for compatibility checks.
+indicates that the handoff downloader accepts `http://` but not `https://`.
+The IPA derives `/loginproxy/auth.php` from the selected server's `ucloginproxy`
+URL, so when that URL uses the public IP, both account auth and game handoff
+must route to the same IdentityService and live game database. Their query
+parameters may contain the password, so public HTTP can expose credentials on
+the network. The isolated `tk-mysql55-case-check` clone is only for checks.
 
 This setup routes the public IP's handoff requests to IdentityService on
-`127.0.0.1:8444`, and serves an updated single-server XML. The helper
+`127.0.0.1:8444` for both `/loginproxy/auth.php` and the handoff, and serves an
+updated single-server XML. The helper
 `switch-identity-handoff-to-game-db.sh` configures registration and handoff to
 use the host MariaDB read by the Wine game manager. This does **not** add a game
 gateway; port `8902` still needs a compatible server.

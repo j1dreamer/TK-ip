@@ -139,8 +139,129 @@ desired_handler = (
 )
 text = text[:handler_start] + desired_handler + text[handler_end:]
 
+# The IPA derives /loginproxy/auth.php from the selected server's
+# ucloginproxy URL. Route that HTTP auth request to the same service/database
+# as its subsequent login_query.php handoff, not the legacy nginx backend.
+host = re.search(r'(?m)^http://103\.232\.122\.74\s*\{\s*$', text)
+depth = 1
+block_end = None
+for index, character in enumerate(text[host.end():], start=host.end()):
+    if character == '{':
+        depth += 1
+    elif character == '}':
+        depth -= 1
+        if depth == 0:
+            block_end = index
+            break
+if block_end is None:
+    print('The public IP site block is incomplete.', file=sys.stderr)
+    raise SystemExit(1)
+public_block = text[host.end():block_end]
+
+# Remove auth paths from the legacy catch-all matcher so Caddy cannot send
+# them to nginx 8088. Preserve any unrelated routes and their handler.
+legacy_matchers = list(re.finditer(r'(?m)^([ \t]*)@ipaRoutes path ([^\r\n]*)$', public_block))
+if len(legacy_matchers) > 1:
+    print('Multiple legacy IP route matchers found; no change made.', file=sys.stderr)
+    raise SystemExit(1)
+if legacy_matchers:
+    legacy = legacy_matchers[0]
+    legacy_indent, legacy_paths = legacy.group(1), legacy.group(2).split()
+    remaining = [route for route in legacy_paths
+                 if route not in ('/auth.php', '/loginproxy/auth.php')]
+    legacy_start = host.end() + legacy.start()
+    legacy_end = host.end() + legacy.end()
+    if remaining:
+        replacement = legacy_indent + '@ipaRoutes path ' + ' '.join(remaining)
+        text = text[:legacy_start] + replacement + text[legacy_end:]
+    else:
+        legacy_handlers = list(re.finditer(r'(?m)^([ \t]*)handle @ipaRoutes \{\s*$', public_block))
+        if len(legacy_handlers) != 1:
+            print('Could not identify the legacy IP route handler; no change made.', file=sys.stderr)
+            raise SystemExit(1)
+        old_handler = legacy_handlers[0]
+        open_brace = text.find('{', host.end() + old_handler.start(), host.end() + old_handler.end())
+        depth = 0
+        old_handler_end = None
+        for index in range(open_brace, len(text)):
+            if text[index] == '{':
+                depth += 1
+            elif text[index] == '}':
+                depth -= 1
+                if depth == 0:
+                    old_handler_end = index + 1
+                    break
+        if old_handler_end is None or old_handler_end > block_end:
+            print('Legacy IP route handler is incomplete; no change made.', file=sys.stderr)
+            raise SystemExit(1)
+        handler_start = host.end() + old_handler.start()
+        text = text[:handler_start] + text[old_handler_end:]
+        text = text[:legacy_start] + text[legacy_end:]
+
+# Replace or add one explicit auth route before the remaining public-IP routes.
+host = re.search(r'(?m)^http://103\.232\.122\.74\s*\{\s*$', text)
+depth = 1
+block_end = None
+for index, character in enumerate(text[host.end():], start=host.end()):
+    if character == '{':
+        depth += 1
+    elif character == '}':
+        depth -= 1
+        if depth == 0:
+            block_end = index
+            break
+if block_end is None:
+    print('The public IP site block is incomplete.', file=sys.stderr)
+    raise SystemExit(1)
+public_block = text[host.end():block_end]
+auth_matchers = list(re.finditer(r'(?m)^([ \t]*)@ipaPublicIdentity path .*$', public_block))
+auth_handlers = list(re.finditer(r'(?m)^([ \t]*)handle @ipaPublicIdentity \{\s*$', public_block))
+if len(auth_matchers) > 1 or len(auth_handlers) > 1 or bool(auth_matchers) != bool(auth_handlers):
+    print('Public HTTP identity route is ambiguous; no change made.', file=sys.stderr)
+    raise SystemExit(1)
+if auth_matchers:
+    auth_matcher = auth_matchers[0]
+    auth_handler = auth_handlers[0]
+    if auth_handler.start() < auth_matcher.end() or public_block[auth_matcher.end():auth_handler.start()].strip():
+        print('Public HTTP identity matcher and handler are not adjacent.', file=sys.stderr)
+        raise SystemExit(1)
+    auth_indent = auth_matcher.group(1)
+    auth_start = host.end() + auth_matcher.start()
+    open_brace = text.find('{', host.end() + auth_handler.start(), host.end() + auth_handler.end())
+    depth = 0
+    auth_end = None
+    for index in range(open_brace, len(text)):
+        if text[index] == '{':
+            depth += 1
+        elif text[index] == '}':
+            depth -= 1
+            if depth == 0:
+                auth_end = index + 1
+                break
+    if auth_end is None or auth_end > block_end:
+        print('Public HTTP identity handler is incomplete.', file=sys.stderr)
+        raise SystemExit(1)
+else:
+    auth_indent = '    '
+    candidates = [m.start() for pattern in (
+        r'(?m)^([ \t]*)@ipaServerList path ',
+        r'(?m)^([ \t]*)@ipaPublicHandoff path ',
+        r'(?m)^([ \t]*)@ipaRoutes path ',
+        r'(?m)^([ \t]*)handle \{',
+    ) if (m := re.search(pattern, public_block))]
+    auth_start = host.end() + min(candidates) if candidates else block_end
+    auth_end = auth_start
+
+auth_block = (
+    f'{auth_indent}@ipaPublicIdentity path /auth.php /loginproxy/auth.php\n'
+    f'{auth_indent}handle @ipaPublicIdentity {{\n'
+    f'{auth_indent}    reverse_proxy 127.0.0.1:8444\n'
+    f'{auth_indent}}}\n'
+)
+text = text[:auth_start] + auth_block + text[auth_end:]
+
 path.write_text(text, encoding='utf-8')
-print('Added public server-list and HTTP handoff routes.')
+print('Public server-list, auth, and handoff routes now target their configured services.')
 PY
 then
     cp -a "$backup" "$config"

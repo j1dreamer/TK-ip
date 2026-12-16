@@ -9,15 +9,17 @@
 - Đã khôi phục giới hạn gateway `10000`; Wine core chạy lại và các cổng `8400`, `8902` đang nghe.
 - Log live xác nhận manager gọi `P_LOGINSERVER_CHECKACCOUNT2` khi đăng nhập.
 - VPS xác nhận view và hai procedure truy vấn được sau khi sửa; IPA chuyển từ lỗi SQL sang báo sai tài khoản/mật khẩu.
+- IdentityService live chạy qua Unix socket; Caddy đã route handoff tới service này.
+- Tài khoản `admin` không có trong `hp_account_head.t_mall_account` live (`rows_found=0`).
 
 ## ◐ Đang xử lí
 
-- IdentityService từng được cấu hình với container clone `tk-mysql55-case-check`, còn Wine manager đọc MariaDB live trên host; hai bước đăng nhập có thể đang lệch database.
-- Đã chuẩn bị script chuyển IdentityService và cả hai route auth/handoff sang MariaDB game live.
+- IPA tạo `/loginproxy/auth.php` từ URL `ucloginproxy`; route HTTP IP này vẫn đi qua nginx backend cũ, không phải IdentityService.
+- Đã sửa helper Caddy để chuyển cả auth và handoff HTTP IP về IdentityService live.
 
 ## ○ Chưa làm
 
-- Cùng một tài khoản được đăng ký và xác thực trong MariaDB live; xác nhận đăng nhập IPA.
+- Deploy route auth HTTP IP; xác nhận đăng ký tạo dòng trong MariaDB live và đăng nhập IPA.
 - Xác minh tạo nhân vật, vào sảnh và chơi PvE.
 - Hoàn thiện backend game native Linux; hiện game core vẫn chạy bằng Wine.
 
