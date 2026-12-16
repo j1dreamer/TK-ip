@@ -16,14 +16,17 @@
 - Probe mới xác nhận IPA vào được listener `8902`, gửi ID `0x01` dài 196 byte; probe gửi gói giả rồi IPA đóng socket.
 - `Session stopped` là probe một lần kết thúc sau khi client đóng socket; không phải VPS/SSH bị tắt.
 - Lần chạy dùng commit cũ `6b17240`; commit hiện tại đã đổi kết quả giao thức chưa hoàn tất thành exit code 0, nhưng probe vẫn kết thúc sau một client.
-- Log VPS ngày 16/12 báo Wine compatibility services đã khởi động; chưa có xác nhận cổng game đang lắng nghe.
+- Log VPS ngày 16/12 báo Wine compatibility services đã khởi động.
+- Wine core hiện chạy; `8400` (manager nội bộ) và `8902` (gateway game) đang lắng nghe.
+- IPA giờ báo chờ hoặc đổi server thay vì timeout; đây là tiến triển kết nối, chưa chứng minh đăng nhập thành công.
 - IPA chỉ gửi guard `0x26` khi cờ nội bộ `+0x33f8` khác 0; nếu cờ bằng 0, client đi nhánh khác.
 - Chưa biết IPA đóng vì transform, sequence hay nội dung event; cần phản hồi thật từ backend.
 
 ## ◐ Đang xử lí
 
 - Lấy phản hồi ID `0x01` thật từ gateway/manager; hiện 8902 chưa có game server native.
-- Xác nhận service Wine cũ có mở 8902, rồi dùng tạm để lấy handshake thật đối chiếu; không thay thế mục tiêu server Linux native.
+- Đọc log ứng dụng trong `/var/log/ttyx-wine` và xác minh nhánh từ chối đăng nhập; `journalctl` không có log mới.
+- Đối chiếu giới hạn `max_online`: cấu hình manager gốc ghi 6000 và chú thích chạm giới hạn sẽ báo máy chủ đầy; config thực tế trên VPS chưa xác minh.
 - Dựng game gateway Linux chạy lâu dài; cổng `8902` hiện chưa có server game native.
 - Xác minh transport và luồng đăng nhập bằng phản hồi thật, không dùng gói giả lập.
 - HTTP công khai được chấp nhận tạm thời theo yêu cầu; `sid` có thể lộ mật khẩu.
