@@ -12,8 +12,8 @@
 ## ◐ Đang xử lí
 
 - Log manager hiện lỗi SQL `1146`: thiếu `hp_game_head.T_ACCOUNT`; đăng nhập dừng ở bước kiểm tra tài khoản.
-- Đối chiếu database gốc cho thấy procedure dùng cả `T_ACCOUNT` và `t_account`; Linux phân biệt chữ hoa/thường.
-- Đã chuẩn bị script sửa view an toàn, giữ nguyên bảng account và chỉ kiểm tra procedure bằng tài khoản giả.
+- Log SQL cho thấy procedure dùng `T_ACCOUNT` nhưng tham chiếu `t_account.LOCK_TIME`; tên bảng và alias phân biệt hoa/thường trên Linux.
+- Đã chuẩn bị script tạo view thiếu, sao lưu routine cũ, thử procedure bằng tên giả rồi đổi cả hai routine sang alias thường rõ ràng.
 
 ## ○ Chưa làm
 
