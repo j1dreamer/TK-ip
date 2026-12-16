@@ -65,6 +65,10 @@ source_tmp.write_text(source, encoding='utf-8')
 source_tmp.replace(source_path)
 PY
 
+# The route API runs as an unprivileged user in the container.  The restrictive
+# installer umask must not leave its public static files unreadable there.
+chmod 0644 "$MANIFEST" "$ROUTE_SOURCE"
+
 cd "$COMPOSE_DIR"
 docker compose build route_api
 docker compose up -d route_api
