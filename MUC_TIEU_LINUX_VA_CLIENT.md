@@ -8,6 +8,14 @@
 
 Các vấn đề còn mở: khả năng phục hồi logic server từ tài liệu được cung cấp, cơ chế ký/cài lại client và khả năng tương thích giao thức đầy đủ. Không coi bản build thử hay server tương thích một phần là hoàn thành.
 
+## Ưu tiên cập nhật — 2026-12-16
+
+1. Hoàn thiện và triển khai web GM riêng tại `https://loltk.teck.io.vn/gm` trước.
+2. Retarget APK để tải tài nguyên, đăng nhập và kết nối tới VPS; chỉ bàn giao APK sau khi đóng gói/ký được và có thể cài.
+3. Tạo IPA mới với vùng hiển thị an toàn cho Dynamic Island nếu binary hiện có cho phép sửa đúng viewport và vùng chạm. Không thay IPA game bằng Metal prototype.
+
+Web GM bản đầu dự kiến có đăng nhập riêng, tìm/đọc hồ sơ và chỉnh một danh sách chỉ số giới hạn. Các thao tác khác của GM cũ sẽ được bổ sung sau khi kiểm tra schema, quyền và cách cập nhật dữ liệu.
+
 ## Môi trường đã xác nhận
 
 - VPS đích: Ubuntu 22.04.5 LTS, x86_64, IP công khai `103.232.122.74`; Docker đã cài.

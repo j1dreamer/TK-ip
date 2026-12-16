@@ -1,0 +1,512 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import json
+import logging
+import os
+import re
+import secrets
+import threading
+import time
+from datetime import date, datetime
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+LOG = logging.getLogger("gm_web")
+SESSION_SECONDS = 8 * 60 * 60
+MAX_BODY = 16 * 1024
+MAX_SEARCH = 64
+PASSWORD_ITERATIONS = 310_000
+
+READ_COLUMNS = (
+    "PLAYER_ID, ACCOUNT, PLAYER_NAME, LV, EXP, GOLD, FOOD, FRIENDPOINT, "
+    "MALLPOINT, VIP, CLIENT_BUILD, STA, PVPRANK, CREATE_TIME, LAST_LOGIN, "
+    "LAST_LOGOUT, LOCK_TIME, NO_SPEAKING_TIME"
+)
+PUBLIC_FIELDS = {
+    "PLAYER_ID": "player_id",
+    "ACCOUNT": "account",
+    "PLAYER_NAME": "name",
+    "LV": "level",
+    "EXP": "exp",
+    "GOLD": "gold",
+    "FOOD": "food",
+    "FRIENDPOINT": "friendpoint",
+    "MALLPOINT": "mallpoint",
+    "VIP": "vip",
+    "CLIENT_BUILD": "client_build",
+    "STA": "stamina",
+    "PVPRANK": "pvp_rank",
+    "CREATE_TIME": "created_at",
+    "LAST_LOGIN": "last_login",
+    "LAST_LOGOUT": "last_logout",
+    "LOCK_TIME": "lock_time",
+    "NO_SPEAKING_TIME": "no_speaking_time",
+}
+EDITABLE_FIELDS = {
+    "level": ("LV", 1, 10_000),
+    "exp": ("EXP", 0, 2_147_483_647),
+    "gold": ("GOLD", 0, 2_147_483_647),
+    "food": ("FOOD", 0, 2_147_483_647),
+    "friendpoint": ("FRIENDPOINT", 0, 2_147_483_647),
+    "mallpoint": ("MALLPOINT", 0, 2_147_483_647),
+    "vip": ("VIP", 0, 255),
+    "stamina": ("STA", 0, 32_767),
+    "lock_time": ("LOCK_TIME", 0, 2_147_483_647),
+    "no_speaking_time": ("NO_SPEAKING_TIME", 0, 2_147_483_647),
+}
+COOKIE_NAME = "tk_gm_session"
+
+
+def verify_password(password: str, encoded: str) -> bool:
+    try:
+        scheme, rounds, salt_hex, digest_hex = encoded.split("$", 3)
+        iterations = int(rounds)
+        salt = bytes.fromhex(salt_hex)
+        expected = bytes.fromhex(digest_hex)
+    except (ValueError, TypeError):
+        return False
+    if scheme != "pbkdf2_sha256" or not (100_000 <= iterations <= 2_000_000):
+        return False
+    if not (16 <= len(salt) <= 64 and len(expected) == 32):
+        return False
+    actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt,
+                                 iterations, dklen=32)
+    return hmac.compare_digest(actual, expected)
+
+
+def _json_value(value):
+    if isinstance(value, (datetime, date)):
+        return value.isoformat(sep=" ") if isinstance(value, datetime) else value.isoformat()
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return value
+
+
+def _public_player(row: dict) -> dict:
+    return {public: _json_value(row.get(column))
+            for column, public in PUBLIC_FIELDS.items()}
+
+
+class SessionStore:
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._items: dict[str, tuple[str, str, float]] = {}
+
+    def create(self, username: str) -> tuple[str, str]:
+        token = secrets.token_urlsafe(32)
+        csrf = secrets.token_urlsafe(32)
+        now = time.monotonic()
+        with self._lock:
+            self._prune(now)
+            self._items[token] = (username, csrf, now + SESSION_SECONDS)
+        return token, csrf
+
+    def get(self, token: str | None):
+        if not token:
+            return None
+        now = time.monotonic()
+        with self._lock:
+            item = self._items.get(token)
+            if item is None:
+                self._prune(now)
+                return None
+            if item[2] <= now:
+                del self._items[token]
+                return None
+            return item
+
+    def remove(self, token: str | None):
+        if token:
+            with self._lock:
+                self._items.pop(token, None)
+
+    def _prune(self, now: float):
+        expired = [key for key, value in self._items.items() if value[2] <= now]
+        for key in expired:
+            del self._items[key]
+
+
+class LoginLimiter:
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._attempts: dict[str, tuple[int, float]] = {}
+
+    def allowed(self, address: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            count, start = self._attempts.get(address, (0, now))
+            if now - start >= 300:
+                self._attempts[address] = (0, now)
+                return True
+            return count < 8
+
+    def failed(self, address: str):
+        now = time.monotonic()
+        with self._lock:
+            count, start = self._attempts.get(address, (0, now))
+            if now - start >= 300:
+                count, start = 0, now
+            self._attempts[address] = (count + 1, start)
+
+    def succeeded(self, address: str):
+        with self._lock:
+            self._attempts.pop(address, None)
+
+
+class WindowLimiter:
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._windows: dict[str, tuple[int, float]] = {}
+
+    def allow(self, key: str, limit: int, seconds: int) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            count, start = self._windows.get(key, (0, now))
+            if now - start >= seconds:
+                count, start = 0, now
+            if count >= limit:
+                self._windows[key] = (count, start)
+                return False
+            self._windows[key] = (count + 1, start)
+            return True
+
+
+def make_db_connector(options_file: str, mysql_socket: str):
+    options_path = Path(options_file)
+    if not options_path.is_file():
+        raise RuntimeError("GM database options file is missing")
+    if options_path.stat().st_mode & 0o007:
+        raise RuntimeError("GM database options file must not be world-readable")
+    socket_path = Path(mysql_socket)
+    if not socket_path.is_socket():
+        raise RuntimeError("MySQL Unix socket is unavailable")
+    try:
+        import pymysql
+        from pymysql.cursors import DictCursor
+    except ImportError as exc:
+        raise RuntimeError("PyMySQL is required for GM database access") from exc
+
+    def connect():
+        return pymysql.connect(
+            read_default_file=str(options_path),
+            read_default_group="client",
+            unix_socket=str(socket_path),
+            charset="utf8mb4",
+            cursorclass=DictCursor,
+            connect_timeout=5,
+            read_timeout=5,
+            write_timeout=5,
+            autocommit=True,
+        )
+    return connect
+
+
+def create_server(*, bind: str, port: int, origin: str, username: str,
+                  password_hash: str, connect_db):
+    sessions = SessionStore()
+    limiter = LoginLimiter()
+    api_limiter = WindowLimiter()
+    asset_root = Path(__file__).with_name("static")
+
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "TKGM"
+        sys_version = ""
+
+        def _headers(self, content_type: str, length: int):
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(length))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "same-origin")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'self'; script-src 'self'; style-src 'self'; "
+                             "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+                             "base-uri 'none'; form-action 'self'")
+
+        def _send_json(self, status: int, body: dict, *, extra_headers=()):
+            encoded = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            self.send_response(status)
+            self._headers("application/json; charset=utf-8", len(encoded))
+            for key, value in extra_headers:
+                self.send_header(key, value)
+            self.end_headers()
+            self.wfile.write(encoded)
+
+        def _send_static(self, name: str, content_type: str):
+            path = asset_root / name
+            try:
+                body = path.read_bytes()
+            except OSError:
+                self._send_json(500, {"error": "GM page unavailable"})
+                return
+            self.send_response(200)
+            self._headers(content_type, len(body))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _cookie_token(self):
+            cookies = SimpleCookie()
+            try:
+                cookies.load(self.headers.get("Cookie", ""))
+                morsel = cookies.get(COOKIE_NAME)
+                return morsel.value if morsel else None
+            except Exception:
+                return None
+
+        def _require_origin(self) -> bool:
+            if self.headers.get("Origin") != origin:
+                self._send_json(403, {"error": "Request origin rejected"})
+                return False
+            if self.headers.get_content_type() != "application/json":
+                self._send_json(415, {"error": "JSON request required"})
+                return False
+            return True
+
+        def _read_json(self):
+            raw_length = self.headers.get("Content-Length", "0")
+            if not raw_length.isdigit() or int(raw_length) > MAX_BODY:
+                raise ValueError("Request body is too large")
+            raw = self.rfile.read(int(raw_length))
+            value = json.loads(raw.decode("utf-8"))
+            if not isinstance(value, dict):
+                raise ValueError("JSON object required")
+            return value
+
+        def _session(self):
+            token = self._cookie_token()
+            item = sessions.get(token)
+            if item is None:
+                self._send_json(401, {"error": "Login required"})
+                return None
+            username_value, csrf, _expires = item
+            if not hmac.compare_digest(self.headers.get("X-CSRF-Token", ""), csrf):
+                self._send_json(403, {"error": "Request token expired; reload the page"})
+                return None
+            return token, username_value
+
+        def do_GET(self):
+            target = urlsplit(self.path)
+            if target.path in ("/gm", "/gm/"):
+                self._send_static("index.html", "text/html; charset=utf-8")
+            elif target.path == "/gm/assets/app.css":
+                self._send_static("app.css", "text/css; charset=utf-8")
+            elif target.path == "/gm/assets/app.js":
+                self._send_static("app.js", "text/javascript; charset=utf-8")
+            elif target.path == "/gm/api/session":
+                item = sessions.get(self._cookie_token())
+                if item is None:
+                    self._send_json(200, {"authenticated": False})
+                else:
+                    self._send_json(200, {"authenticated": True,
+                                          "username": item[0], "csrf": item[1]})
+            elif target.path == "/gm/api/players":
+                session = sessions.get(self._cookie_token())
+                if session is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                if not api_limiter.allow(f"search:{session[0]}", 60, 60):
+                    self._send_json(429, {"error": "Search rate limit reached"})
+                    return
+                query = parse_qs(target.query, keep_blank_values=True).get("q", [""])[0].strip()
+                if len(query) < 2 or len(query) > MAX_SEARCH:
+                    self._send_json(400, {"error": "Enter at least 2 characters"})
+                    return
+                escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                pattern = f"%{escaped}%"
+                sql = (
+                    f"SELECT {READ_COLUMNS} FROM hp_game_head.t_player "
+                    "WHERE CAST(PLAYER_ID AS CHAR) LIKE %s OR ACCOUNT LIKE %s "
+                    "OR PLAYER_NAME LIKE %s ORDER BY PLAYER_ID DESC LIMIT 50"
+                )
+                try:
+                    with connect_db() as db:
+                        with db.cursor() as cursor:
+                            cursor.execute(sql, (pattern, pattern, pattern))
+                            players = [_public_player(row) for row in cursor.fetchall()]
+                    self._send_json(200, {"players": players})
+                except Exception:
+                    LOG.exception("GM player search failed")
+                    self._send_json(503, {"error": "Database search failed"})
+            elif re.fullmatch(r"/gm/api/player/[0-9]+", target.path):
+                if sessions.get(self._cookie_token()) is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                player_id = int(target.path.rsplit("/", 1)[1])
+                try:
+                    with connect_db() as db:
+                        with db.cursor() as cursor:
+                            cursor.execute(
+                                f"SELECT {READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
+                                (player_id,))
+                            row = cursor.fetchone()
+                    if row is None:
+                        self._send_json(404, {"error": "Player not found"})
+                    else:
+                        self._send_json(200, {"player": _public_player(row)})
+                except Exception:
+                    LOG.exception("GM player detail lookup failed")
+                    self._send_json(503, {"error": "Database lookup failed"})
+            else:
+                self._send_json(404, {"error": "Not found"})
+
+        def do_POST(self):
+            target = urlsplit(self.path)
+            if target.path not in ("/gm/api/login", "/gm/api/logout"):
+                self._send_json(404, {"error": "Not found"})
+                return
+            if not self._require_origin():
+                return
+            try:
+                data = self._read_json()
+            except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json(400, {"error": "Invalid request body"})
+                return
+
+            if target.path == "/gm/api/login":
+                address = self.client_address[0]
+                if not limiter.allowed(address):
+                    self._send_json(429, {"error": "Too many attempts; wait 5 minutes"})
+                    return
+                submitted_user = data.get("username")
+                submitted_password = data.get("password")
+                fields_valid = (isinstance(submitted_user, str)
+                                and isinstance(submitted_password, str)
+                                and len(submitted_user) <= 50
+                                and len(submitted_password) <= 256)
+                if fields_valid:
+                    username_valid = hmac.compare_digest(submitted_user, username)
+                    password_valid = verify_password(submitted_password, password_hash)
+                    valid = username_valid & password_valid
+                else:
+                    valid = False
+                if not valid:
+                    limiter.failed(address)
+                    self._send_json(401, {"error": "Invalid username or password"})
+                    return
+                limiter.succeeded(address)
+                token, csrf = sessions.create(username)
+                self._send_json(200, {"authenticated": True, "username": username, "csrf": csrf},
+                                extra_headers=(("Set-Cookie",
+                                                f"{COOKIE_NAME}={token}; Path=/gm; Max-Age={SESSION_SECONDS}; "
+                                                "Secure; HttpOnly; SameSite=Strict"),))
+                return
+
+            session = self._session()
+            if session is None:
+                return
+            sessions.remove(session[0])
+            self._send_json(200, {"authenticated": False},
+                            extra_headers=(("Set-Cookie",
+                                            f"{COOKIE_NAME}=; Path=/gm; Max-Age=0; "
+                                            "Secure; HttpOnly; SameSite=Strict"),))
+
+        def do_PATCH(self):
+            target = urlsplit(self.path)
+            if not re.fullmatch(r"/gm/api/player/[0-9]+", target.path):
+                self._send_json(404, {"error": "Not found"})
+                return
+            if not self._require_origin():
+                return
+            session = self._session()
+            if session is None:
+                return
+            if not api_limiter.allow(f"update:{session[1]}", 20, 60):
+                self._send_json(429, {"error": "Update rate limit reached"})
+                return
+            try:
+                data = self._read_json()
+            except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json(400, {"error": "Invalid request body"})
+                return
+            if not data or any(key not in EDITABLE_FIELDS for key in data):
+                self._send_json(400, {"error": "No valid player fields supplied"})
+                return
+            changes: dict[str, int] = {}
+            for public_field, value in data.items():
+                column, minimum, maximum = EDITABLE_FIELDS[public_field]
+                if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+                    self._send_json(400, {"error": f"Invalid value for {public_field}"})
+                    return
+                changes[column] = value
+            player_id = int(target.path.rsplit("/", 1)[1])
+            try:
+                with connect_db() as db:
+                    with db.cursor() as cursor:
+                        cursor.execute(
+                            f"SELECT {READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
+                            (player_id,))
+                        before = cursor.fetchone()
+                        if before is None:
+                            self._send_json(404, {"error": "Player not found"})
+                            return
+                        assignments = ", ".join(f"{column}=%s" for column in changes)
+                        cursor.execute(f"UPDATE hp_game_head.t_player SET {assignments} WHERE PLAYER_ID=%s",
+                                       (*changes.values(), player_id))
+                        cursor.execute(
+                            f"SELECT {READ_COLUMNS} FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
+                            (player_id,))
+                        after = cursor.fetchone()
+                change_summary = {
+                    EDITABLE_FIELDS[public][0]: {"from": before[EDITABLE_FIELDS[public][0]], "to": value}
+                    for public, value in data.items()
+                }
+                LOG.info("gm_audit admin=%s player_id=%s changes=%s",
+                         session[1], player_id,
+                         json.dumps(change_summary, ensure_ascii=True, default=str, separators=(",", ":")))
+                self._send_json(200, {"player": _public_player(after)})
+            except Exception:
+                LOG.exception("GM player update failed player_id=%s", player_id)
+                self._send_json(503, {"error": "Database update failed"})
+
+        def log_message(self, _format, *args):
+            return
+
+    class Server(ThreadingHTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+    return Server((bind, port), Handler)
+
+
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    parser = argparse.ArgumentParser(description="Private TTYX web GM")
+    parser.add_argument("--bind", default="127.0.0.1")
+    parser.add_argument("--port", default=8091, type=int)
+    parser.add_argument("--origin", default="https://loltk.teck.io.vn")
+    parser.add_argument("--mysql-options", default="/etc/loltk/gm-web.cnf")
+    parser.add_argument("--mysql-socket", default="/run/mysqld/mysqld.sock")
+    args = parser.parse_args()
+
+    username = os.environ.get("GM_ADMIN_USER", "")
+    password_hash = os.environ.get("GM_ADMIN_PASSWORD_HASH", "")
+    if not re.fullmatch(r"[A-Za-z0-9_.@-]{3,50}", username):
+        parser.error("GM_ADMIN_USER must be configured")
+    if not verify_password("startup-check", password_hash):
+        parser.error("GM_ADMIN_PASSWORD_HASH must be a valid PBKDF2 hash")
+    if not args.origin.startswith("https://"):
+        parser.error("GM origin must use HTTPS")
+    try:
+        connector = make_db_connector(args.mysql_options, args.mysql_socket)
+    except RuntimeError as exc:
+        parser.error(str(exc))
+    server = create_server(bind=args.bind, port=args.port, origin=args.origin,
+                           username=username, password_hash=password_hash,
+                           connect_db=connector)
+    LOG.info("GM web listening on %s:%s", args.bind, args.port)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

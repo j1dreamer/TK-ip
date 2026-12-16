@@ -1,6 +1,6 @@
 # Tiến trình
 
-**Mục tiêu:** IPA vào game bằng tài khoản riêng; hiển thị tên tướng đúng; xử lý vùng Dynamic Island khi có mã nguồn iOS thật.
+**Mục tiêu mới:** làm web GM tại `loltk.teck.io.vn/gm` trước; sau đó retarget APK về VPS; xử lý safe area IPA nếu có thể từ binary/source hiện có.
 
 ## ● Đã làm
 
@@ -12,11 +12,14 @@
 
 ## ◐ Đang làm
 
-- Thoát hẳn rồi mở lại IPA để tải patch `2.4.63` và kiểm tra tên ở đội trưởng, rương, màn ải.
+- Web GM bản đầu: đăng nhập riêng, tra cứu hồ sơ người chơi, chỉnh chỉ số có giới hạn.
+- Cài web GM lên VPS, kiểm tra đăng nhập và quyền database.
 
 ## ○ Chưa làm
 
-- Chưa thêm viền đen/thu nhỏ vùng game cho Dynamic Island. IPA hiện có là binary; `ios-port/ios-app` chỉ là prototype, không có mã nguồn giao diện/engine của game để sửa vùng vẽ và tọa độ chạm.
+- Chưa retarget/build APK mới để kết nối VPS.
+- Chưa xử lý vùng Dynamic Island trong IPA. IPA hiện có là binary; `ios-port/ios-app` chỉ là prototype, không có mã nguồn giao diện/engine của game để sửa vùng vẽ và tọa độ chạm.
+- Chưa kiểm tra patch `2.4.63` hiển thị tên tướng trong IPA.
 - Chưa xác nhận hoàn tất PvE trên server.
 
-**Tiếp theo:** thoát hẳn rồi mở lại IPA để tải patch và xác minh tên tướng trong game.
+**Tiếp theo:** deploy `linux-server/deploy/install-gm-web.sh` trên VPS rồi đăng nhập tại `https://loltk.teck.io.vn/gm`.
