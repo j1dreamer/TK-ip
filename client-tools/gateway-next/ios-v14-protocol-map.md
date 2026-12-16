@@ -40,18 +40,19 @@ cipher[i] = (S[plain[i]] - k1) XOR X[(k2 + i) mod 1024]
 The inverse and table bytes are in
 `linux-server/protocol/ipa_v14_transport.py` and
 `linux-server/protocol/ipa_v14_transport_tables.py`. The first zero-state
-decode did not match the user's captured frame. The updated bounded decoder
-searches the effective transform offsets and requires the observed ID-1
-message length and four C-string terminators. Decrypted fields remain in
-memory and are not printed or saved. A unique match still needs confirmation
-on the VPS; the constructor at `0x100338d58` clearing connection state does
-not by itself prove which state reaches the first send.
+decode did not match. The bounded decoder now searches effective transform
+offsets and requires the observed ID-1 length and four C-string terminators.
+Decrypted fields remain in memory and are not printed or saved. A VPS capture
+now yields one match: message ID `0x0001`, length `196`, control `0x524a`, and
+sequence `1`. This confirms the first client packet's transform and shape, not
+server acceptance or a successful login.
 
 The user-run listener captured 204 TCP bytes: a 4-byte N3 length of 200 and
 200 transport bytes, matching a 196-byte `OnNetEventConnect` message plus its
-4-byte transport header. Captures showed ciphertext words `0x4a20`/`51619`
-and later `0x9f96`/`0x7bcf`; payload bytes were not logged or saved. This
-confirms framing, not a decoded login or accepted gateway response.
+4-byte transport header. Earlier captures showed ciphertext words
+`0x4a20`/`51619` and `0x9f96`/`0x7bcf`; the successful capture showed
+`0x2cbd`/`0xcc8f`. Payload bytes were not logged or saved. The capture listener
+closes the socket, so no server response or login has yet been accepted.
 
 ## Client receive registrations in IPA v14
 

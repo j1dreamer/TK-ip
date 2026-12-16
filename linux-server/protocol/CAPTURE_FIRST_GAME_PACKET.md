@@ -30,7 +30,8 @@ assuming the connection state starts at zero. It accepts only the observed
 196-byte ID-1 layout and checks its four bounded C-string terminators in
 memory. It reports no key values or message contents. A successful diagnostic
 should report `DECODE_STATUS=OK_WITH_INFERRED_KEYS`, message ID `0x0001`, and
-length `196`. This verifies decoding of the first client packet only. The
-listener still closes the socket, so it is not a gateway and cannot make the
-IPA log in. If decoding has no unique match, do not try guessed server replies;
-the transport initialization or message-layout hypothesis needs another trace.
+length `196`. The latest VPS capture did so with control `0x524a`, sequence
+`1`, and one candidate. This verifies decoding of the first client packet
+only. The listener still closes the socket, so it is not a gateway and cannot
+make the IPA log in. Do not try guessed server replies; the next step is to
+trace and implement the IPA login-event/guard response safely.
