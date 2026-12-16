@@ -26,9 +26,11 @@
 
 - Lấy phản hồi ID `0x01` thật từ gateway/manager; hiện 8902 chưa có game server native.
 - Đọc log ứng dụng trong `/var/log/ttyx-wine` và xác minh nhánh từ chối đăng nhập; `journalctl` không có log mới.
-- Đối chiếu giới hạn `max_online`: cấu hình manager gốc ghi 6000 và chú thích chạm giới hạn sẽ báo máy chủ đầy; config thực tế trên VPS chưa xác minh.
+- VPS xác nhận manager `max_online=6000`; hai file gateway/core có `sgw-max-user-count=REPLACE_ME`, còn cấu hình gốc đặt `10000`.
+- Log manager ghi thiếu `weeklyrank.xml` và đường dẫn script Windows không nhận; cần đánh giá sau khi sửa giới hạn gateway.
 - Dựng game gateway Linux chạy lâu dài; cổng `8902` hiện chưa có server game native.
 - Xác minh transport và luồng đăng nhập bằng phản hồi thật, không dùng gói giả lập.
+- Khôi phục `sgw-max-user-count=10000` trong hai file VPS, restart Wine core, rồi thử đăng nhập IPA và kiểm tra thông báo.
 - HTTP công khai được chấp nhận tạm thời theo yêu cầu; `sid` có thể lộ mật khẩu.
 
 ## ○ Chưa làm
