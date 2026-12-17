@@ -3,8 +3,8 @@
 - ● GM `/gm`: danh sách tài khoản và tạo mã vật phẩm đã chạy trên VPS.
 - ● Cấp đăng nhập GM dùng thử; đăng nhập API đã xác nhận.
 - ● GM `/gm` đã cập nhật: mã tùy chỉnh, tìm vật phẩm, 12 phần thưởng, kim cương/EXP/điểm kỹ năng; lịch và quà Baron.
-- ◐ Patch `.63/.64/.65` chỉ có 52/61 tướng; `.66` đã đóng gói đủ 61 tướng và 2 dòng biến hình Lulu. Còn cần deploy lên VPS và xác nhận client tải.
-- ◐ `.66` bổ sung Annie, Braum, Vladimir, Lulu, Anivia, Volibear và 3 tướng ma hóa; tên đã chuyển sang Latin/tiếng Việt.
+- ● Patch `.66` đã deploy; endpoint trả đúng 179127 byte, CRC32 `47036674`, SHA-256 đã khớp.
+- ◐ `.66` bổ sung đủ 61/61 tướng, gồm Annie, Braum, Vladimir, Lulu, Anivia, Volibear, 3 tướng ma hóa và 2 dòng biến hình Lulu; cần mở lại game để xác nhận tên hiển thị.
 - ◐ Thư item đã vào `T_MAIL`; quyền đọc và thư biên nhận đã cập nhật. Cần thử đổi mã thật trong IPA và mở thư.
 - ◐ Đổi mã trả `error=0` khi thành công; cần xác nhận IPA hiện thông báo. Log: `journalctl -u tk-gm-web.service -f -o cat`.
 - ◐ Socket Baron đọc được 3 cấu hình, 2 mẫu quà; chọn giờ/quà rồi lưu và restart core trong GM để áp dụng.
