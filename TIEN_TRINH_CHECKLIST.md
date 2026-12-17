@@ -21,7 +21,7 @@
 - ● VPS tung phat .66 dung kich thuoc, SHA va CRC; log ghi client tai file, nhung chua chung minh game da mount bang du lieu.
 - ● Item/skill da Viet hoa co trong .64-.66; .66 rieng chi gui 4 bang, co the bo sot patch cu neu updater chi lay ban moi nhat.
 - ● Da tao .67 gom 27 tai nguyen tu .64-.66, bat reboot=true: 368365 byte, CRC 611B9C8F.
-- ○ Can push va deploy .67, sau do xac nhan IPA tai cn.2.4.67.rvp va hien ten thay cho ???.
+- ● Da push source va patch .67 len branch linux-client-work-20261214 (commit 3ebc19a); cho deploy VPS, roi xac nhan IPA tai .67 va hien ten thay cho ???.
 - ● Binary client co request PET_SKILL_LEVELUP; core co chuoi xu ly va database co P_UPDATE_PET luu SKILL0..3. Day la dau vet module, chua phai xac nhan xu ly thanh cong tren VPS.
 - ● VIP0 tich toi da 10 diem skill; anh hien day diem, khong chung minh viec tieu diem bi chan.
 - ○ Chua co runtime delta cua SKILLPOINT va SKILL0..3 khi bam nang skill; can xac nhan bang client va DB.
