@@ -29,3 +29,25 @@ Installer sao lưu manifest và route API, thêm patch `.65`, rebuild `route_api
 - Kích thước: `178168` byte
 - CRC32: `90B15BF2`
 - SHA-256: `5c886ee24edf5e929b05bd8edb3bf525250b854dc200f117d366eaaf936faaf4`
+
+## Bản danh sách tướng 2.4.66
+
+`.65` tiếp tục phát lại bảng tướng không đầy đủ của `.63`, nên còn thiếu 9 tướng có trong cấu hình gốc và 2 dạng Lulu. Builder `.66` lấy toàn bộ `/config/job.xml` từ `ios-port/extracted-rvp/asset_00771.xml`, giữ tên Latin hiện có, bổ sung Annie, Braum, Vladimir, Lulu, Anivia, Volibear, ba tướng ma hóa và hai dòng Lulu biến hình. Bản mới có 61/61 ID tướng người chơi và gửi lại item/kỹ năng đã Việt hóa để tương thích với client đã tải `.65`.
+
+Build trên máy có Node.js và resource nguồn đã giải nén:
+
+```sh
+node linux-server/game-patches/vietnamese-v1/build-hero-list-patch-2.4.66.mjs
+```
+
+Deploy:
+
+```sh
+bash linux-server/deploy/install-vietnamese-patch-2.4.66.sh
+```
+
+Installer thêm `.66` vào manifest và allowlist, rebuild `route_api`, rồi kiểm tra kích thước, CRC32 và SHA-256 tải qua HTTP.
+
+- Kích thước: `179127` byte
+- CRC32: `47036674`
+- SHA-256: `74b6fc650d9a4d133033963b6ad7191be3d763dc45216e76bd7dcb13da125c93`
