@@ -9,10 +9,11 @@ import logging
 import os
 import re
 import secrets
+import subprocess
 import threading
 import time
 import unicodedata
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,6 +27,13 @@ PAGE_SIZE = 50
 GIFT_CODE_PATTERN = re.compile(r"[A-Z0-9][A-Z0-9_-]{3,31}")
 MAX_GIFT_REWARDS = 12
 MAX_REWARD_AMOUNT = 2_147_483_647
+MAX_SKILL_POINTS = 32_767
+MAX_ITEM_ID = 65_535
+WORLD_BOSS_HELPER = "/usr/local/sbin/tk-gm-worldboss-control"
+MAIL_ATTACHMENT_SLOTS = 12
+MAIL_SENDER = "Truyen Ky"
+MAIL_TITLE = "Qua tang"
+MAIL_TABLES = ("hp_game_head.T_MAIL_WEB", "hp_game_head.T_MAIL")
 PASSWORD_ITERATIONS = 310_000
 
 PLAYER_READ_COLUMNS = (
@@ -106,18 +114,23 @@ def _json_value(value):
     return value
 
 
-def _parse_reward_bundle(raw, legacy_item_id=None, legacy_quantity=None):
+def _parse_reward_bundle(raw, legacy_item_id=None, legacy_quantity=None, *, strict=False):
     """Return a validated stored reward list, preserving pre-bundle codes."""
-    if raw:
+    if raw is not None:
         try:
             rewards = json.loads(raw)
         except (TypeError, ValueError):
             rewards = None
         if isinstance(rewards, list) and rewards:
             return rewards
+        if strict:
+            raise ValueError("Gift code has an empty or malformed reward bundle")
+        return []
     if legacy_item_id:
         return [{"type": "item", "item_id": int(legacy_item_id),
                  "quantity": int(legacy_quantity or 1)}]
+    if strict:
+        raise ValueError("Gift code has no reward bundle")
     return []
 
 
@@ -131,11 +144,18 @@ def _validate_rewards(raw, item_ids):
         kind = entry.get("type")
         if kind == "item":
             item_id, quantity = entry.get("item_id"), entry.get("quantity")
-            if (isinstance(item_id, bool) or not isinstance(item_id, int) or item_id not in item_ids
+            if (isinstance(item_id, bool) or not isinstance(item_id, int)
+                    or not 0 <= item_id <= MAX_ITEM_ID or item_id not in item_ids
                     or isinstance(quantity, bool) or not isinstance(quantity, int)
                     or not 1 <= quantity <= 32_767):
                 raise ValueError("Choose a valid item and quantity")
             rewards.append({"type": "item", "item_id": item_id, "quantity": quantity})
+        elif kind == "skill_points":
+            amount = entry.get("amount")
+            if (isinstance(amount, bool) or not isinstance(amount, int)
+                    or not 1 <= amount <= MAX_SKILL_POINTS):
+                raise ValueError("Skill points must be from 1 to 32767")
+            rewards.append({"type": kind, "amount": amount})
         elif kind in ("diamonds", "player_exp"):
             amount = entry.get("amount")
             if (isinstance(amount, bool) or not isinstance(amount, int)
@@ -144,7 +164,151 @@ def _validate_rewards(raw, item_ids):
             rewards.append({"type": kind, "amount": amount})
         else:
             raise ValueError("Unsupported reward type")
+    total_skill_points = sum(reward["amount"] for reward in rewards
+                             if reward["type"] == "skill_points")
+    if total_skill_points > MAX_SKILL_POINTS:
+        raise ValueError("Total skill points must not exceed 32767")
+    for kind in ("diamonds", "player_exp"):
+        if sum(reward["amount"] for reward in rewards if reward["type"] == kind) > MAX_REWARD_AMOUNT:
+            raise ValueError(f"Total {kind} reward exceeds the game field limit")
     return rewards
+
+
+def _mail_attachment_pairs(rewards: list[dict]) -> list[tuple[int, int]]:
+    pairs = [(7, int(reward["quantity"]) * 65_536 + int(reward["item_id"]))
+             for reward in rewards if reward["type"] == "item"]
+    pairs.extend([(0, 0)] * (MAIL_ATTACHMENT_SLOTS - len(pairs)))
+    return pairs
+
+
+def _gift_mail_body(rewards: list[dict], item_names: dict[int, str], code_id: int) -> str:
+    attached = []
+    for reward in rewards:
+        if reward["type"] == "item":
+            item_id = reward["item_id"]
+            item_name = item_names.get(item_id, f"Vat pham #{item_id}")
+            attached.append(f"{item_name} × {reward['quantity']}")
+    credited = []
+    labels = {
+        "diamonds": "Kim cương",
+        "player_exp": "EXP người chơi",
+        "skill_points": "Điểm kỹ năng",
+    }
+    for reward in rewards:
+        if reward["type"] in labels:
+            credited.append(f"{labels[reward['type']]} +{reward['amount']}")
+    parts = []
+    if attached:
+        parts.append("Vật phẩm đính kèm: " + ", ".join(attached))
+    if credited:
+        parts.append("Đã cộng trực tiếp: " + ", ".join(credited))
+    return f"Quà từ mã #{code_id}. " + ". ".join(parts) + "."
+
+
+def _mail_read_columns() -> str:
+    columns = ["MailID", "RecverID", "SenderName", "Title", "SendTime", "Content"]
+    for slot in range(MAIL_ATTACHMENT_SLOTS):
+        columns.extend((f"Attach{slot}", f"AttachNum{slot}"))
+    return ",".join(columns)
+
+
+def _mail_row_matches(row: dict | None, player_id: int, pairs: list[tuple[int, int]],
+                      mail_id: int | None = None, content: str | None = None) -> bool:
+    if not row:
+        return False
+    try:
+        if (int(row["RecverID"]) != player_id or str(row["SenderName"]) != MAIL_SENDER
+                or str(row["Title"]) != MAIL_TITLE
+                or (content is not None and str(row["Content"]) != content)
+                or (mail_id is not None and int(row["MailID"]) != mail_id)):
+            return False
+        return all(int(row[f"Attach{slot}"]) == kind
+                   and int(row[f"AttachNum{slot}"]) == value
+                   for slot, (kind, value) in enumerate(pairs))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def _mail_by_id(cursor, mail_id: int, player_id: int, pairs: list[tuple[int, int]],
+                content: str):
+    for table in MAIL_TABLES:
+        cursor.execute(f"SELECT {_mail_read_columns()} FROM {table} WHERE MailID=%s LIMIT 1",
+                       (mail_id,))
+        row = cursor.fetchone()
+        if _mail_row_matches(row, player_id, pairs, mail_id, content):
+            return row
+    return None
+
+
+def _mail_candidate(cursor, player_id: int, pairs: list[tuple[int, int]], attempt_at: datetime,
+                    content: str):
+    """Find a unique recent exact mail after a crash before the claim saved its ID."""
+    attempt_epoch = int(attempt_at.replace(tzinfo=timezone.utc).timestamp())
+    conditions = ["RecverID=%s", "SenderName=%s", "Title=%s", "Content=%s",
+                  "SendTime BETWEEN %s AND %s"]
+    values: list[object] = [player_id, MAIL_SENDER, MAIL_TITLE, content,
+                            attempt_epoch - 15, attempt_epoch + 300]
+    for slot, (kind, value) in enumerate(pairs):
+        conditions.extend((f"Attach{slot}=%s", f"AttachNum{slot}=%s"))
+        values.extend((kind, value))
+    rows_by_id = {}
+    for table in MAIL_TABLES:
+        cursor.execute(f"SELECT {_mail_read_columns()} FROM {table} WHERE "
+                       + " AND ".join(conditions) + " ORDER BY MailID DESC LIMIT 2", tuple(values))
+        for row in cursor.fetchall():
+            # The same mail can briefly exist in both views with different IDs.
+            # The code-specific receipt makes this fingerprint unique per claim.
+            fingerprint = (int(row["RecverID"]), str(row["SenderName"]),
+                           str(row["Title"]), int(row["SendTime"]), str(row["Content"]),
+                           tuple((int(row[f"Attach{slot}"]), int(row[f"AttachNum{slot}"]))
+                                 for slot in range(MAIL_ATTACHMENT_SLOTS)))
+            rows_by_id[fingerprint] = row
+    rows = list(rows_by_id.values())
+    if len(rows) != 1 or not _mail_row_matches(rows[0], player_id, pairs):
+        return None, len(rows) > 1
+    return rows[0], False
+
+
+def _mail_legacy_marker(cursor, player_id: int, rewards: list[dict], code_id: int, code: str):
+    pairs = _mail_attachment_pairs(rewards)
+    markers = (f"@@gift_code_id={code_id}", f"@@gift_code={code}")
+    rows_by_id = {}
+    for table in MAIL_TABLES:
+        for marker in markers:
+            cursor.execute(
+                f"SELECT {_mail_read_columns()} FROM {table} WHERE RecverID=%s "
+                "AND RIGHT(Content,CHAR_LENGTH(%s))=%s ORDER BY MailID DESC LIMIT 2",
+                (player_id, marker, marker))
+            for row in cursor.fetchall():
+                if _mail_row_matches(row, player_id, pairs):
+                    rows_by_id[int(row["MailID"])] = row
+    rows = list(rows_by_id.values())
+    if len(rows) != 1:
+        return None, len(rows) > 1
+    return rows[0], False
+
+
+def _worldboss_helper(payload: dict) -> dict:
+    """Call the fixed, root-owned helper with no shell or caller-controlled path."""
+    try:
+        completed = subprocess.run(
+            ["sudo", "-n", WORLD_BOSS_HELPER],
+            input=json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        LOG.warning("worldboss helper unavailable (%s)", type(exc).__name__)
+        raise RuntimeError("Không kết nối được trình quản lý sự kiện.") from exc
+    try:
+        result = json.loads(completed.stdout.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        LOG.error("worldboss helper returned invalid output (exit=%s)", completed.returncode)
+        raise RuntimeError("Trình quản lý sự kiện trả kết quả không hợp lệ.")
+    if completed.returncode != 0 or not isinstance(result, dict) or not result.get("ok"):
+        message = result.get("message") if isinstance(result, dict) else None
+        LOG.warning("worldboss helper refused request (exit=%s)", completed.returncode)
+        raise RuntimeError(message or "Không thể cập nhật cấu hình sự kiện.")
+    return result
 
 
 def _search_fold(value: str) -> str:
@@ -324,18 +488,23 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
             self.wfile.write(encoded)
 
         def _redeem_gift_code(self, query_string: str):
+            def respond(body: str, outcome: str):
+                # Codes and player identifiers never enter the access log.
+                LOG.info("gift_redeem outcome=%s", outcome)
+                self._send_text(200, body)
+
             if not api_limiter.allow(f"gift:{self._client_address()}", 12, 60):
-                self._send_text(200, "error=1;code=4")
+                respond("error=1;code=4", "rate_limited")
                 return
             params = parse_qs(query_string, keep_blank_values=True)
             raw_player = params.get("user", [""])[0]
             code = params.get("code", [""])[0].strip().upper()
             if not raw_player.isdigit() or not GIFT_CODE_PATTERN.fullmatch(code):
-                self._send_text(200, "error=1;code=3")
+                respond("error=1;code=3", "invalid_request")
                 return
             player_id = int(raw_player)
             if not 1 <= player_id <= 2_147_483_647:
-                self._send_text(200, "error=1;code=3")
+                respond("error=1;code=3", "invalid_request")
                 return
             code_hash = hashlib.sha256(code.encode("ascii")).digest()
             now = datetime.utcnow()
@@ -345,7 +514,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                         cursor.execute("SELECT PLAYER_ID FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
                                        (player_id,))
                         if cursor.fetchone() is None:
-                            self._send_text(200, "error=1;code=3")
+                            respond("error=1;code=3", "invalid_target")
                             return
 
                         db.begin()
@@ -356,94 +525,218 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                         gift = cursor.fetchone()
                         if gift is None:
                             db.rollback()
-                            self._send_text(200, "error=1;code=3")
+                            respond("error=1;code=3", "invalid_code")
                             return
-                        if gift["expires_at"] is not None and gift["expires_at"] <= now:
+                        try:
+                            rewards = _validate_rewards(
+                                _parse_reward_bundle(gift.get("reward_bundle"), gift.get("item_id"),
+                                                     gift.get("quantity"), strict=True),
+                                item_ids)
+                        except (TypeError, ValueError):
                             db.rollback()
-                            self._send_text(200, "error=1;code=3")
+                            respond("error=1;code=1", "invalid_bundle")
                             return
 
                         cursor.execute(
-                            "SELECT status,updated_at,stats_applied FROM hp_gm_head.tk_gift_claim "
-                            "WHERE code_id=%s AND player_id=%s FOR UPDATE",
+                            "SELECT status,updated_at,delivered_at,stats_applied,mail_id "
+                            "FROM hp_gm_head.tk_gift_claim WHERE code_id=%s AND player_id=%s FOR UPDATE",
                             (gift["code_id"], player_id))
                         claim = cursor.fetchone()
-                        if claim and claim["status"] == "delivered":
+                        item_rewards = [reward for reward in rewards if reward["type"] == "item"]
+                        stat_rewards = [reward for reward in rewards
+                                        if reward["type"] in ("diamonds", "player_exp", "skill_points")]
+                        attachment_pairs = _mail_attachment_pairs(rewards)
+                        if claim is not None and int(claim.get("stats_applied") or 0) == 2:
                             db.rollback()
-                            self._send_text(200, "error=2;code=-10012")
+                            respond("error=1;code=1", "stats_recovery_required")
                             return
-                        if claim and claim["status"] == "processing":
+                        claim_status = claim["status"] if claim else None
+                        repair_delivered_claim = claim_status == "delivered"
+                        should_send_mail = False
+                        recovered_mail_id = None
+
+                        if (gift["expires_at"] is not None and gift["expires_at"] <= now
+                                and claim is None):
+                            db.rollback()
+                            respond("error=1;code=3", "expired")
+                            return
+                        if claim_status == "delivered" and claim.get("mail_id") is not None:
+                            # A persisted ID means the mail was already verified;
+                            # it may since have been claimed or removed from both views.
+                            db.rollback()
+                            respond("error=2;code=-10012", "duplicate")
+                            return
+                        if claim_status == "processing":
                             elapsed = (now - claim["updated_at"]).total_seconds()
                             if elapsed < 120:
                                 db.rollback()
-                                self._send_text(200, "error=1;code=1")
+                                respond("error=1;code=1", "processing")
                                 return
-                            cursor.execute(
-                                "UPDATE hp_gm_head.tk_gift_claim SET updated_at=UTC_TIMESTAMP() "
-                                "WHERE code_id=%s AND player_id=%s",
-                                (gift["code_id"], player_id))
+
+                        if claim is not None and claim.get("mail_id") is not None:
+                            recovered_mail_id = int(claim["mail_id"])
+                        elif claim is not None:
+                            legacy_mail, legacy_ambiguous = _mail_legacy_marker(
+                                cursor, player_id, rewards, int(gift["code_id"]), code)
+                            candidate = legacy_mail
+                            ambiguous = legacy_ambiguous
+                            if candidate is None and not ambiguous:
+                                attempt_at = (claim.get("delivered_at") if repair_delivered_claim
+                                              else claim["updated_at"])
+                                if attempt_at is not None:
+                                    candidate, ambiguous = _mail_candidate(
+                                        cursor, player_id, attachment_pairs, attempt_at,
+                                        _gift_mail_body(rewards, item_names, int(gift["code_id"])))
+                            if ambiguous:
+                                db.rollback()
+                                respond("error=1;code=1", "mail_recovery_ambiguous")
+                                return
+                            if candidate is not None:
+                                recovered_mail_id = int(candidate["MailID"])
+                                if repair_delivered_claim:
+                                    cursor.execute(
+                                        "UPDATE hp_gm_head.tk_gift_claim SET mail_id=%s "
+                                        "WHERE code_id=%s AND player_id=%s",
+                                        (recovered_mail_id, gift["code_id"], player_id))
+                                    db.commit()
+                                    respond("error=2;code=-10012", "duplicate")
+                                    return
+                            else:
+                                if repair_delivered_claim:
+                                    db.rollback()
+                                    respond("error=1;code=1", "legacy_mail_unverified")
+                                    return
+                                cursor.execute(
+                                    "UPDATE hp_gm_head.tk_gift_claim SET updated_at=UTC_TIMESTAMP() "
+                                    "WHERE code_id=%s AND player_id=%s",
+                                    (gift["code_id"], player_id))
+                                should_send_mail = True
                         else:
                             if int(gift["claim_count"]) >= int(gift["max_claims"]):
                                 db.rollback()
-                                self._send_text(200, "error=1;code=3")
+                                respond("error=1;code=3", "claim_limit")
                                 return
                             cursor.execute(
                                 "INSERT INTO hp_gm_head.tk_gift_claim "
-                                "(code_id,player_id,status,stats_applied,created_at,updated_at) "
-                                "VALUES (%s,%s,'processing',0,UTC_TIMESTAMP(),UTC_TIMESTAMP())",
+                                "(code_id,player_id,status,stats_applied,created_at,updated_at,mail_id) "
+                                "VALUES (%s,%s,'processing',0,UTC_TIMESTAMP(),UTC_TIMESTAMP(),NULL)",
                                 (gift["code_id"], player_id))
                             cursor.execute(
                                 "UPDATE hp_gm_head.tk_gift_code SET claim_count=claim_count+1 "
-                                "WHERE code_id=%s",
-                                (gift["code_id"],))
+                                "WHERE code_id=%s", (gift["code_id"],))
+                            should_send_mail = True
+
+                        # Commit a processing claim and its attempt time before the
+                        # non-transactional MyISAM mail insert. A retry can then
+                        # identify a mail created just before a process crash.
                         db.commit()
 
-                        marker = f"@@gift_code={code}"
+                        # Keep competing attempts out while the procedure and
+                        # readback run. The committed claim remains recoverable if
+                        # the process exits because this second transaction rolls back.
+                        db.begin()
                         cursor.execute(
-                            "SELECT COUNT(*) AS sent FROM hp_game_head.t_mail_web "
-                            "WHERE RecverID=%s AND Content LIKE %s",
-                            (player_id, f"%{marker}%"))
-                        already_sent = int(cursor.fetchone()["sent"]) > 0
-                        rewards = _parse_reward_bundle(
-                            gift.get("reward_bundle"), gift.get("item_id"), gift.get("quantity"))
-                        item_rewards = [reward for reward in rewards if reward.get("type") == "item"]
-                        stat_rewards = [reward for reward in rewards
-                                        if reward.get("type") in ("diamonds", "player_exp")]
-                        if item_rewards and not already_sent:
-                            args = [player_id, "Truyen Ky", "Qua tang",
-                                    f"Qua doi thuong da duoc cap.{marker}", 1_296_000]
-                            for reward in item_rewards:
-                                packed_item = int(reward["quantity"]) * 65_536 + int(reward["item_id"])
-                                args.extend([7, packed_item])
-                            args.extend([0, 0] * (MAX_GIFT_REWARDS - len(item_rewards)))
+                            "SELECT status,stats_applied,mail_id FROM hp_gm_head.tk_gift_claim "
+                            "WHERE code_id=%s AND player_id=%s FOR UPDATE",
+                            (gift["code_id"], player_id))
+                        locked_claim = cursor.fetchone()
+                        if not locked_claim:
+                            db.rollback()
+                            respond("error=1;code=1", "claim_missing")
+                            return
+                        if locked_claim["status"] == "delivered" and not repair_delivered_claim:
+                            db.rollback()
+                            respond("error=2;code=-10012", "duplicate")
+                            return
+                        if locked_claim.get("mail_id") is not None:
+                            recovered_mail_id = int(locked_claim["mail_id"])
+                            should_send_mail = False
+
+                        mail_id = recovered_mail_id
+                        if should_send_mail and mail_id is None:
+                            content = _gift_mail_body(rewards, item_names, int(gift["code_id"]))
+                            args = [player_id, MAIL_SENDER, MAIL_TITLE, content, 1_296_000]
+                            for attachment_type, packed_value in attachment_pairs:
+                                args.extend((attachment_type, packed_value))
                             cursor.execute(
                                 "CALL hp_game_head.P_CREATE_MAIL_WEB2(" +
                                 ",".join(["%s"] * len(args)) + ")", tuple(args))
                             while cursor.nextset():
                                 pass
-                        if stat_rewards and not (claim and claim.get("stats_applied")):
-                            diamonds = sum(reward["amount"] for reward in stat_rewards
-                                           if reward["type"] == "diamonds")
-                            player_exp = sum(reward["amount"] for reward in stat_rewards
-                                             if reward["type"] == "player_exp")
+                            cursor.execute("SELECT LAST_INSERT_ID() AS mail_id")
+                            last_insert = cursor.fetchone()
+                            mail_id = int(last_insert["mail_id"]) if last_insert and last_insert["mail_id"] else 0
+                            if mail_id:
+                                mail_row = _mail_by_id(cursor, mail_id, player_id,
+                                                       attachment_pairs, content)
+                                if mail_row is None:
+                                    # The game core may move the web mail and assign
+                                    # a new MailID before this readback finishes.
+                                    mail_row, ambiguous = _mail_candidate(
+                                        cursor, player_id, attachment_pairs, now, content)
+                                    if ambiguous:
+                                        mail_row = None
+                                    elif mail_row is not None:
+                                        mail_id = int(mail_row["MailID"])
+                            else:
+                                mail_row = None
+                            if mail_row is None:
+                                db.rollback()
+                                respond("error=1;code=1", "mail_unverified")
+                                return
+                        if not mail_id:
+                            db.rollback()
+                            respond("error=1;code=1", "mail_unverified")
+                            return
+
+                        if repair_delivered_claim:
                             cursor.execute(
-                                "UPDATE hp_game_head.t_player SET "
-                                "MALLPOINT=LEAST(2147483647,COALESCE(MALLPOINT,0)+%s), "
-                                "EXP=LEAST(2147483647,COALESCE(EXP,0)+%s) WHERE PLAYER_ID=%s",
-                                (diamonds, player_exp, player_id))
-                            cursor.execute(
-                                "UPDATE hp_gm_head.tk_gift_claim SET stats_applied=1 "
+                                "UPDATE hp_gm_head.tk_gift_claim SET mail_id=%s,updated_at=UTC_TIMESTAMP() "
                                 "WHERE code_id=%s AND player_id=%s",
-                                (gift["code_id"], player_id))
-                        cursor.execute(
-                            "UPDATE hp_gm_head.tk_gift_claim SET status='delivered', "
-                            "updated_at=UTC_TIMESTAMP(), delivered_at=UTC_TIMESTAMP() "
-                            "WHERE code_id=%s AND player_id=%s",
-                            (gift["code_id"], player_id))
-                LOG.info("gift_redeemed player_id=%s code_hint=%s", player_id, code[-6:])
-                self._send_text(200, "error=0")
-            except Exception:
-                LOG.exception("GM gift redemption failed player_id=%s", player_id)
+                                (mail_id, gift["code_id"], player_id))
+                            db.commit()
+                            outcome = "mail_repaired"
+                        else:
+                            stat_state = int(locked_claim.get("stats_applied") or 0)
+                            if stat_rewards and stat_state not in (0, 1):
+                                db.rollback()
+                                respond("error=1;code=1", "stats_recovery_required")
+                                return
+                            if stat_rewards and stat_state == 0:
+                                diamonds = sum(reward["amount"] for reward in stat_rewards
+                                               if reward["type"] == "diamonds")
+                                player_exp = sum(reward["amount"] for reward in stat_rewards
+                                                 if reward["type"] == "player_exp")
+                                skill_points = sum(reward["amount"] for reward in stat_rewards
+                                                   if reward["type"] == "skill_points")
+                                # MyISAM player state cannot commit atomically with
+                                # the InnoDB claim row. Persist an applying marker
+                                # first so retries stop for reconciliation instead
+                                # of automatically granting the same stats twice.
+                                cursor.execute(
+                                    "UPDATE hp_gm_head.tk_gift_claim SET mail_id=%s,stats_applied=2, "
+                                    "updated_at=UTC_TIMESTAMP() "
+                                    "WHERE code_id=%s AND player_id=%s",
+                                    (mail_id, gift["code_id"], player_id))
+                                db.commit()
+                                db.begin()
+                                cursor.execute(
+                                    "UPDATE hp_game_head.t_player SET "
+                                    "MALLPOINT=LEAST(2147483647,COALESCE(MALLPOINT,0)+%s), "
+                                    "EXP=LEAST(2147483647,COALESCE(EXP,0)+%s), "
+                                    "SKILLPOINT=LEAST(32767,COALESCE(SKILLPOINT,0)+%s) WHERE PLAYER_ID=%s",
+                                    (diamonds, player_exp, skill_points, player_id))
+                            cursor.execute(
+                                "UPDATE hp_gm_head.tk_gift_claim SET mail_id=%s, "
+                                "stats_applied=IF(%s,1,stats_applied),status='delivered', "
+                                "updated_at=UTC_TIMESTAMP(),delivered_at=UTC_TIMESTAMP() "
+                                "WHERE code_id=%s AND player_id=%s",
+                                (mail_id, 1 if stat_rewards else 0, gift["code_id"], player_id))
+                            db.commit()
+                            outcome = "success"
+                respond("error=0", outcome)
+            except Exception as exc:
+                LOG.error("gift_redeem outcome=backend_error error_type=%s", type(exc).__name__)
                 self._send_text(200, "error=1;code=1")
 
         def _send_static(self, name: str, content_type: str):
@@ -564,6 +857,19 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 except Exception:
                     LOG.exception("GM gift code list failed")
                     self._send_json(503, {"error": "Gift code list unavailable"})
+            elif target.path == "/gm/api/worldboss":
+                if sessions.get(self._cookie_token()) is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                try:
+                    result = _worldboss_helper({"action": "read"})
+                    for template in result.get("templates", []):
+                        for row in template.get("rows", []):
+                            row["item_name"] = item_names.get(
+                                int(row["item_id"]), f"Vật phẩm #{row['item_id']}")
+                    self._send_json(200, result)
+                except RuntimeError as exc:
+                    self._send_json(503, {"error": str(exc)})
             elif target.path == "/gm/api/item-catalog":
                 session = sessions.get(self._cookie_token())
                 if session is None:
@@ -655,7 +961,8 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
 
         def do_POST(self):
             target = urlsplit(self.path)
-            if target.path not in ("/gm/api/login", "/gm/api/logout", "/gm/api/gift-codes"):
+            if target.path not in ("/gm/api/login", "/gm/api/logout", "/gm/api/gift-codes",
+                                   "/gm/api/worldboss"):
                 self._send_json(404, {"error": "Not found"})
                 return
             if not self._require_origin():
@@ -766,6 +1073,34 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     LOG.exception("GM gift code creation failed admin=%s", session[1])
                     self._send_json(503, {"error": "Gift codes could not be created"})
                 return
+            if target.path == "/gm/api/worldboss":
+                if not api_limiter.allow(f"worldboss:{session[1]}", 10, 3600):
+                    self._send_json(429, {"error": "Event change limit reached"})
+                    return
+                action = data.get("action")
+                if action == "update":
+                    payload = {
+                        "action": "update",
+                        "boss_id": data.get("boss_id"),
+                        "open_time": data.get("open_time"),
+                        "close_time": data.get("close_time"),
+                        "rewards": data.get("rewards"),
+                        "restart_now": data.get("restart_now") is True,
+                    }
+                elif action == "restart":
+                    payload = {"action": "restart"}
+                else:
+                    self._send_json(400, {"error": "Unsupported event action"})
+                    return
+                try:
+                    result = _worldboss_helper(payload)
+                    LOG.info("gm_audit admin=%s worldboss_action=%s boss_id=%s restart=%s",
+                             session[1], action, payload.get("boss_id", "all"),
+                             bool(payload.get("restart_now")) or action == "restart")
+                    self._send_json(200, result)
+                except RuntimeError as exc:
+                    self._send_json(503, {"error": str(exc)})
+                return
             sessions.remove(session[0])
             self._send_json(200, {"authenticated": False},
                             extra_headers=(("Set-Cookie",
@@ -831,6 +1166,9 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 self._send_json(503, {"error": "Database update failed"})
 
         def log_message(self, _format, *args):
+            # The default access log includes query strings. Gift redemption
+            # carries the full code and player ID there; log only the sanitized
+            # outcome category in _redeem_gift_code instead.
             return
 
     class Server(ThreadingHTTPServer):

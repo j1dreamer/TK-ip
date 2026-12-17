@@ -63,6 +63,7 @@
       <nav class="gm-tabs" aria-label="Công cụ GM">
         <button class="gm-tab is-active" type="button" data-view="players">Người chơi</button>
         <button class="gm-tab" type="button" data-view="gift-codes">Mã quà tặng</button>
+        <button class="gm-tab" type="button" data-view="events">Sự kiện</button>
       </nav>
 
       <div id="players-view">
@@ -131,6 +132,7 @@
             <option value="item">Vật phẩm</option>
             <option value="diamonds">Kim cương</option>
             <option value="player_exp">Kinh nghiệm người chơi</option>
+            <option value="skill_points">Điểm kỹ năng</option>
             <option value="vip_exp" disabled>Kinh nghiệm VIP — chưa khả dụng</option>
           </select>
           <small>Kinh nghiệm VIP đang khóa: nguồn hiện chưa xác nhận trường dữ liệu của game, nên không gán nhầm vật phẩm.</small>
@@ -143,7 +145,7 @@
           <input id="gift-reward-amount" type="number" min="1" max="32767" value="1" step="1" required>
           <button id="gift-add-reward" class="button button-quiet" type="button">Thêm phần thưởng</button>
           <div id="gift-reward-list" class="gift-reward-list" aria-live="polite"></div>
-          <small>Tối đa 12 phần thưởng trong mỗi mã. Kim cương dùng MALLPOINT; kinh nghiệm dùng EXP.</small>
+          <small>Tối đa 12 phần thưởng trong mỗi mã. Kim cương dùng MALLPOINT, kinh nghiệm dùng EXP, điểm kỹ năng dùng SKILLPOINT (tối đa 32.767).</small>
           <label for="gift-code-count">Số mã cần tạo</label>
           <input id="gift-code-count" name="count" type="number" min="1" max="100" value="1" step="1" required>
           <label for="gift-max-claims">Lượt dùng tối đa mỗi mã</label>
@@ -159,6 +161,45 @@
           <div class="gift-history-heading"><p class="section-kicker">Gần đây</p><h3>Mã đã tạo</h3></div>
           <div id="gift-code-history" class="gift-code-history" aria-live="polite"></div>
         </section>
+      </section>
+      <section id="events-view" class="event-view is-hidden" aria-labelledby="event-title">
+        <div class="gift-intro">
+          <p class="section-kicker">Lịch sự kiện máy chủ</p>
+          <h2 id="event-title">Nashi Baron</h2>
+          <p>Chỉnh lịch theo giờ Việt Nam và phần thưởng xếp hạng/hạ Baron. Server dùng giờ UTC; hệ thống tự đổi UTC+7.</p>
+          <p class="event-warning">Lưu cấu hình không tự khởi động lại game core. Chọn áp dụng ngay sẽ restart game server và ngắt trận đang chơi.</p>
+        </div>
+        <section class="panel event-schedule-panel" aria-labelledby="event-schedule-title">
+          <div class="panel-heading"><div><p class="section-kicker">Giờ Việt Nam</p><h3 id="event-schedule-title">Mở Baron</h3></div></div>
+          <div class="event-schedule-fields">
+            <label for="worldboss-id">Độ khó</label>
+            <select id="worldboss-id">
+              <option value="1">Độ khó I · Cấp 35–49</option>
+              <option value="2">Độ khó II · Cấp 50–64</option>
+              <option value="3">Độ khó III · Cấp 65+</option>
+            </select>
+            <label for="worldboss-open">Giờ mở mỗi ngày</label>
+            <input id="worldboss-open" type="time" required>
+            <label for="worldboss-close">Giờ đóng mỗi ngày</label>
+            <input id="worldboss-close" type="time" required>
+          </div>
+          <div class="event-item-search">
+            <label for="event-item-search">Tìm vật phẩm cho phần thưởng</label>
+            <input id="event-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên Việt hoặc ID">
+            <div id="event-item-matches" class="gift-item-matches" role="listbox" aria-label="Kết quả vật phẩm"></div>
+            <small>Chọn một dòng phần thưởng trước, rồi bấm vật phẩm để gán ID đó vào dòng.</small>
+          </div>
+        </section>
+        <div id="worldboss-rewards" class="event-reward-templates" aria-live="polite"></div>
+        <form id="worldboss-form" class="event-save-form">
+          <label class="event-restart-choice" for="worldboss-restart">
+            <input id="worldboss-restart" type="checkbox">
+            Khởi động lại game core sau khi lưu để áp dụng ngay
+          </label>
+          <button class="button button-primary" type="submit">Lưu lịch và phần thưởng</button>
+          <button id="worldboss-apply" class="button button-quiet" type="button">Áp dụng cấu hình đã lưu (restart)</button>
+          <p id="worldboss-status" class="muted" role="status">Đang tải cấu hình sự kiện…</p>
+        </form>
       </section>
       <footer class="page-footer"><span>Truyền Kỳ · Quản trị riêng</span><span>Thay đổi được ghi vào nhật ký máy chủ.</span></footer>
     </main>

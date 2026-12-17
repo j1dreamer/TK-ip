@@ -7,6 +7,7 @@ APP_SOURCE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 APP_DEST="$BASE/linux-server/gm_web"
 CADDY_ROUTE_FILE=/etc/caddy/loltk.caddy
 MYSQL_USER=tk_gm_web
+SERVICE_FILE=/etc/systemd/system/tk-gm-web.service
 
 if [ "$(id -u)" -ne 0 ]; then
     echo 'Run this updater as root.' >&2
@@ -28,10 +29,12 @@ fi
 db_query() {
     "$DBCLI" --protocol=socket --user=root --batch --skip-column-names "$@"
 }
-mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_mail_web' AND COLUMN_NAME IN ('RecverID','Content','Attach0','AttachNum0','Attach11','AttachNum11')")
+mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='T_MAIL_WEB' AND COLUMN_NAME IN ('MailID','RecverID','SenderName','Title','SendTime','Content','Attach0','AttachNum0','Attach1','AttachNum1','Attach2','AttachNum2','Attach3','AttachNum3','Attach4','AttachNum4','Attach5','AttachNum5','Attach6','AttachNum6','Attach7','AttachNum7','Attach8','AttachNum8','Attach9','AttachNum9','Attach10','AttachNum10','Attach11','AttachNum11')")
+game_mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='T_MAIL' AND COLUMN_NAME IN ('MailID','RecverID','SenderName','Title','SendTime','Content','Attach0','AttachNum0','Attach1','AttachNum1','Attach2','AttachNum2','Attach3','AttachNum3','Attach4','AttachNum4','Attach5','AttachNum5','Attach6','AttachNum6','Attach7','AttachNum7','Attach8','AttachNum8','Attach9','AttachNum9','Attach10','AttachNum10','Attach11','AttachNum11')")
 gift_procedure=$(db_query -e "SELECT COUNT(*) FROM information_schema.routines WHERE ROUTINE_SCHEMA='hp_game_head' AND ROUTINE_NAME='P_CREATE_MAIL_WEB2' AND ROUTINE_TYPE='PROCEDURE'")
-if [ "$mail_columns" != 6 ] || [ "$gift_procedure" != 1 ]; then
-    echo 'The game mail table or procedure is missing; GM update stopped.' >&2
+skillpoint_column=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_player' AND COLUMN_NAME='SKILLPOINT' AND DATA_TYPE='smallint'")
+if [ "$mail_columns" != 30 ] || [ "$game_mail_columns" != 30 ] || [ "$gift_procedure" != 1 ] || [ "$skillpoint_column" != 1 ]; then
+    echo 'The game mail schema, gift procedure, or SMALLINT skill point field is missing; GM update stopped.' >&2
     exit 1
 fi
 
@@ -54,9 +57,11 @@ CREATE TABLE IF NOT EXISTS hp_gm_head.tk_gift_claim (
     code_id BIGINT UNSIGNED NOT NULL,
     player_id INT NOT NULL,
     status ENUM('processing','delivered') NOT NULL,
+    stats_applied TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     delivered_at DATETIME NULL,
+    mail_id BIGINT NULL,
     PRIMARY KEY (code_id,player_id),
     KEY ix_tk_gift_claim_player (player_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
@@ -71,15 +76,23 @@ has_stats_applied=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns
 if [ "$has_stats_applied" = 0 ]; then
     db_query -e "ALTER TABLE hp_gm_head.tk_gift_claim ADD COLUMN stats_applied TINYINT(1) NOT NULL DEFAULT 0 AFTER status"
 fi
+has_mail_id=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_gm_head' AND TABLE_NAME='tk_gift_claim' AND COLUMN_NAME='mail_id'")
+if [ "$has_mail_id" = 0 ]; then
+    db_query -e "ALTER TABLE hp_gm_head.tk_gift_claim ADD COLUMN mail_id BIGINT NULL AFTER delivered_at"
+fi
 
 db_query -e "GRANT SELECT,INSERT,UPDATE ON hp_gm_head.tk_gift_code TO '$MYSQL_USER'@'localhost';
 GRANT SELECT,INSERT,UPDATE ON hp_gm_head.tk_gift_claim TO '$MYSQL_USER'@'localhost';
 GRANT SELECT (ACCOUNT) ON hp_account_head.t_mall_account TO '$MYSQL_USER'@'localhost';
-GRANT SELECT (RecverID,Content) ON hp_game_head.t_mail_web TO '$MYSQL_USER'@'localhost';
+GRANT SELECT (MailID,RecverID,SenderName,Title,SendTime,Content,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11) ON hp_game_head.T_MAIL_WEB TO '$MYSQL_USER'@'localhost';
+GRANT SELECT (MailID,RecverID,SenderName,Title,SendTime,Content,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11) ON hp_game_head.T_MAIL TO '$MYSQL_USER'@'localhost';
+GRANT UPDATE (MALLPOINT,EXP,SKILLPOINT) ON hp_game_head.t_player TO '$MYSQL_USER'@'localhost';
 GRANT EXECUTE ON PROCEDURE hp_game_head.P_CREATE_MAIL_WEB2 TO '$MYSQL_USER'@'localhost';"
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 if [ -d "$APP_DEST" ]; then cp -a "$APP_DEST" "$APP_DEST.bak-$stamp"; fi
+unit_backup="$SERVICE_FILE.bak-$stamp"
+cp -a "$SERVICE_FILE" "$unit_backup"
 install -d -m 0755 -o root -g root "$APP_DEST"
 cp -a "$APP_SOURCE/gm_web/." "$APP_DEST/"
 find "$APP_DEST" -type d -exec chmod 0755 {} +
@@ -89,6 +102,9 @@ if ! python3 -m py_compile "$APP_DEST/app.py"; then
     echo 'GM code did not compile; restored the previous application files.' >&2
     exit 1
 fi
+sh "$APP_SOURCE/deploy/install-tk-gm-worldboss-control.sh"
+install -m 0644 -o root -g root "$APP_SOURCE/deploy/tk-gm-web.service" "$SERVICE_FILE"
+systemctl daemon-reload
 
 route_backup=$(python3 - "$CADDY_ROUTE_FILE" <<'PY'
 from pathlib import Path
@@ -143,6 +159,8 @@ systemctl restart tk-gm-web.service
 if ! systemctl is-active --quiet tk-gm-web.service; then
     systemctl status tk-gm-web.service --no-pager >&2 || true
     cp -a "$APP_DEST.bak-$stamp/." "$APP_DEST/"
+    cp -a "$unit_backup" "$SERVICE_FILE"
+    systemctl daemon-reload
     systemctl restart tk-gm-web.service || true
     echo 'GM service failed to start; restored the previous application files.' >&2
     exit 1
@@ -159,7 +177,9 @@ until curl -fsS --max-time 2 http://127.0.0.1:8091/gm -o /dev/null; do
     sleep 1
 done
 curl --fail --silent --show-error --max-time 12 --resolve loltk.teck.io.vn:443:127.0.0.1 \
-    -o /dev/null -w 'GM_PUBLIC_HTTP=%{http_code}\n' https://loltk.teck.io.vn/gm
+    -o /dev/null -w 'GM_DOMAIN_HTTPS=%{http_code}\n' https://loltk.teck.io.vn/gm
+curl --fail --silent --show-error --max-time 12 --resolve 103.232.122.74:80:127.0.0.1 \
+    -o /dev/null -w 'GM_PUBLIC_IP_HTTP=%{http_code}\n' http://103.232.122.74/gm
 echo 'GM_WEB_UPDATED'
-echo 'Account pagination, Vietnamese item catalog, and gift-code endpoints are installed.'
+echo 'Account browsing, gift-code rewards, and event management are installed.'
 echo 'The game client still needs a confirmed code-entry flow to redeem a code.'

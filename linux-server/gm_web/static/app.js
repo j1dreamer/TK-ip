@@ -22,6 +22,10 @@
   let itemSearchTimer = null;
   let selectedGiftItem = null;
   let giftRewards = [];
+  let worldbossConfig = null;
+  let worldbossItemSearchTimer = null;
+  let activeEventItemInput = null;
+  let worldbossLoaded = false;
   let toastTimer = null;
 
   const fields = [
@@ -343,6 +347,7 @@
           if (reward.type === 'item') return `${reward.name || `#${reward.item_id}`} × ${reward.quantity}`;
           if (reward.type === 'diamonds') return `Kim cương × ${reward.amount}`;
           if (reward.type === 'player_exp') return `Kinh nghiệm × ${reward.amount}`;
+          if (reward.type === 'skill_points') return `Điểm kỹ năng × ${reward.amount}`;
           return 'Phần thưởng không xác định';
         }).join(' · ');
         detail.textContent = `${rewardText || 'Không có phần thưởng'} · ${code.claim_count}/${code.max_claims} lượt`;
@@ -419,7 +424,7 @@
       const label = document.createElement('span');
       label.textContent = reward.type === 'item'
         ? `#${reward.item_id} · ${reward.name} × ${reward.quantity}`
-        : `${reward.type === 'diamonds' ? 'Kim cương' : 'Kinh nghiệm người chơi'} × ${reward.amount}`;
+        : `${({ diamonds: 'Kim cương', player_exp: 'Kinh nghiệm người chơi', skill_points: 'Điểm kỹ năng' })[reward.type] || 'Phần thưởng'} × ${reward.amount}`;
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'button button-quiet';
@@ -431,6 +436,169 @@
       row.append(label, remove);
       list.append(row);
     });
+  }
+
+  function renderWorldbossSchedule() {
+    const selected = Number(document.getElementById('worldboss-id').value);
+    const boss = worldbossConfig?.bosses?.find((entry) => Number(entry.id) === selected);
+    if (!boss) return;
+    document.getElementById('worldboss-open').value = boss.open_time;
+    document.getElementById('worldboss-close').value = boss.close_time;
+  }
+
+  function renderWorldbossRewards() {
+    const target = document.getElementById('worldboss-rewards');
+    target.replaceChildren();
+    for (const template of worldbossConfig?.templates || []) {
+      const panel = document.createElement('section');
+      panel.className = 'panel event-reward-panel';
+      const heading = document.createElement('div');
+      heading.className = 'panel-heading';
+      const title = document.createElement('h3');
+      title.textContent = template.label;
+      heading.append(title);
+      const list = document.createElement('div');
+      list.className = 'event-reward-list';
+      for (const reward of template.rows || []) {
+        const row = document.createElement('div');
+        row.className = 'event-reward-row';
+        row.dataset.templateId = String(template.id);
+        row.dataset.rankrange = reward.rankrange;
+        const rank = document.createElement('strong');
+        rank.textContent = `Hạng ${reward.rankrange}`;
+        const goldField = document.createElement('div'); goldField.className = 'event-reward-field';
+        const goldLabel = document.createElement('label');
+        goldLabel.textContent = 'Vàng';
+        const gold = document.createElement('input');
+        gold.type = 'number'; gold.min = '0'; gold.max = '2147483647'; gold.step = '1';
+        gold.value = String(reward.gold); gold.dataset.rewardField = 'gold';
+        goldField.append(goldLabel, gold);
+        const itemField = document.createElement('div'); itemField.className = 'event-reward-field';
+        const itemLabel = document.createElement('label');
+        itemLabel.textContent = 'ID vật phẩm';
+        const itemId = document.createElement('input');
+        itemId.type = 'number'; itemId.min = '0'; itemId.max = '65535'; itemId.step = '1';
+        itemId.value = String(reward.item_id); itemId.dataset.rewardField = 'item_id';
+        itemId.addEventListener('focus', () => { activeEventItemInput = itemId; });
+        const itemName = document.createElement('small');
+        itemName.className = 'event-item-name';
+        itemName.textContent = reward.item_name || `Vật phẩm #${reward.item_id}`;
+        itemField.append(itemLabel, itemId, itemName);
+        const quantityField = document.createElement('div'); quantityField.className = 'event-reward-field';
+        const quantityLabel = document.createElement('label');
+        quantityLabel.textContent = 'Số lượng';
+        const quantity = document.createElement('input');
+        quantity.type = 'number'; quantity.min = '1'; quantity.max = '32767'; quantity.step = '1';
+        quantity.value = String(reward.quantity); quantity.dataset.rewardField = 'quantity';
+        quantityField.append(quantityLabel, quantity);
+        row.append(rank, goldField, itemField, quantityField);
+        list.append(row);
+      }
+      panel.append(heading, list);
+      target.append(panel);
+    }
+  }
+
+  async function loadWorldboss() {
+    const status = document.getElementById('worldboss-status');
+    status.textContent = 'Đang tải cấu hình sự kiện…';
+    try {
+      worldbossConfig = await api('/gm/api/worldboss');
+      renderWorldbossSchedule();
+      renderWorldbossRewards();
+      worldbossLoaded = true;
+      status.textContent = `${worldbossConfig.game_core_active ? 'Game core đang chạy.' : 'Game core hiện không chạy.'} Lịch hiển thị theo giờ Việt Nam (UTC+7).`;
+    } catch (error) {
+      worldbossLoaded = false;
+      status.textContent = error.message;
+    }
+  }
+
+  async function loadEventItemCatalog(query) {
+    const matches = document.getElementById('event-item-matches');
+    const normalized = query.trim();
+    matches.replaceChildren();
+    if (!normalized) return;
+    if (normalized.length === 1 && !/^\d$/.test(normalized)) return;
+    try {
+      const result = await api(`/gm/api/item-catalog?q=${encodeURIComponent(normalized)}`);
+      if (document.getElementById('event-item-search').value.trim() !== normalized) return;
+      for (const item of result.items || []) {
+        const option = document.createElement('button');
+        option.type = 'button'; option.className = 'gift-item-match'; option.setAttribute('role', 'option');
+        option.textContent = `#${item.item_id} · ${item.name}`;
+        option.addEventListener('click', () => {
+          if (!activeEventItemInput?.isConnected) {
+            showToast('Chọn ô ID vật phẩm của một phần thưởng trước.', true);
+            return;
+          }
+          activeEventItemInput.value = String(item.item_id);
+          const name = activeEventItemInput.parentElement.querySelector('.event-item-name');
+          if (name) name.textContent = item.name;
+          matches.replaceChildren();
+        });
+        matches.append(option);
+      }
+      if (!result.items?.length) {
+        const note = document.createElement('p'); note.className = 'muted'; note.textContent = 'Không tìm thấy vật phẩm.';
+        matches.append(note);
+      }
+    } catch (error) {
+      const note = document.createElement('p'); note.className = 'muted'; note.textContent = error.message;
+      matches.append(note);
+    }
+  }
+
+  async function submitWorldboss(action) {
+    const status = document.getElementById('worldboss-status');
+    const saveButton = document.querySelector('#worldboss-form button[type="submit"]');
+    const applyButton = document.getElementById('worldboss-apply');
+    if (!worldbossLoaded) {
+      showToast('Chưa tải được cấu hình sự kiện.', true);
+      return;
+    }
+    let body;
+    if (action === 'restart') {
+      if (!window.confirm('Khởi động lại game core? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
+      body = { action: 'restart' };
+    } else {
+      const openTime = document.getElementById('worldboss-open').value;
+      const closeTime = document.getElementById('worldboss-close').value;
+      const rows = [...document.querySelectorAll('.event-reward-row')].map((row) => ({
+        template_id: Number(row.dataset.templateId), rankrange: row.dataset.rankrange,
+        gold: Number(row.querySelector('[data-reward-field="gold"]').value),
+        item_id: Number(row.querySelector('[data-reward-field="item_id"]').value),
+        quantity: Number(row.querySelector('[data-reward-field="quantity"]').value),
+      }));
+      if (!openTime || !closeTime || rows.some((row) => Object.values(row).some((value) => typeof value === 'number' && !Number.isSafeInteger(value)))) {
+        showToast('Kiểm tra lại giờ và các số trong phần thưởng.', true);
+        return;
+      }
+      body = { action: 'update', boss_id: Number(document.getElementById('worldboss-id').value),
+        open_time: openTime, close_time: closeTime, rewards: rows,
+        restart_now: document.getElementById('worldboss-restart').checked };
+    }
+    saveButton.disabled = true; applyButton.disabled = true;
+    status.textContent = action === 'restart' ? 'Đang khởi động lại game core…' : 'Đang lưu lịch và phần thưởng…';
+    try {
+      const result = await api('/gm/api/worldboss', { method: 'POST', body: JSON.stringify(body) });
+      status.textContent = result.message || 'Đã cập nhật cấu hình.';
+      if (result.saved) {
+        const boss = worldbossConfig.bosses.find((entry) => Number(entry.id) === Number(body.boss_id));
+        if (boss) { boss.open_time = body.open_time; boss.close_time = body.close_time; }
+        for (const template of worldbossConfig.templates) for (const reward of template.rows) {
+          const updated = body.rewards.find((row) => Number(row.template_id) === Number(template.id) && row.rankrange === reward.rankrange);
+          if (updated) Object.assign(reward, updated);
+        }
+      }
+      if (typeof result.game_core_active === 'boolean') worldbossConfig.game_core_active = result.game_core_active;
+      showToast(result.message || 'Đã cập nhật sự kiện.');
+    } catch (error) {
+      status.textContent = error.message;
+      showToast(error.message, true);
+    } finally {
+      saveButton.disabled = false; applyButton.disabled = false;
+    }
   }
 
   loginForm.addEventListener('submit', async (event) => {
@@ -485,16 +653,20 @@
 
   const playerView = document.getElementById('players-view');
   const giftView = document.getElementById('gift-codes-view');
+  const eventView = document.getElementById('events-view');
   document.querySelectorAll('.gm-tab').forEach((tab) => tab.addEventListener('click', () => {
     const isGift = tab.dataset.view === 'gift-codes';
+    const isEvents = tab.dataset.view === 'events';
     document.querySelectorAll('.gm-tab').forEach((item) => item.classList.toggle('is-active', item === tab));
-    playerView.classList.toggle('is-hidden', isGift);
+    playerView.classList.toggle('is-hidden', isGift || isEvents);
     giftView.classList.toggle('is-hidden', !isGift);
-    document.getElementById('page-title').textContent = isGift ? 'Mã quà tặng' : 'Người chơi';
+    eventView.classList.toggle('is-hidden', !isEvents);
+    document.getElementById('page-title').textContent = isGift ? 'Mã quà tặng' : (isEvents ? 'Sự kiện' : 'Người chơi');
     if (isGift) {
       loadItemCatalog();
       loadGiftHistory();
     }
+    if (isEvents && !worldbossLoaded) loadWorldboss();
   }));
 
   const giftForm = document.getElementById('gift-form');
@@ -505,7 +677,7 @@
   giftType.addEventListener('change', () => {
     const isItem = giftType.value === 'item';
     giftItemPicker.classList.toggle('is-hidden', !isItem);
-    giftRewardAmount.max = isItem ? '32767' : '2147483647';
+    giftRewardAmount.max = isItem || giftType.value === 'skill_points' ? '32767' : '2147483647';
     giftRewardAmount.value = '1';
   });
   document.getElementById('gift-item-search').addEventListener('input', (event) => {
@@ -538,13 +710,14 @@
       }
     } else {
       const type = giftType.value;
-      if (!['diamonds', 'player_exp'].includes(type)) {
+      if (!['diamonds', 'player_exp', 'skill_points'].includes(type)) {
         showToast('Loại phần thưởng này chưa khả dụng.', true);
         return;
       }
       const existing = giftRewards.find((reward) => reward.type === type);
       if (existing) {
-        if (existing.amount + amount > 2147483647) {
+        const max = type === 'skill_points' ? 32767 : 2147483647;
+        if (existing.amount + amount > max) {
           showToast('Tổng phần thưởng vượt giới hạn.', true);
           return;
         }
@@ -559,6 +732,18 @@
     if (event.currentTarget.value.trim()) giftCodeCount.value = '1';
     giftCodeCount.disabled = Boolean(event.currentTarget.value.trim());
   });
+
+  document.getElementById('worldboss-id').addEventListener('change', renderWorldbossSchedule);
+  document.getElementById('event-item-search').addEventListener('input', (event) => {
+    clearTimeout(worldbossItemSearchTimer);
+    const query = event.currentTarget.value;
+    worldbossItemSearchTimer = setTimeout(() => loadEventItemCatalog(query), 180);
+  });
+  document.getElementById('worldboss-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitWorldboss('update');
+  });
+  document.getElementById('worldboss-apply').addEventListener('click', () => submitWorldboss('restart'));
 
   giftForm.addEventListener('submit', async (event) => {
     event.preventDefault();

@@ -71,9 +71,15 @@ if [ "$required_columns" != 18 ]; then
     echo 'The player table does not match the GM field map; no GM account was created.' >&2
     exit 1
 fi
-mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_mail_web' AND COLUMN_NAME IN ('RecverID','Content','Attach0','AttachNum0','Attach11','AttachNum11')")
+skillpoint_column=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_player' AND COLUMN_NAME='SKILLPOINT' AND DATA_TYPE='smallint'")
+if [ "$skillpoint_column" != 1 ]; then
+    echo 'hp_game_head.t_player.SKILLPOINT is missing or is not SMALLINT; GM reward setup stopped.' >&2
+    exit 1
+fi
+mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='T_MAIL_WEB' AND COLUMN_NAME IN ('MailID','RecverID','SenderName','Title','SendTime','Content','Attach0','AttachNum0','Attach1','AttachNum1','Attach2','AttachNum2','Attach3','AttachNum3','Attach4','AttachNum4','Attach5','AttachNum5','Attach6','AttachNum6','Attach7','AttachNum7','Attach8','AttachNum8','Attach9','AttachNum9','Attach10','AttachNum10','Attach11','AttachNum11')")
+game_mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='T_MAIL' AND COLUMN_NAME IN ('MailID','RecverID','SenderName','Title','SendTime','Content','Attach0','AttachNum0','Attach1','AttachNum1','Attach2','AttachNum2','Attach3','AttachNum3','Attach4','AttachNum4','Attach5','AttachNum5','Attach6','AttachNum6','Attach7','AttachNum7','Attach8','AttachNum8','Attach9','AttachNum9','Attach10','AttachNum10','Attach11','AttachNum11')")
 gift_procedure=$(db_query -e "SELECT COUNT(*) FROM information_schema.routines WHERE ROUTINE_SCHEMA='hp_game_head' AND ROUTINE_NAME='P_CREATE_MAIL_WEB2' AND ROUTINE_TYPE='PROCEDURE'")
-if [ "$mail_columns" != 6 ] || [ "$gift_procedure" != 1 ]; then
+if [ "$mail_columns" != 30 ] || [ "$game_mail_columns" != 30 ] || [ "$gift_procedure" != 1 ]; then
     echo 'The game mail schema or P_CREATE_MAIL_WEB2 procedure is missing; gift-code setup stopped.' >&2
     exit 1
 fi
@@ -97,12 +103,27 @@ CREATE TABLE IF NOT EXISTS hp_gm_head.tk_gift_claim (
     code_id BIGINT UNSIGNED NOT NULL,
     player_id INT NOT NULL,
     status ENUM('processing','delivered') NOT NULL,
+    stats_applied TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     delivered_at DATETIME NULL,
+    mail_id BIGINT NULL,
     PRIMARY KEY (code_id,player_id),
     KEY ix_tk_gift_claim_player (player_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+
+has_reward_bundle=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_gm_head' AND TABLE_NAME='tk_gift_code' AND COLUMN_NAME='reward_bundle'")
+if [ "$has_reward_bundle" = 0 ]; then
+    db_query -e "ALTER TABLE hp_gm_head.tk_gift_code ADD COLUMN reward_bundle MEDIUMTEXT NULL AFTER quantity"
+fi
+has_stats_applied=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_gm_head' AND TABLE_NAME='tk_gift_claim' AND COLUMN_NAME='stats_applied'")
+if [ "$has_stats_applied" = 0 ]; then
+    db_query -e "ALTER TABLE hp_gm_head.tk_gift_claim ADD COLUMN stats_applied TINYINT(1) NOT NULL DEFAULT 0 AFTER status"
+fi
+has_mail_id=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_gm_head' AND TABLE_NAME='tk_gift_claim' AND COLUMN_NAME='mail_id'")
+if [ "$has_mail_id" = 0 ]; then
+    db_query -e "ALTER TABLE hp_gm_head.tk_gift_claim ADD COLUMN mail_id BIGINT NULL AFTER delivered_at"
+fi
 
 printf 'GM login name (3-50 chars, letters/numbers/._@-): '
 IFS= read -r admin_user
@@ -141,11 +162,12 @@ db_password=$(openssl rand -hex 32)
     printf "ALTER USER '%s'@'localhost' IDENTIFIED BY '%s';\n" "$MYSQL_USER" "$db_password"
     printf "REVOKE ALL PRIVILEGES, GRANT OPTION FROM '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT SELECT (PLAYER_ID, ACCOUNT, PLAYER_NAME, LV, EXP, GOLD, FOOD, FRIENDPOINT, MALLPOINT, VIP, CLIENT_BUILD, STA, PVPRANK, CREATE_TIME, LAST_LOGIN, LAST_LOGOUT, LOCK_TIME, NO_SPEAKING_TIME) ON hp_game_head.t_player TO '%s'@'localhost';\n" "$MYSQL_USER"
-    printf "GRANT UPDATE (LV, EXP, GOLD, FOOD, FRIENDPOINT, MALLPOINT, VIP, STA, LOCK_TIME, NO_SPEAKING_TIME) ON hp_game_head.t_player TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT UPDATE (LV, EXP, GOLD, FOOD, FRIENDPOINT, MALLPOINT, VIP, STA, LOCK_TIME, NO_SPEAKING_TIME, SKILLPOINT) ON hp_game_head.t_player TO '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT SELECT (ACCOUNT) ON hp_account_head.t_mall_account TO '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT SELECT, INSERT, UPDATE ON hp_gm_head.tk_gift_code TO '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT SELECT, INSERT, UPDATE ON hp_gm_head.tk_gift_claim TO '%s'@'localhost';\n" "$MYSQL_USER"
-    printf "GRANT SELECT (RecverID, Content) ON hp_game_head.t_mail_web TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT SELECT (MailID, RecverID, SenderName, Title, SendTime, Content, Attach0, AttachNum0, Attach1, AttachNum1, Attach2, AttachNum2, Attach3, AttachNum3, Attach4, AttachNum4, Attach5, AttachNum5, Attach6, AttachNum6, Attach7, AttachNum7, Attach8, AttachNum8, Attach9, AttachNum9, Attach10, AttachNum10, Attach11, AttachNum11) ON hp_game_head.T_MAIL_WEB TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT SELECT (MailID, RecverID, SenderName, Title, SendTime, Content, Attach0, AttachNum0, Attach1, AttachNum1, Attach2, AttachNum2, Attach3, AttachNum3, Attach4, AttachNum4, Attach5, AttachNum5, Attach6, AttachNum6, Attach7, AttachNum7, Attach8, AttachNum8, Attach9, AttachNum9, Attach10, AttachNum10, Attach11, AttachNum11) ON hp_game_head.T_MAIL TO '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT EXECUTE ON PROCEDURE hp_game_head.P_CREATE_MAIL_WEB2 TO '%s'@'localhost';\n" "$MYSQL_USER"
 } | "$DBCLI" --protocol=socket --user=root
 
@@ -155,6 +177,7 @@ install -d -m 0755 -o root -g root "$APP_DEST"
 cp -a "$APP_SOURCE/gm_web/." "$APP_DEST/"
 find "$APP_DEST" -type d -exec chmod 0755 {} +
 find "$APP_DEST" -type f -exec chmod 0644 {} +
+sh "$APP_SOURCE/deploy/install-tk-gm-worldboss-control.sh"
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 for target in "$OPTIONS_FILE" "$ENV_FILE" "$SERVICE_FILE"; do
@@ -255,7 +278,9 @@ fi
 systemctl reload caddy
 curl -fsS --max-time 5 http://127.0.0.1:8091/gm -o /dev/null
 curl --fail --silent --show-error --max-time 12 --resolve loltk.teck.io.vn:443:127.0.0.1 \
-    -o /dev/null -w 'GM_PUBLIC_HTTP=%{http_code}\n' https://loltk.teck.io.vn/gm
+    -o /dev/null -w 'GM_DOMAIN_HTTPS=%{http_code}\n' https://loltk.teck.io.vn/gm
+curl --fail --silent --show-error --max-time 12 --resolve 103.232.122.74:80:127.0.0.1 \
+    -o /dev/null -w 'GM_PUBLIC_IP_HTTP=%{http_code}\n' http://103.232.122.74/gm
 
 echo 'GM_WEB_DEPLOYED'
 echo 'Open https://loltk.teck.io.vn/gm and sign in with the GM credentials entered above.'

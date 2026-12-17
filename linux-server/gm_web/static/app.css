@@ -170,6 +170,31 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .gift-history-row strong { color: var(--brass-bright); font-size: 11px; }
 .gift-history-row span { color: #c4d0d8; font-size: 10px; }
 .gift-history-row small { margin-top: 3px; color: var(--quiet); font-size: 9px; }
+.event-view { display: grid; grid-template-columns: minmax(240px, .7fr) minmax(340px, 1fr); align-items: start; gap: 16px; padding-top: 22px; }
+.event-view > .gift-intro { padding: 16px 5px; }
+.event-warning { margin-top: 12px !important; padding: 10px 12px; color: #f0c38d !important; background: rgba(180, 105, 58, .12); border-left: 2px solid #bd7948; }
+.event-schedule-panel, .event-reward-panel { min-width: 0; overflow: hidden; }
+.event-schedule-fields { display: grid; grid-template-columns: 1fr 1.2fr; gap: 9px 12px; padding: 16px; }
+.event-schedule-fields label, .event-item-search label { align-self: center; color: #c4d0d8; font-size: 11px; font-weight: 600; }
+.event-schedule-fields select, .event-schedule-fields input, .event-item-search input, .event-reward-row input { width: 100%; min-width: 0; height: 37px; padding: 0 9px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
+.event-item-search { display: grid; gap: 8px; padding: 0 16px 16px; }
+.event-item-search small { color: var(--quiet); font-size: 10px; }
+.event-item-search .gift-item-matches { max-height: 230px; overflow: auto; }
+.event-reward-templates { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.event-reward-panel .panel-heading { min-height: 52px; }
+.event-reward-panel .panel-heading h3 { margin: 0; font: 500 18px/1.2 var(--serif); }
+.event-reward-list { display: grid; gap: 8px; padding: 12px; }
+.event-reward-row { display: grid; grid-template-columns: minmax(70px, .7fr) minmax(95px, 1.2fr) minmax(65px, .75fr); align-items: start; gap: 8px; padding: 9px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 4px; }
+.event-reward-row strong { grid-column: 1 / -1; color: var(--brass-bright); font-size: 11px; }
+.event-reward-field { display: grid; gap: 4px; min-width: 0; }
+.event-reward-row label { color: var(--muted); font-size: 9px; }
+.event-reward-row input { height: 33px; font-size: 11px; }
+.event-item-name { color: var(--quiet); font-size: 9px; overflow-wrap: anywhere; }
+.event-save-form { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px; background: var(--ink-raised); border: 1px solid var(--line); border-radius: 7px; }
+.event-restart-choice { display: flex; flex: 1 1 100%; align-items: center; gap: 9px; color: #f0c38d; font-size: 11px; }
+.event-restart-choice input { accent-color: var(--brass); }
+.event-save-form .muted { flex: 1 1 100%; font-size: 11px; }
+.event-save-form .button { min-height: 36px; font-size: 11px; }
 
 @media (max-width: 850px) {
   .login-screen { grid-template-columns: .8fr 1.2fr; }
@@ -179,6 +204,8 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .search-form { width: 100%; }
   .gift-view { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .gift-intro { grid-column: 1 / -1; }
+  .event-view { grid-template-columns: 1fr; }
+  .event-reward-templates, .event-save-form { grid-column: auto; }
 }
 @media (max-width: 680px) {
   .login-screen { grid-template-columns: 1fr; }
@@ -215,6 +242,10 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .work-grid { grid-template-columns: 1fr; gap: 12px; }
   .gift-view { grid-template-columns: 1fr; gap: 12px; padding-top: 15px; }
   .gift-intro { grid-column: auto; padding: 10px 0; }
+  .event-view { gap: 12px; padding-top: 15px; }
+  .event-reward-templates { grid-template-columns: 1fr; }
+  .event-schedule-fields { grid-template-columns: 1fr; }
+  .event-reward-row { grid-template-columns: minmax(58px, .7fr) minmax(76px, 1.2fr) minmax(55px, .75fr); gap: 6px; padding: 7px; }
   .results-list { max-height: 350px; }
   .profile-panel { min-height: 280px; }
   .empty-profile { min-height: 280px; }
