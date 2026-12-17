@@ -26,3 +26,10 @@
 - ● VIP0 tich toi da 10 diem skill; anh hien day diem, khong chung minh viec tieu diem bi chan.
 - ○ Chua co runtime delta cua SKILLPOINT va SKILL0..3 khi bam nang skill; can xac nhan bang client va DB.
 - ● UI co nut `pettrain.skill.levelup.add` tren tung dong skill; nut `Mua` rieng la mua them diem skill.
+
+## Kiem tra mount patch - 2026-12-17
+- ● Log VPS ghi IPA tai `.67` dung `368365` byte; build label `Build(2.4.52)` la build goc trong IPA, khong doi theo patch.
+- ● Da xac nhan `.67` co ten/dich trong `item.xml`, `skillbase.xml` va `skillbase.bin`; chua co dau hieu client da mount.
+- ● Da deploy patch chanary `.68`, URL file truc tiep khong query; endpoint local va public tra dung `368383` byte, CRC32 `EBF34812`, SHA-256 `7960c40e085e26cde0bcf45ab9a14071465cd57a60314bddfcf9bf0599eb5ccc`.
+- ◐ Mo lai IPA va xem dong phien ban co hien `[PATCH 2.4.68 OK]` khong; day la dau hieu xac nhan `stringres.xml` da mount.
+- ● DB game co `P_UPDATE_PET`/`P_UPDATE_PET2` luu `SKILL0..3`; bang `T_PLAYER_PET` da co view tuong thich chu hoa. Chua xac nhan thay doi diem va cap skill sau lan bam trong IPA.
