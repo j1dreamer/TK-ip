@@ -73,5 +73,7 @@
 - ● Da tao patch `.69` phat lai 27 tai nguyen tu `.68`, sua `Alista` thanh `Alistar`, va them canary `[PATCH 2.4.69 HERO DATA]`.
 - ● Patch `.69`: 368390 bytes, CRC32 `2F6D94C5`; builder giu timestamp resource de build lap lai cho cung ket qua.
 - ● Da push commit `4c6b844` va deploy `.69` len VPS; endpoint local tra dung 368390 bytes, CRC32 `2F6D94C5`, SHA-256 khop.
-- ◐ Can xac nhan canary tren IPA; neu roster van thieu, can xac nhan tuong chua so huu/bi khoa hay client chua mount patch.
+- ● Nginx ghi nhan client ben ngoai da tai manifest va `/patch/cn.2.4.69.rvp` thanh cong (HTTP 200, 368390 bytes).
+- ◐ IPA bao cap nhat thanh cong nhung canary, item va skill van cu; chua co bang chung client da mount patch vao bundle dang chay. Thu tat han/mo lai app truoc.
+- ◐ Roster `.69` co du ID tuong, nhung patch khong cap quyen so huu; neu sau khi mount van thieu, kiem tra du lieu so huu trong `t_player_pet`.
 - ○ Tuong moi ngoai 61 ID can bo resource client moi (model, icon, skill va du lieu server); nguon hien co khong chua cac tai nguyen do.
