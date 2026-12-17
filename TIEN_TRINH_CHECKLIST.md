@@ -77,6 +77,8 @@
 - ◐ Client hien `2.4.69` nhung item/skill/tuong van cu. Day chi xac nhan so phien ban updater; chua chung minh resource duoc mount.
 - ◐ Canary `.69` nam trong `CLIENT_VERSION`, khong phai mot dau hieu hien thi da duoc xac nhan tren man hinh. Binary co nhan GUI rieng `login.label.version`; khong dung canary nay de ket luan mount.
 - ● Da tao `.70` probe: giu 27 resource cumulative va gan `[PATCH 2.4.70]` vao nut Dang nhap trong `/gui/login.xml`; day la dau hieu truc tiep de kiem tra GUI VFS.
-- ◐ `.70` probe chua deploy. Neu nhan hien tren man hinh dang nhap, xac nhan GUI resource da mount; neu item/skill van `???`, tiep tuc truy duong nap cac bang config/binary rieng.
+- ● `.70` probe da push commit `1b19be1` va deploy len VPS; manifest/allowlist co `.70`, endpoint tra 368406 bytes va SHA-256 khop `5579df861651dbf92073ae057978ce4027e55433a71c7dd4923f1139ac30009b`.
+- ◐ Can mo lai IPA toi man hinh dang nhap va xem nut co hien `Đăng nhập [PATCH 2.4.70]` khong. Neu co ma item/skill van `???`, GUI da mount; tiep tuc kiem tra mount/uu tien/cache cua resource config.
+- ● Da sua nhan tong ket installer `.70` bi in nham `.69`; chua chay lai installer vi chi la loi dong log.
 - ◐ Roster `.69` co du ID tuong, nhung patch khong cap quyen so huu; neu sau khi mount van thieu, kiem tra du lieu so huu trong `t_player_pet`.
 - ○ Tuong moi ngoai 61 ID can bo resource client moi (model, icon, skill va du lieu server); nguon hien co khong chua cac tai nguyen do.

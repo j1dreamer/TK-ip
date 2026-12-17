@@ -99,4 +99,4 @@ PY
   exit 1
 }
 curl -fsS --max-time 10 http://127.0.0.1:8089/patch/patch.xml | grep -F 'value="2.4.70"' >/dev/null
-echo "PATCH_MOUNT_CANARY_2_4_69_DEPLOYED size=$size crc32=$crc sha256=$sha"
+echo "PATCH_MOUNT_CANARY_2_4_70_DEPLOYED size=$size crc32=$crc sha256=$sha"

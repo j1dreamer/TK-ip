@@ -112,4 +112,4 @@ Deploy trên VPS sau khi tải commit có `.70`:
 bash /root/tk-work-<commit>/linux-server/deploy/install-patch-mount-canary-2.4.70.sh
 ```
 
-Kiểm tra nút `Đăng nhập [PATCH 2.4.70]` ở màn hình đăng nhập. Nếu marker xuất hiện mà tên item/skill vẫn là `???`, lỗi nằm ở cách client chọn hoặc giải mã resource config, không còn ở khâu tải gói hay mount giao diện.
+Kiểm tra nút `Đăng nhập [PATCH 2.4.70]` ở màn hình đăng nhập. Nếu marker xuất hiện mà tên item/skill vẫn là `???`, GUI đã mount; tiếp tục kiểm tra riêng đường mount, thứ tự ưu tiên và cache của các resource config.
