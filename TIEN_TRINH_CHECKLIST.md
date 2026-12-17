@@ -33,3 +33,33 @@
 - ● Da deploy patch chanary `.68`, URL file truc tiep khong query; endpoint local va public tra dung `368383` byte, CRC32 `EBF34812`, SHA-256 `7960c40e085e26cde0bcf45ab9a14071465cd57a60314bddfcf9bf0599eb5ccc`.
 - ◐ Mo lai IPA va xem dong phien ban co hien `[PATCH 2.4.68 OK]` khong; day la dau hieu xac nhan `stringres.xml` da mount.
 - ● DB game co `P_UPDATE_PET`/`P_UPDATE_PET2` luu `SKILL0..3`; bang `T_PLAYER_PET` da co view tuong thich chu hoa. Chua xac nhan thay doi diem va cap skill sau lan bam trong IPA.
+
+## IPA rebuild - 2026-12-17
+- ✗ Lan nhung dau tien lam sai so luong resource; user bao man hinh den. Khong dung goi `embedded-unsigned.ipa` cu.
+- ✗ IPA v2 giu record/index nhung vao toi sanh roi tu thoat; khong dung goi `embedded-v2-unsigned.ipa` nua.
+- ✗ IPA v3 da duoc thu tren iPhone nhung van thoat o sanh; ban nay chua dung duoc.
+- ● V3 merge 25 resource vao XML goc iOS de giu cac ID rieng; skill binary dich 303 slot khop voi id.
+- ● Xac nhan 8.274 record vat ly, 8.273 index, archive va IPA doc duoc; executable giu nguyen.
+- ● Crash report 2026-12-17: `EXC_BAD_ACCESS` tai `0x8`, main thread `showDlg -> DlgSingletonEx::resetStageDlg -> SetGameStage`; day la loi null dialog khi chuyen stage.
+- ● Executable cua IPA retarget truoc day va v3 co cung SHA-256 `3AC9C487...`; `data.rvp` khac nhau. V3 crash sau khi doi resource archive, nen quay lai IPA goc va phat patch rieng de khoanh vung.
+- ● Crash report 2026-12-12 la loi rieng: nhan Cancel o `get_patch_error`, sau do thread TCP crash trong luc dong app.
+- ◐ V3 van giu `apk_data_ver.cfg=2.4.50` va `vi_resource_rev.cfg=2.4.52-vi-vps-20261207-arm64-soha-v14`; manifest `.68` co `reboot=true`, nen can xac minh client co tai/apply lai patch server luc khoi dong hay khong.
+- ○ Dung lai base retarget truoc do `artifacts/client-demecia-103.232.122.74-20261215-unsigned.ipa`; giu nguyen `data.rvp` va tach patch iOS thanh cac buoc nho.
+- ○ IPA v3 chua ky: `artifacts/client-demecia-103.232.122.74-2.4.68-merged-v3-unsigned.ipa`.
+- ○ Chua the build APK ARM64: chi co thu vien ELF32/ARM, khong co source engine hay thu vien `arm64-v8a`. Can xin source hoac bo binary ARM64 tu nha cung cap.
+
+## Kiem tra APK thoat o sanh - 2026-12-17
+- ● So sanh APK goc voi `tk-vps-signed-20261216.apk`: manifest, DEX, `data.rvp`, `libhpclient.so` va `libn3_engine.so` giong het; ban retarget chi doi `assets/thinclient.xml` va ky lai.
+- ● Cac thu vien game trong APK la ARM 32-bit (`armeabi`/`armeabi-v7a`); khong co source engine hay `arm64-v8a` de build engine 64-bit.
+- ● Da co dau vet tinh ve lech giao thuc: APK Viet gui goi gateway ID 1 dai 192 byte; gateway Windows hien co kiem tra dung 196 byte. Khong duoc tu chen 4 byte vi chua biet truong nao bi thieu.
+- ◐ APK hien tai co the vao toi man hinh sanh roi thoat; nguyen nhan runtime chua duoc xac dinh tu file tinh.
+- ○ Chua build lai APK. Can Android crash logcat va log gateway cua cung lan thu de xac dinh goi ID 1 bi tu choi hay process crash trong engine.
+
+## IPA stability follow-up - 2026-12-17
+- ● Crash log moi nhat: loi native `EXC_BAD_ACCESS` o `showDlg -> resetStageDlg -> SetGameStage`; khong co iOS source de sua truc tiep ham nay.
+- ● Da tao lai IPA tu ban v14 goc, chi retarget server list va auth URL; `data.rvp` giu SHA-256 goc `8518F8D7...`, engine hash `3AC9C487...`.
+- ● IPA candidate: `D:\Dev\TK\artifacts\client-demecia-ipa-stable-base-20261217-unsigned.ipa` (141,716,689 bytes; SHA-256 `5939B519...`). Goi chua ky.
+- ◐ Candidate giu man hinh landscape full-screen; chua them khoang den cho Dynamic Island va chua xac nhan tren iPhone.
+- ○ Truoc khi thu candidate, tam an quang ba cac patch thu nghiem `.63-.68`; giu `.51` va `.52` de co ban tai nguyen nen. Script thao tac co sao luu manifest: `linux-server/deploy/stage-ipa-stability-baseline.sh`.
+- ◐ Neu IPA vao sanh va choi on dinh tren bo tai nguyen nen, them lai ban dich theo tung patch iOS-compatible de tim patch gay loi ma khong can sua engine.
+- ○ APK van la engine ARM32; ban signed hien co chua duoc chung minh vao duoc gameplay. Uu tien IPA truoc; APK chi tiep tuc sau khi co logcat cua cung lan mo game.
