@@ -51,3 +51,25 @@ Installer thêm `.66` vào manifest và allowlist, rebuild `route_api`, rồi ki
 - Kích thước: `179127` byte
 - CRC32: `47036674`
 - SHA-256: `74b6fc650d9a4d133033963b6ad7191be3d763dc45216e76bd7dcb13da125c93`
+
+## Bản gộp tài nguyên 2.4.67
+
+Client báo phiên bản `.66` nhưng vẫn hiện tên `???`. Để không phụ thuộc việc updater có phát lại `.64` và `.65` hay không, `.67` gộp 27 tài nguyên từ `.64`, `.65` và `.66`, ưu tiên bản mới nhất theo từng đường dẫn. Manifest bật `reboot="true"` để client nạp lại tài nguyên sau khi tải. Patch chứa bản dịch item, màn hình, nhiệm vụ, ải, quái, skill, bảng tướng đầy đủ và `skillbase.bin`.
+
+Build:
+
+```sh
+node linux-server/game-patches/vietnamese-v1/build-cumulative-patch-2.4.67.mjs
+```
+
+Deploy trên VPS Ubuntu:
+
+```sh
+bash /root/tk-work-<commit>/linux-server/deploy/install-vietnamese-patch-2.4.67.sh
+```
+
+Installer sao lưu manifest và route API, thêm `.67` vào allowlist, rebuild `route_api`, rồi kiểm tra kích thước, CRC32 và SHA-256 của file qua HTTP.
+
+- Kích thước: `368365` byte
+- CRC32: `611B9C8F`
+- SHA-256: `0673674ab35291f2e507fbad1c1703942a96661cbb560736bad231d8663e4377`

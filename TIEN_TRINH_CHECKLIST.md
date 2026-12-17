@@ -17,10 +17,11 @@
 - ○ Chưa có game core Linux native; core hiện vẫn là EXE Windows chạy qua Wine.
 
 ## Patch va nang cap skill - 2026-12-17
-- ● VPS phat patch .66 dung kich thuoc, SHA va CRC.
-- ● IPA goc la data 2.4.50; patch .66 tai runtime, khong nhung trong IPA.
-- ● .66 co skillbase tieng Viet tai /config/skillbase.xml va .bin.
-- ● Client/core co PET_SKILL_LEVELUP; P_UPDATE_PET luu SKILL0..3.
-- ● 10 diem la muc tich tru toi da; khong chan viec tieu diem nang skill.
-- ○ Skill van hien ???; chua xac nhan client da mount skillbase .66.
-- ○ Tap skill dang mo va doi chieu SKILLPOINT, SKILL0..3 truoc/sau.
+- ● IPA goc la data 2.4.50; .66 la patch runtime, khong nam trong IPA.
+- ● VPS tung phat .66 dung kich thuoc, SHA va CRC; log ghi client tai file, nhung chua chung minh game da mount bang du lieu.
+- ● Item/skill da Viet hoa co trong .64-.66; .66 rieng chi gui 4 bang, co the bo sot patch cu neu updater chi lay ban moi nhat.
+- ● Da tao .67 gom 27 tai nguyen tu .64-.66, bat reboot=true: 368365 byte, CRC 611B9C8F.
+- ○ Can push va deploy .67, sau do xac nhan IPA tai cn.2.4.67.rvp va hien ten thay cho ???.
+- ● Binary client co request PET_SKILL_LEVELUP; core co chuoi xu ly va database co P_UPDATE_PET luu SKILL0..3. Day la dau vet module, chua phai xac nhan xu ly thanh cong tren VPS.
+- ● VIP0 tich toi da 10 diem skill; anh hien day diem, khong chung minh viec tieu diem bi chan.
+- ○ Chua co runtime delta cua SKILLPOINT va SKILL0..3 khi bam nang skill; can xac nhan bang client va DB.
