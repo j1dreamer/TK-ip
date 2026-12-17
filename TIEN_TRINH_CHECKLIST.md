@@ -80,5 +80,10 @@
 - ● `.70` probe da push commit `1b19be1` va deploy len VPS; manifest/allowlist co `.70`, endpoint tra 368406 bytes va SHA-256 khop `5579df861651dbf92073ae057978ce4027e55433a71c7dd4923f1139ac30009b`.
 - ◐ Can mo lai IPA toi man hinh dang nhap va xem nut co hien `Đăng nhập [PATCH 2.4.70]` khong. Neu co ma item/skill van `???`, GUI da mount; tiep tuc kiem tra mount/uu tien/cache cua resource config.
 - ● Da sua nhan tong ket installer `.70` bi in nham `.69`; chua chay lai installer vi chi la loi dong log.
+- ● User xac nhan da ap dung `.70` va vao game; item/skill van `???`, hero roster khong doi. Probe `.70` khong sua duoc du lieu.
+- ● Tim thay `skillbase.bin` trong patch full `.70` (362145 bytes, SHA `57a552...`) khac resource iOS goc (358260 bytes, SHA `5f9ea7...`).
+- ● IPA v14 goc va stable-base cung co `data.rvp` SHA-256 `8518f8d7b554528186909509c06ce6a120ef7611b2e38533534cd9c04eb5363f`.
+- ● Tao overlay iOS `.71` tu dung base nay: 25 resource da merge theo ID/index, `skillbase.bin` duoc ghep lai tu binary iOS; 368222 bytes, CRC32 `AA76B56C`, SHA-256 `81f6daf9590774c9c0022583f9b5772f1fac346eadf1ce8480339c998727415f`.
+- ◐ `.71` chua deploy. Day la ban patch tiep theo de kiem tra item/skill tren IPA; mot so nhom skill khong co slot binary tuong ung nen chua the cam ket tat ca ten skill.
 - ◐ Roster `.69` co du ID tuong, nhung patch khong cap quyen so huu; neu sau khi mount van thieu, kiem tra du lieu so huu trong `t_player_pet`.
 - ○ Tuong moi ngoai 61 ID can bo resource client moi (model, icon, skill va du lieu server); nguon hien co khong chua cac tai nguyen do.

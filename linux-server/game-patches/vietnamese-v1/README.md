@@ -113,3 +113,25 @@ bash /root/tk-work-<commit>/linux-server/deploy/install-patch-mount-canary-2.4.7
 ```
 
 Kiểm tra nút `Đăng nhập [PATCH 2.4.70]` ở màn hình đăng nhập. Nếu marker xuất hiện mà tên item/skill vẫn là `???`, GUI đã mount; tiếp tục kiểm tra riêng đường mount, thứ tự ưu tiên và cache của các resource config.
+
+## Overlay tài nguyên tương thích iOS 2.4.71
+
+Patch `.70` full-resource vẫn không đổi dữ liệu trong IPA. Audit cho thấy `data.rvp` của IPA v14 và stable-base có cùng SHA-256 `8518f8d7b554528186909509c06ce6a120ef7611b2e38533534cd9c04eb5363f`, còn `skillbase.bin` trong patch full khác binary iOS gốc. `.71` là overlay đã merge theo `id`/`index` vào đúng resource iOS; nó chỉ thay các trường đã dịch và tạo lại `skillbase.bin` từ binary iOS.
+
+- Kích thước: `368222` byte
+- CRC32: `AA76B56C`
+- SHA-256: `81f6daf9590774c9c0022583f9b5772f1fac346eadf1ce8480339c998727415f`
+
+Build artifact version `.71` từ overlay iOS-compatible do `merge_ipa_patch_compat.mjs` tạo:
+
+```sh
+node linux-server/game-patches/vietnamese-v1/build-ios-compatible-patch-2.4.71.mjs /path/to/ios-compatible-overlay.rvp
+```
+
+Deploy:
+
+```sh
+bash /root/tk-work-<commit>/linux-server/deploy/install-ios-compatible-patch-2.4.71.sh
+```
+
+Overlay này được tạo cho đúng base IPA SHA nêu trên. Nó dịch các chuỗi có trong bảng ghép; những skill không có chuỗi/slot tương ứng trong binary iOS vẫn cần xử lý riêng.
