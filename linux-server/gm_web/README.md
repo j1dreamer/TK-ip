@@ -1,0 +1,152 @@
+# Web GM
+
+This is a small, private GM console served at `https://loltk.teck.io.vn/gm`.
+It is separate from the archived PHP GM pages, which use obsolete PHP APIs and
+unsafe SQL construction.
+
+## Features
+
+- Sign in with the GM login created by the installer.
+- Browse every registered account from `hp_account_head.t_mall_account` with
+  pagination, including accounts that do not have a character yet.
+- Search by player ID, account, or character name.
+- View the selected profile and update level, experience, gold, food, friend
+  points, shop points, VIP, stamina, lock time, and chat restriction time.
+- Write an audit record for each successful update to the systemd journal.
+- Create limited-use codes with optional expiry and either a custom code or a
+  generated code. The code is stored as a SHA-256 digest and the full code is
+  shown once.
+- Search the translated item catalog by Vietnamese name or item ID and add up
+  to 12 item, diamond, player-experience, or skill-point rewards to one code.
+- Edit the three configured Nashi Baron daily schedules in Vietnam time and
+  update the existing rank and kill reward rows with catalog-verified items.
+  Saving creates a timestamped backup; applying the edit restarts the Wine game
+  core and disconnects players currently online.
+- VIP experience is shown as unavailable until its exact game database/mail
+  mapping is verified; it is not mapped to an item ID by guess.
+
+The web app binds only to `127.0.0.1:8091`; Caddy serves it over HTTPS under
+`/gm`. It has no public MySQL port. The app uses a dedicated database account
+with limited column and table grants. Passwords are
+stored as PBKDF2-SHA256 hashes, sessions use HttpOnly/Secure/SameSite cookies,
+and writes require a CSRF token plus the configured same-origin header.
+
+## Install on the VPS
+
+Download and extract the current repo branch on the VPS, then run the installer
+as root. This command uses a fresh temporary directory so it does not mix with
+an older checkout:
+
+```sh
+set -e
+WORK="$(mktemp -d /root/tk-gm-deploy.XXXXXX)"
+curl -fL "https://github.com/j1dreamer/TK-ip/archive/refs/heads/linux-client-work-20261214.tar.gz" \
+  -o "$WORK/repo.tar.gz"
+tar -xzf "$WORK/repo.tar.gz" --strip-components=1 -C "$WORK"
+bash "$WORK/linux-server/deploy/install-gm-web.sh"
+```
+
+The installer checks the live MySQL socket and player schema, asks for a new
+GM username and password without echoing the password, creates a restricted
+database user, installs the systemd service, inserts a Caddy route, validates
+the Caddy configuration, and checks the HTTPS path.
+
+After it prints `GM_WEB_DEPLOYED`, open `https://loltk.teck.io.vn/gm` and sign
+in with the credentials entered during installation. Service and audit logs:
+
+```sh
+journalctl -u tk-gm-web.service -f -o cat
+```
+
+Player edits update the listed scalar fields directly in the game database.
+Try changes on an offline test character first; a running game process may
+hold player state in memory. Item rewards are attached to in-game mail through
+`P_CREATE_MAIL_WEB2`; diamonds increment `MALLPOINT`, player experience
+increments `EXP`, and skill points increment `SKILLPOINT` up to its verified
+`SMALLINT` maximum of 32,767. Each successful code redemption creates one
+receipt mail, including for stat-only codes, so the client can direct players to
+their mailbox. Item rewards are attached; diamonds, EXP, and skill points are
+credited directly and the mail body describes the actual rewards with a
+numeric receipt reference. It never includes the redeemable code, and neither
+the code nor player ID is written to the redemption access log. The claim stores the verified `MailID`;
+the app checks recipient, sender, title, and all 12 attachment pairs in both
+`hp_game_head.T_MAIL_WEB` and `hp_game_head.T_MAIL` before marking a new claim
+delivered. A persisted mail ID prevents resending even if the player has since
+claimed or removed the message. If an older delivered claim has no mail ID, the
+app checks both views for an older marker or a unique exact receipt. If it
+cannot verify the old mail, it fails closed instead of risking a duplicate;
+review it manually and issue a new code if needed. If multiple recent candidate
+mails match, redemption also fails closed. Stat reward totals are capped at
+their database limits.
+Claim rows prevent ordinary replay and store `mail_id` and a `stats_applied`
+marker (`0` pending, `2` applying, `1` applied). The claim ledger is InnoDB;
+game mail and `t_player` are MyISAM. A retry stops if a claim remains at `2`;
+an operator must compare the player's current stat with the intended reward
+before resolving it. This avoids an automatic duplicate, but a process stop
+during the MyISAM update still requires manual reconciliation because these
+tables cannot commit atomically together.
+
+The player profile also lists all 61 playable hero IDs from the client catalog.
+“Gửi tướng còn thiếu” compares those IDs with `t_player_pet.SLOT` and sends only
+the missing heroes through the existing game mail procedure, in groups of at
+most 12. A GM-owned InnoDB ledger records each pending mail so retries do not
+send duplicates. The player claims each mail in game; claimed heroes then show
+as owned in the GM roster. New heroes absent from the client catalog are not
+created by this control.
+The redemption endpoint is
+`/loginproxy/gift.php?user=<PLAYER_ID>&code=<CODE>`. The supplied game resources
+include gift-code success/error strings and this endpoint preserves the legacy
+`error=0` success response; verify with the installed IPA that the request reaches
+the service and displays its result.
+
+### Gift reward schema migration
+
+`deploy/update-gm-web.sh` creates the gift tables if needed, checks their
+columns, and adds the reward bundle, retry marker, and nullable `mail_id` only
+when missing. It also grants the GM account read access to the mail ID,
+recipient, sender, time/title/content, and attachment fields on both uppercase
+mail views. The separate `migrations/001_reward_bundles.sql` and
+`migrations/002_mail_id.sql` are for manual installs only; do not run them after
+the updater has completed. The regular GM service account already has
+table-level access to the gift-code tables; no extra MySQL grant is needed.
+
+The source inspected so far does not establish a VIP EXP database column or a
+safe mail attachment type for it. The UI intentionally disables that reward
+until the mapping is verified against the actual game schema/procedure.
+
+### Baron schedules and rewards
+
+The `Sự kiện` tab edits only the existing Baron IDs 1–3 and reward templates
+0–1 in `/opt/loltk/Server/servermanager/config/worldboss.xml`. Schedule inputs
+are Vietnam local time (UTC+7); the helper converts them to the XML's UTC
+`hHH;nMM` daily format, independent of the VPS timezone. Open and close must
+fall on the same day in both Vietnam and UTC, matching the supported daily XML
+format. Gold and item ID/quantity are the only reward attributes
+changed; other XML attributes and comments are retained. Item IDs must exist in
+the Vietnamese client catalog. Each save creates a `worldboss.xml.bak-gm-*`
+copy and preserves the original file owner and mode.
+
+The helper accepts only JSON over standard input, hard-codes the worldboss
+config, item catalog, allowed IDs, and systemd unit, and has no path or shell
+command input. A root-owned systemd socket accepts requests only from
+`www-data`; the helper service keeps system protections enabled and marks only
+the worldboss config directory writable. The GM web service keeps
+`NoNewPrivileges` enabled. Checking “restart after saving” or
+pressing “apply (restart)” runs `systemctl restart ttyx-wine-core.service`; this
+disconnects online clients. If you save without restart, the new values are
+stored but the current game core continues using its in-memory settings until
+restarted. The updater checks the HTTPS domain and HTTP IP `/gm` routes after
+installation; the GM app itself remains bound to localhost and Caddy is the
+only public web entry point.
+
+## Update an installed portal
+
+After extracting the current archive on the VPS, run:
+
+```sh
+cd /root/tk-work-latest/linux-server
+sh deploy/update-gm-web.sh
+```
+
+This updates the app, creates the code tables and grants, and adds the game
+redemption routes without changing the GM login.

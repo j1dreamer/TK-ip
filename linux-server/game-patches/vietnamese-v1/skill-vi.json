@@ -1,0 +1,381 @@
+{
+  "entries": [
+    {
+      "index": 3,
+      "id": "5000",
+      "name": "Trang phục số 1"
+    },
+    {
+      "index": 6,
+      "id": "3",
+      "name": "Cầu lửa",
+      "desc": "Đây là một quả cầu lửa bạn ném vào mục tiêu. Phần mô tả thử nghiệm."
+    },
+    {
+      "index": 7,
+      "id": "4",
+      "name": "Cầu băng"
+    },
+    {
+      "index": 8,
+      "id": "5",
+      "name": "Cung tên"
+    },
+    {
+      "index": 12,
+      "id": "11",
+      "name": "Tia chớp liên hoàn cấp 1"
+    },
+    {
+      "index": 13,
+      "id": "12",
+      "name": "Tia chớp liên hoàn cấp 2"
+    },
+    {
+      "index": 14,
+      "id": "13",
+      "name": "Áp sát"
+    },
+    {
+      "index": 16,
+      "id": "15",
+      "name": "Triệu hồi bẫy ngẫu nhiên"
+    },
+    {
+      "index": 17,
+      "id": "16",
+      "name": "Ném bom vào mục tiêu"
+    },
+    {
+      "index": 18,
+      "id": "17",
+      "name": "Bom xuất hiện ngẫu nhiên"
+    },
+    {
+      "index": 19,
+      "id": "18",
+      "name": "Triệu hồi cầu lửa di động"
+    },
+    {
+      "index": 20,
+      "id": "19",
+      "name": "Triệu hồi cầu lửa xoay"
+    },
+    {
+      "index": 21,
+      "id": "20",
+      "name": "Bom rơi từ trên trời"
+    },
+    {
+      "index": 22,
+      "id": "21",
+      "name": "Kéo để tạo vùng hồi máu"
+    },
+    {
+      "index": 23,
+      "id": "22",
+      "name": "Kéo đến vị trí để ném bom"
+    },
+    {
+      "index": 24,
+      "id": "23",
+      "name": "Kéo để tạo vùng sét"
+    },
+    {
+      "index": 25,
+      "id": "24",
+      "name": "Bão tuyết diện rộng"
+    },
+    {
+      "index": 26,
+      "id": "25",
+      "name": "Sóng xung kích"
+    },
+    {
+      "index": 27,
+      "id": "26",
+      "name": "Tên băng ngẫu nhiên"
+    },
+    {
+      "index": 28,
+      "id": "27",
+      "name": "Buff thử nghiệm"
+    },
+    {
+      "index": 29,
+      "id": "28",
+      "name": "Hiệu ứng hút máu"
+    },
+    {
+      "index": 32,
+      "id": "31",
+      "name": "Năng lượng"
+    },
+    {
+      "index": 33,
+      "id": "42",
+      "name": "Lá chắn"
+    },
+    {
+      "index": 34,
+      "id": "43",
+      "name": "Bất tử"
+    },
+    {
+      "index": 35,
+      "id": "44",
+      "name": "Đóng băng"
+    },
+    {
+      "index": 36,
+      "id": "45",
+      "name": "Đổi sang màu đỏ"
+    },
+    {
+      "index": 37,
+      "id": "46",
+      "name": "Gây sát thương bằng Xoáy Kiếm"
+    },
+    {
+      "index": 38,
+      "id": "47",
+      "name": "Xoáy Kiếm"
+    },
+    {
+      "index": 39,
+      "id": "48",
+      "name": "Hất tung"
+    },
+    {
+      "index": 40,
+      "id": "49",
+      "name": "Phóng to cơ thể"
+    },
+    {
+      "index": 45,
+      "id": "54",
+      "name": "Bắn từ tường thành"
+    },
+    {
+      "index": 46,
+      "id": "90",
+      "name": "Cầu sét nhỏ"
+    },
+    {
+      "index": 47,
+      "id": "92",
+      "name": "Sét đánh"
+    },
+    {
+      "index": 48,
+      "id": "95",
+      "name": "Sét đánh"
+    },
+    {
+      "index": 49,
+      "id": "100",
+      "name": "Đánh thường"
+    },
+    {
+      "index": 50,
+      "id": "101",
+      "name": "Kiên Cường",
+      "desc": "\\ce0dfdc【Nội tại】Tăng lượng máu hồi phục của bản thân"
+    },
+    {
+      "index": 51,
+      "id": "104",
+      "name": "Đòn đánh câm lặng",
+      "desc": "\\ce0dfdcGây \\c47bfe2sát thương vật lý\\ce0dfdc lên một kẻ địch và khiến mục tiêu câm lặng"
+    },
+    {
+      "index": 52,
+      "id": "103",
+      "name": "Lá chắn Dũng Khí",
+      "desc": "\\ce0dfdcBiến lòng dũng cảm thành lá chắn cho bản thân,\\n giúp giảm sát thương"
+    },
+    {
+      "index": 53,
+      "id": "106",
+      "name": "Lá chắn giảm sát thương"
+    },
+    {
+      "index": 54,
+      "id": "102",
+      "name": "Lưỡi Kiếm Xoay",
+      "desc": "\\ce0dfdcHóa thành cơn lốc lao vào đội hình địch, gây \\c47bfe2\\nsát thương vật lý lên mọi kẻ địch trên đường đi"
+    },
+    {
+      "index": 55,
+      "id": "105",
+      "name": "Phán Quyết Công Lý",
+      "desc": "\\ce0dfdcVung đại kiếm, gây \\ce28a0dsát thương phép\\ce0dfdc lên kẻ địch ở gần"
+    },
+    {
+      "index": 56,
+      "id": "110",
+      "name": "Bắn thường"
+    },
+    {
+      "index": 57,
+      "id": "111",
+      "name": "Tập Trung Cao Độ",
+      "desc": "\\ce0dfdc【Nội tại】Tập trung cao độ, đòn đánh có tỷ lệ\\ngây thêm \\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 58,
+      "id": "118",
+      "name": "Tập Trung Cao Độ (Thật)",
+      "desc": "\\ce0dfdcKhi tấn công có tỷ lệ gây thêm \\c47bfe2sát thương vật lý"
+    },
+    {
+      "index": 59,
+      "id": "113",
+      "name": "Tên Băng",
+      "desc": "\\ce0dfdcBắn một mũi tên băng, gây \\c47bfe2sát thương vật lý\\ce0dfdc\\nvà làm chậm tốc độ đánh"
+    },
+    {
+      "index": 60,
+      "id": "116",
+      "name": "Giảm tốc độ đánh 20%"
+    },
+    {
+      "index": 61,
+      "id": "112",
+      "name": "Mưa Tên",
+      "desc": "\\ce0dfdcBắn đồng thời nhiều mũi tên băng, gây \\c47bfe2sát thương vật lý\\ce0dfdc lên toàn bộ đối thủ\\nvà làm chậm tốc độ đánh"
+    },
+    {
+      "index": 62,
+      "id": "114",
+      "name": "Ham Vàng",
+      "desc": "\\ce0dfdc【Nội tại】Nhận thêm vàng sau chiến thắng\\nvà tăng xuyên giáp vật lý"
+    },
+    {
+      "index": 63,
+      "id": "115",
+      "name": "Tên Khổng Lồ",
+      "desc": "\\ce0dfdcBắn một mũi tên phép khổng lồ xuyên qua đội hình địch; mọi kẻ địch trúng đòn\\nchịu \\ce28a0dsát thương phép\\ce0dfdc và bị đóng băng"
+    },
+    {
+      "index": 64,
+      "id": "117",
+      "name": "Đóng băng"
+    },
+    {
+      "index": 65,
+      "id": "120",
+      "name": "Đòn đánh thường của Người Lửa",
+      "desc": "Ném một quả cầu lửa"
+    },
+    {
+      "index": 66,
+      "id": "121",
+      "name": "Thiêu Đốt",
+      "desc": "\\ce0dfdc【Nội tại】Đòn đánh thiêu đốt kẻ địch, gây thêm\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 67,
+      "id": "127",
+      "name": "Thiêu Đốt (Thật)",
+      "desc": "\\ce0dfdc【Nội tại】Đòn đánh thiêu đốt kẻ địch, gây thêm\\n\\ce28a0dsát thương phép"
+    },
+    {
+      "index": 68,
+      "id": "126",
+      "name": "Đòn đánh Thiêu Đốt liên hoàn"
+    },
+    {
+      "index": 69,
+      "id": "122",
+      "name": "Cầu lửa",
+      "desc": "\\ce0dfdcNém quả cầu lửa gây \\ce28a0dsát thương phép\\ce0dfdc và\\nlàm choáng mục tiêu"
+    },
+    {
+      "index": 70,
+      "id": "123",
+      "name": "Trụ Lửa",
+      "desc": "\\ce0dfdcTriệu hồi cột lửa gây \\ce28a0dsát thương phép\\nlên kẻ địch trong một khu vực"
+    },
+    {
+      "index": 71,
+      "id": "124",
+      "name": "Bùng Nổ Lửa",
+      "desc": "\\ce0dfdcBắn một quả cầu lửa bùng nổ, gây \\ce28a0dsát thương phép\\ce0dfdc trong phạm vi nhỏ"
+    },
+    {
+      "index": 72,
+      "id": "125",
+      "name": "Cầu Lửa Liên Hoàn",
+      "desc": "\\ce0dfdcNém một quả cầu lửa lớn nảy giữa đội hình địch,\\ngây \\ce28a0dsát thương phép"
+    },
+    {
+      "index": 73,
+      "id": "130",
+      "name": "Đòn đánh thường của Thần Chết"
+    },
+    {
+      "index": 74,
+      "id": "131",
+      "name": "Nuốt Linh Hồn",
+      "desc": "\\ce0dfdc【Nội tại】Tăng hút máu phép"
+    },
+    {
+      "index": 75,
+      "id": "132",
+      "name": "Đòn Đánh Linh Hồn",
+      "desc": "\\ce0dfdcVung trượng đánh mạnh vào kẻ địch, gây \\c47bfe2sát thương vật lý lớn"
+    },
+    {
+      "index": 76,
+      "id": "133",
+      "name": "Héo Mòn",
+      "desc": "\\ce0dfdcDùng phép hút sinh lực kẻ địch,\\nlàm giảm tốc độ đánh của mục tiêu"
+    },
+    {
+      "index": 77,
+      "id": "136",
+      "name": "Héo Mòn",
+      "desc": "Giảm tốc độ đánh của mục tiêu"
+    },
+    {
+      "index": 78,
+      "id": "134",
+      "name": "Linh Hồn Bùng Cháy",
+      "desc": "\\ce0dfdcDùng phép thiêu đốt linh hồn kẻ địch ở gần, gây\\n\\ce28a0dsát thương phép theo thời gian\\ce0dfdc và giảm giáp"
+    },
+    {
+      "index": 79,
+      "id": "137",
+      "name": "Giảm giáp",
+      "desc": "\\ce0dfdcGiảm 100 giáp của mục tiêu"
+    },
+    {
+      "index": 80,
+      "id": "135",
+      "name": "Thần Chết Giáng Lâm",
+      "desc": "\\ce0dfdcTạm thời tăng máu tối đa, hút máu và khả năng phòng thủ; đồng thời tấn công toàn bộ kẻ địch, gây\\n\\ce28a0dsát thương phép lớn\\ce0dfdc và giảm mạnh giáp của chúng。"
+    },
+    {
+      "index": 81,
+      "id": "139",
+      "name": "Hiệu ứng biến hình Thần Chết"
+    },
+    {
+      "index": 82,
+      "id": "138",
+      "name": "Hút máu + phòng thủ"
+    },
+    {
+      "index": 83,
+      "id": "140",
+      "name": "Đòn đánh thường của Amumu"
+    },
+    {
+      "index": 84,
+      "id": "141",
+      "name": "Tâm Trạng Cô Đơn",
+      "desc": "\\ce0dfdc【Nội tại】Giảm \\ce28a0dkháng phép\\ce0dfdc của toàn bộ kẻ địch"
+    }
+  ]
+}

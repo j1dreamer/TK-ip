@@ -1,0 +1,14 @@
+[Unit]
+Description=Private TTYX worldboss control socket
+
+[Socket]
+ListenStream=/run/tk-gm-worldboss-control.sock
+SocketUser=www-data
+SocketGroup=www-data
+SocketMode=0600
+Accept=yes
+Service=tk-gm-worldboss-control@.service
+RemoveOnStop=true
+
+[Install]
+WantedBy=sockets.target

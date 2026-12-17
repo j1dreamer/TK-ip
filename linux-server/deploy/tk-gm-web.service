@@ -1,0 +1,26 @@
+[Unit]
+Description=Private TTYX web GM
+After=network.target mariadb.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/loltk/linux-server
+EnvironmentFile=/etc/loltk/gm-web.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m gm_web --bind 127.0.0.1 --port 8091 --origin https://loltk.teck.io.vn --mysql-options /etc/loltk/gm-web.cnf --mysql-socket ${GM_MYSQL_SOCKET}
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

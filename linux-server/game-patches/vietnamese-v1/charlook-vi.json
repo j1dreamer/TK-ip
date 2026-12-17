@@ -1,0 +1,1734 @@
+{
+  "entries": [
+    {
+      "index": 11,
+      "id": "10",
+      "desc": "Cổng thành"
+    },
+    {
+      "index": 12,
+      "id": "11",
+      "desc": "Khối vàng nhỏ"
+    },
+    {
+      "index": 13,
+      "id": "12",
+      "desc": "Khối vàng lớn"
+    },
+    {
+      "index": 14,
+      "id": "13",
+      "desc": "Yêu tinh nhỏ"
+    },
+    {
+      "index": 15,
+      "id": "14",
+      "desc": "Yêu tinh lớn"
+    },
+    {
+      "index": 16,
+      "id": "15",
+      "desc": "Mô hình biến hình Karthus phóng to"
+    },
+    {
+      "index": 19,
+      "id": "20",
+      "desc": "Điện giật biến thành bộ xương"
+    },
+    {
+      "index": 20,
+      "id": "21",
+      "desc": "Hang Thời Gian"
+    },
+    {
+      "index": 21,
+      "id": "22",
+      "desc": "Chiến dịch"
+    },
+    {
+      "index": 22,
+      "id": "23",
+      "desc": "Thử thách Anh hùng"
+    },
+    {
+      "index": 23,
+      "id": "24",
+      "desc": "Cuộc viễn chinh cháy bỏng"
+    },
+    {
+      "index": 24,
+      "id": "25",
+      "desc": "Đấu trường"
+    },
+    {
+      "index": 25,
+      "id": "26",
+      "desc": "Cường hóa trang bị"
+    },
+    {
+      "index": 26,
+      "id": "27",
+      "desc": "Rương triệu hồi"
+    },
+    {
+      "index": 27,
+      "id": "28",
+      "desc": "Rương triệu hồi"
+    },
+    {
+      "index": 28,
+      "id": "29",
+      "desc": "Thương nhân du hành"
+    },
+    {
+      "index": 29,
+      "id": "30",
+      "desc": "Thương nhân chợ đen"
+    },
+    {
+      "index": 30,
+      "id": "31",
+      "desc": "Đội cổ vũ"
+    },
+    {
+      "index": 31,
+      "id": "32",
+      "desc": "Thử thách Anh hùng"
+    },
+    {
+      "index": 32,
+      "id": "33",
+      "desc": "Boss thế giới"
+    },
+    {
+      "index": 33,
+      "id": "34",
+      "desc": "Bang hội"
+    },
+    {
+      "index": 34,
+      "id": "35",
+      "desc": "Đấu trường đỉnh cao"
+    },
+    {
+      "index": 35,
+      "id": "36",
+      "desc": "Bảng xếp hạng"
+    },
+    {
+      "index": 36,
+      "id": "37",
+      "desc": "Giải vô địch"
+    },
+    {
+      "index": 37,
+      "id": "38",
+      "desc": "Vinh danh cao thủ"
+    },
+    {
+      "index": 38,
+      "id": "39",
+      "desc": "Cổng về bang hội"
+    },
+    {
+      "index": 39,
+      "id": "40",
+      "desc": "Chiến bang hội"
+    },
+    {
+      "index": 40,
+      "id": "41",
+      "desc": "Quyên góp bang hội"
+    },
+    {
+      "index": 41,
+      "id": "42",
+      "desc": "Xếp hạng bang hội"
+    },
+    {
+      "index": 42,
+      "id": "43",
+      "desc": "Kỹ năng bang hội"
+    },
+    {
+      "index": 43,
+      "id": "44",
+      "desc": "Cửa hàng bang hội"
+    },
+    {
+      "index": 44,
+      "id": "45",
+      "desc": "Thông tin bang hội"
+    },
+    {
+      "index": 45,
+      "id": "46",
+      "desc": "Hồ sơ bang hội"
+    },
+    {
+      "index": 46,
+      "id": "47",
+      "desc": "Quản lý bang hội"
+    },
+    {
+      "index": 47,
+      "id": "48",
+      "desc": "Boss bang hội"
+    },
+    {
+      "index": 48,
+      "id": "101",
+      "desc": "Garen"
+    },
+    {
+      "index": 49,
+      "id": "102",
+      "desc": "Ashe"
+    },
+    {
+      "index": 50,
+      "id": "103",
+      "desc": "Brand"
+    },
+    {
+      "index": 51,
+      "id": "104",
+      "desc": "Karthus"
+    },
+    {
+      "index": 52,
+      "id": "105",
+      "desc": "Amumu"
+    },
+    {
+      "index": 53,
+      "id": "106",
+      "desc": "Ahri"
+    },
+    {
+      "index": 54,
+      "id": "107",
+      "desc": "Fizz"
+    },
+    {
+      "index": 55,
+      "id": "108",
+      "desc": "Lux"
+    },
+    {
+      "index": 56,
+      "id": "109",
+      "desc": "Soraka"
+    },
+    {
+      "index": 57,
+      "id": "110",
+      "desc": "Graves"
+    },
+    {
+      "index": 58,
+      "id": "111",
+      "desc": "Talon"
+    },
+    {
+      "index": 59,
+      "id": "112",
+      "desc": "Leona"
+    },
+    {
+      "index": 60,
+      "id": "113",
+      "desc": "Katarina"
+    },
+    {
+      "index": 61,
+      "id": "114",
+      "desc": "Swain"
+    },
+    {
+      "index": 62,
+      "id": "115",
+      "desc": "Cassiopeia"
+    },
+    {
+      "index": 63,
+      "id": "116",
+      "desc": "Caitlyn"
+    },
+    {
+      "index": 64,
+      "id": "117",
+      "desc": "Jarvan IV"
+    },
+    {
+      "index": 65,
+      "id": "118",
+      "desc": "ChoGath"
+    },
+    {
+      "index": 66,
+      "id": "119",
+      "desc": "Tryndamere"
+    },
+    {
+      "index": 67,
+      "id": "120",
+      "desc": "Gangplank"
+    },
+    {
+      "index": 68,
+      "id": "121",
+      "desc": "Xin Zhao"
+    },
+    {
+      "index": 69,
+      "id": "122",
+      "desc": "Fiddlesticks"
+    },
+    {
+      "index": 70,
+      "id": "123",
+      "desc": "Kayle"
+    },
+    {
+      "index": 71,
+      "id": "124",
+      "desc": "Master Yi"
+    },
+    {
+      "index": 72,
+      "id": "125",
+      "desc": "Alistar"
+    },
+    {
+      "index": 73,
+      "id": "126",
+      "desc": "Sivir"
+    },
+    {
+      "index": 74,
+      "id": "127",
+      "desc": "Miss Fortune"
+    },
+    {
+      "index": 75,
+      "id": "128",
+      "desc": "Rammus"
+    },
+    {
+      "index": 76,
+      "id": "129",
+      "desc": "Sona"
+    },
+    {
+      "index": 77,
+      "id": "130",
+      "desc": "Janna"
+    },
+    {
+      "index": 78,
+      "id": "131",
+      "desc": "Taric"
+    },
+    {
+      "index": 79,
+      "id": "132",
+      "desc": "Kennen"
+    },
+    {
+      "index": 80,
+      "id": "133",
+      "desc": "Ezreal"
+    },
+    {
+      "index": 81,
+      "id": "134",
+      "desc": "Malphite"
+    },
+    {
+      "index": 82,
+      "id": "135",
+      "desc": "Teemo"
+    },
+    {
+      "index": 83,
+      "id": "136",
+      "desc": "Lucian"
+    },
+    {
+      "index": 84,
+      "id": "137",
+      "desc": "Twisted Fate"
+    },
+    {
+      "index": 85,
+      "id": "138",
+      "desc": "Akali"
+    },
+    {
+      "index": 86,
+      "id": "139",
+      "desc": "Pantheon"
+    },
+    {
+      "index": 87,
+      "id": "140",
+      "desc": "Gragas"
+    },
+    {
+      "index": 88,
+      "id": "141",
+      "desc": "Jax"
+    },
+    {
+      "index": 89,
+      "id": "142",
+      "desc": "Malzahar"
+    },
+    {
+      "index": 90,
+      "id": "143",
+      "desc": "Corki"
+    },
+    {
+      "index": 91,
+      "id": "144",
+      "desc": "Karthus"
+    },
+    {
+      "index": 92,
+      "id": "145",
+      "desc": "Morgana"
+    },
+    {
+      "index": 93,
+      "id": "146",
+      "desc": "Annie"
+    },
+    {
+      "index": 94,
+      "id": "147",
+      "desc": "Irelia"
+    },
+    {
+      "index": 95,
+      "id": "148",
+      "desc": "Veigar"
+    },
+    {
+      "index": 96,
+      "id": "149",
+      "desc": "Lee Sin"
+    },
+    {
+      "index": 97,
+      "id": "150",
+      "desc": "Ngộ Không"
+    },
+    {
+      "index": 98,
+      "id": "151",
+      "desc": "Riven"
+    },
+    {
+      "index": 99,
+      "id": "152",
+      "desc": "Braum"
+    },
+    {
+      "index": 100,
+      "id": "153",
+      "desc": "Jinx"
+    },
+    {
+      "index": 101,
+      "id": "154",
+      "desc": "Nami"
+    },
+    {
+      "index": 102,
+      "id": "155",
+      "desc": "Thresh"
+    },
+    {
+      "index": 103,
+      "id": "156",
+      "desc": "Vladimir"
+    },
+    {
+      "index": 104,
+      "id": "157",
+      "desc": "Lulu"
+    },
+    {
+      "index": 105,
+      "id": "158",
+      "desc": "Anivia"
+    },
+    {
+      "index": 106,
+      "id": "159",
+      "desc": "Vayne"
+    },
+    {
+      "index": 107,
+      "id": "160",
+      "desc": "KogMaw"
+    },
+    {
+      "index": 108,
+      "id": "161",
+      "desc": "Volibear"
+    },
+    {
+      "index": 109,
+      "id": "162",
+      "desc": "Zyra"
+    },
+    {
+      "index": 110,
+      "id": "163",
+      "desc": "Evelynn"
+    },
+    {
+      "index": 111,
+      "id": "164",
+      "desc": "Zilean"
+    },
+    {
+      "index": 112,
+      "id": "165",
+      "desc": "Renekton"
+    },
+    {
+      "index": 113,
+      "id": "166",
+      "desc": "Cassiopeia"
+    },
+    {
+      "index": 114,
+      "id": "167",
+      "desc": "RekSai"
+    },
+    {
+      "index": 115,
+      "id": "168",
+      "desc": "Mô hình 168"
+    },
+    {
+      "index": 116,
+      "id": "169",
+      "desc": "Mô hình 169"
+    },
+    {
+      "index": 117,
+      "id": "170",
+      "desc": "Mô hình 170"
+    },
+    {
+      "index": 118,
+      "id": "171",
+      "desc": "Anh hùng 171"
+    },
+    {
+      "index": 119,
+      "id": "172",
+      "desc": "Anh hùng 172"
+    },
+    {
+      "index": 120,
+      "id": "173",
+      "desc": "Anh hùng 173"
+    },
+    {
+      "index": 121,
+      "id": "174",
+      "desc": "Anh hùng 174"
+    },
+    {
+      "index": 122,
+      "id": "175",
+      "desc": "Anh hùng 175"
+    },
+    {
+      "index": 123,
+      "id": "176",
+      "desc": "Anh hùng 176"
+    },
+    {
+      "index": 124,
+      "id": "177",
+      "desc": "Anh hùng 177"
+    },
+    {
+      "index": 125,
+      "id": "178",
+      "desc": "Anh hùng 178"
+    },
+    {
+      "index": 126,
+      "id": "179",
+      "desc": "Anh hùng 179"
+    },
+    {
+      "index": 127,
+      "id": "180",
+      "desc": "Anh hùng 180"
+    },
+    {
+      "index": 128,
+      "id": "181",
+      "desc": "Anh hùng 181"
+    },
+    {
+      "index": 129,
+      "id": "182",
+      "desc": "Anh hùng 182"
+    },
+    {
+      "index": 130,
+      "id": "183",
+      "desc": "Anh hùng 183"
+    },
+    {
+      "index": 131,
+      "id": "184",
+      "desc": "Anh hùng 184"
+    },
+    {
+      "index": 132,
+      "id": "185",
+      "desc": "Anh hùng 185"
+    },
+    {
+      "index": 133,
+      "id": "186",
+      "desc": "Anh hùng 186"
+    },
+    {
+      "index": 134,
+      "id": "187",
+      "desc": "Anh hùng 187"
+    },
+    {
+      "index": 135,
+      "id": "188",
+      "desc": "Anh hùng 188"
+    },
+    {
+      "index": 136,
+      "id": "189",
+      "desc": "Anh hùng 189"
+    },
+    {
+      "index": 137,
+      "id": "190",
+      "desc": "Anh hùng 190"
+    },
+    {
+      "index": 138,
+      "id": "191",
+      "desc": "Anh hùng 191"
+    },
+    {
+      "index": 139,
+      "id": "192",
+      "desc": "Anh hùng 192"
+    },
+    {
+      "index": 140,
+      "id": "193",
+      "desc": "Anh hùng 193"
+    },
+    {
+      "index": 141,
+      "id": "194",
+      "desc": "Anh hùng 194"
+    },
+    {
+      "index": 142,
+      "id": "195",
+      "desc": "Anh hùng 195"
+    },
+    {
+      "index": 143,
+      "id": "196",
+      "desc": "Anh hùng 196"
+    },
+    {
+      "index": 144,
+      "id": "197",
+      "desc": "Anh hùng 197"
+    },
+    {
+      "index": 145,
+      "id": "198",
+      "desc": "Anh hùng 198"
+    },
+    {
+      "index": 146,
+      "id": "199",
+      "desc": "Anh hùng 199"
+    },
+    {
+      "index": 147,
+      "id": "200",
+      "desc": "Anh hùng 200"
+    },
+    {
+      "index": 148,
+      "id": "201",
+      "desc": "Anh hùng 201"
+    },
+    {
+      "index": 149,
+      "id": "202",
+      "desc": "Anh hùng 202"
+    },
+    {
+      "index": 150,
+      "id": "203",
+      "desc": "Anh hùng 203"
+    },
+    {
+      "index": 151,
+      "id": "204",
+      "desc": "Anh hùng 204"
+    },
+    {
+      "index": 152,
+      "id": "205",
+      "desc": "Anh hùng 205"
+    },
+    {
+      "index": 153,
+      "id": "206",
+      "desc": "Anh hùng 206"
+    },
+    {
+      "index": 154,
+      "id": "207",
+      "desc": "Anh hùng 207"
+    },
+    {
+      "index": 155,
+      "id": "208",
+      "desc": "Anh hùng 208"
+    },
+    {
+      "index": 156,
+      "id": "209",
+      "desc": "Anh hùng 209"
+    },
+    {
+      "index": 157,
+      "id": "210",
+      "desc": "Anh hùng 210"
+    },
+    {
+      "index": 158,
+      "id": "211",
+      "desc": "Anh hùng 211"
+    },
+    {
+      "index": 159,
+      "id": "212",
+      "desc": "Anh hùng 212"
+    },
+    {
+      "index": 160,
+      "id": "213",
+      "desc": "Anh hùng 213"
+    },
+    {
+      "index": 161,
+      "id": "214",
+      "desc": "Anh hùng 214"
+    },
+    {
+      "index": 162,
+      "id": "215",
+      "desc": "Anh hùng 215"
+    },
+    {
+      "index": 163,
+      "id": "216",
+      "desc": "Anh hùng 216"
+    },
+    {
+      "index": 164,
+      "id": "217",
+      "desc": "Anh hùng 217"
+    },
+    {
+      "index": 165,
+      "id": "218",
+      "desc": "Anh hùng 218"
+    },
+    {
+      "index": 166,
+      "id": "219",
+      "desc": "Anh hùng 219"
+    },
+    {
+      "index": 167,
+      "id": "220",
+      "desc": "Anh hùng 220"
+    },
+    {
+      "index": 168,
+      "id": "221",
+      "desc": "Anh hùng 221"
+    },
+    {
+      "index": 169,
+      "id": "222",
+      "desc": "Anh hùng 222"
+    },
+    {
+      "index": 170,
+      "id": "223",
+      "desc": "Anh hùng 223"
+    },
+    {
+      "index": 171,
+      "id": "224",
+      "desc": "Anh hùng 224"
+    },
+    {
+      "index": 172,
+      "id": "225",
+      "desc": "Anh hùng 225"
+    },
+    {
+      "index": 173,
+      "id": "226",
+      "desc": "Anh hùng 226"
+    },
+    {
+      "index": 174,
+      "id": "227",
+      "desc": "Anh hùng 227"
+    },
+    {
+      "index": 175,
+      "id": "228",
+      "desc": "Anh hùng 228"
+    },
+    {
+      "index": 176,
+      "id": "229",
+      "desc": "Lính cận chiến (tím)"
+    },
+    {
+      "index": 177,
+      "id": "230",
+      "desc": "Lính đánh xa (tím)"
+    },
+    {
+      "index": 178,
+      "id": "231",
+      "desc": "Lính công thành (tím)"
+    },
+    {
+      "index": 179,
+      "id": "232",
+      "desc": "Siêu lính (bạc)"
+    },
+    {
+      "index": 180,
+      "id": "233",
+      "desc": "Tượng đá nhỏ (lục)"
+    },
+    {
+      "index": 181,
+      "id": "234",
+      "desc": "Lão thằn lằn (vàng)"
+    },
+    {
+      "index": 182,
+      "id": "235",
+      "desc": "Ma lớn (đỏ)"
+    },
+    {
+      "index": 183,
+      "id": "236",
+      "desc": "Ma nhỏ (lam)"
+    },
+    {
+      "index": 184,
+      "id": "237",
+      "desc": "Ma nhỏ (vàng)"
+    },
+    {
+      "index": 185,
+      "id": "238",
+      "desc": "Ma nhỏ (lục)"
+    },
+    {
+      "index": 186,
+      "id": "239",
+      "desc": "Đầu đàn sói (lam)"
+    },
+    {
+      "index": 187,
+      "id": "240",
+      "desc": "Rồng miễn sát thương vật lý (lam)"
+    },
+    {
+      "index": 188,
+      "id": "241",
+      "desc": "Rồng miễn sát thương phép (đen)"
+    },
+    {
+      "index": 189,
+      "id": "242",
+      "desc": "Tượng đá cổ đại (lam)"
+    },
+    {
+      "index": 190,
+      "id": "243",
+      "desc": "Rồng đỏ"
+    },
+    {
+      "index": 191,
+      "id": "244",
+      "desc": "Baron Nashor (tím)"
+    },
+    {
+      "index": 192,
+      "id": "245",
+      "desc": "Mô hình 245"
+    },
+    {
+      "index": 193,
+      "id": "246",
+      "desc": "Mô hình 246"
+    },
+    {
+      "index": 194,
+      "id": "247",
+      "desc": "Mô hình 247"
+    },
+    {
+      "index": 195,
+      "id": "248",
+      "desc": "Mô hình 248"
+    },
+    {
+      "index": 196,
+      "id": "249",
+      "desc": "Mô hình 249"
+    },
+    {
+      "index": 197,
+      "id": "250",
+      "desc": "Mô hình 250"
+    },
+    {
+      "index": 198,
+      "id": "251",
+      "desc": "Mô hình 251"
+    },
+    {
+      "index": 199,
+      "id": "252",
+      "desc": "Mô hình 252"
+    },
+    {
+      "index": 200,
+      "id": "253",
+      "desc": "Mô hình 253"
+    },
+    {
+      "index": 201,
+      "id": "254",
+      "desc": "Mô hình 254"
+    },
+    {
+      "index": 202,
+      "id": "255",
+      "desc": "Mô hình 255"
+    },
+    {
+      "index": 203,
+      "id": "256",
+      "desc": "Mô hình 256"
+    },
+    {
+      "index": 204,
+      "id": "257",
+      "desc": "Mô hình 257"
+    },
+    {
+      "index": 205,
+      "id": "258",
+      "desc": "Mô hình 258"
+    },
+    {
+      "index": 206,
+      "id": "259",
+      "desc": "Mô hình 259"
+    },
+    {
+      "index": 207,
+      "id": "260",
+      "desc": "Mô hình 260"
+    },
+    {
+      "index": 208,
+      "id": "261",
+      "desc": "Mô hình 261"
+    },
+    {
+      "index": 209,
+      "id": "262",
+      "desc": "Mô hình 262"
+    },
+    {
+      "index": 210,
+      "id": "263",
+      "desc": "Mô hình 263"
+    },
+    {
+      "index": 211,
+      "id": "264",
+      "desc": "Mô hình 264"
+    },
+    {
+      "index": 212,
+      "id": "265",
+      "desc": "Mô hình 265"
+    },
+    {
+      "index": 213,
+      "id": "266",
+      "desc": "Mô hình 266"
+    },
+    {
+      "index": 214,
+      "id": "267",
+      "desc": "Mô hình 267"
+    },
+    {
+      "index": 215,
+      "id": "268",
+      "desc": "Mô hình 268"
+    },
+    {
+      "index": 216,
+      "id": "269",
+      "desc": "Mô hình 269"
+    },
+    {
+      "index": 217,
+      "id": "270",
+      "desc": "Boss thế giới: Malphite"
+    },
+    {
+      "index": 218,
+      "id": "271",
+      "desc": "Boss thế giới: Niên thú"
+    },
+    {
+      "index": 219,
+      "id": "290",
+      "desc": "Ngộ Không"
+    },
+    {
+      "index": 220,
+      "id": "291",
+      "desc": "Tibbers của Annie"
+    },
+    {
+      "index": 221,
+      "id": "292",
+      "desc": "Karthus biến hình"
+    },
+    {
+      "index": 222,
+      "id": "293",
+      "desc": "Cừu do Lulu biến hóa"
+    },
+    {
+      "index": 223,
+      "id": "294",
+      "desc": "Pix của Lulu"
+    },
+    {
+      "index": 224,
+      "id": "501",
+      "desc": "Garen"
+    },
+    {
+      "index": 225,
+      "id": "502",
+      "desc": "Ashe"
+    },
+    {
+      "index": 226,
+      "id": "503",
+      "desc": "Brand"
+    },
+    {
+      "index": 227,
+      "id": "504",
+      "desc": "Karthus"
+    },
+    {
+      "index": 228,
+      "id": "505",
+      "desc": "Amumu"
+    },
+    {
+      "index": 229,
+      "id": "506",
+      "desc": "Ahri"
+    },
+    {
+      "index": 230,
+      "id": "507",
+      "desc": "Fizz"
+    },
+    {
+      "index": 231,
+      "id": "508",
+      "desc": "Lux"
+    },
+    {
+      "index": 232,
+      "id": "509",
+      "desc": "Soraka"
+    },
+    {
+      "index": 233,
+      "id": "510",
+      "desc": "Graves"
+    },
+    {
+      "index": 234,
+      "id": "511",
+      "desc": "Talon"
+    },
+    {
+      "index": 235,
+      "id": "512",
+      "desc": "Leona"
+    },
+    {
+      "index": 236,
+      "id": "513",
+      "desc": "Mô hình 513"
+    },
+    {
+      "index": 237,
+      "id": "514",
+      "desc": "Swain"
+    },
+    {
+      "index": 238,
+      "id": "515",
+      "desc": "Cassiopeia"
+    },
+    {
+      "index": 239,
+      "id": "516",
+      "desc": "Caitlyn"
+    },
+    {
+      "index": 240,
+      "id": "517",
+      "desc": "Jarvan IV"
+    },
+    {
+      "index": 241,
+      "id": "518",
+      "desc": "ChoGath"
+    },
+    {
+      "index": 242,
+      "id": "519",
+      "desc": "Tryndamere"
+    },
+    {
+      "index": 243,
+      "id": "520",
+      "desc": "Gangplank"
+    },
+    {
+      "index": 244,
+      "id": "521",
+      "desc": "Xin Zhao"
+    },
+    {
+      "index": 245,
+      "id": "522",
+      "desc": "Fiddlesticks"
+    },
+    {
+      "index": 246,
+      "id": "523",
+      "desc": "Kayle"
+    },
+    {
+      "index": 247,
+      "id": "524",
+      "desc": "Jax"
+    },
+    {
+      "index": 248,
+      "id": "525",
+      "desc": "Alistar"
+    },
+    {
+      "index": 249,
+      "id": "526",
+      "desc": "Sivir"
+    },
+    {
+      "index": 250,
+      "id": "527",
+      "desc": "Miss Fortune"
+    },
+    {
+      "index": 251,
+      "id": "528",
+      "desc": "Rammus"
+    },
+    {
+      "index": 252,
+      "id": "529",
+      "desc": "Sona"
+    },
+    {
+      "index": 253,
+      "id": "530",
+      "desc": "Janna"
+    },
+    {
+      "index": 254,
+      "id": "531",
+      "desc": "Taric"
+    },
+    {
+      "index": 255,
+      "id": "532",
+      "desc": "Kennen"
+    },
+    {
+      "index": 257,
+      "id": "701",
+      "desc": "Garen"
+    },
+    {
+      "index": 258,
+      "id": "702",
+      "desc": "Ashe"
+    },
+    {
+      "index": 259,
+      "id": "703",
+      "desc": "Brand"
+    },
+    {
+      "index": 260,
+      "id": "704",
+      "desc": "Karthus"
+    },
+    {
+      "index": 261,
+      "id": "705",
+      "desc": "Amumu"
+    },
+    {
+      "index": 262,
+      "id": "706",
+      "desc": "Ahri"
+    },
+    {
+      "index": 263,
+      "id": "707",
+      "desc": "Fizz"
+    },
+    {
+      "index": 264,
+      "id": "708",
+      "desc": "Lux"
+    },
+    {
+      "index": 265,
+      "id": "709",
+      "desc": "Soraka"
+    },
+    {
+      "index": 266,
+      "id": "710",
+      "desc": "Graves"
+    },
+    {
+      "index": 267,
+      "id": "711",
+      "desc": "Talon"
+    },
+    {
+      "index": 268,
+      "id": "712",
+      "desc": "Leona"
+    },
+    {
+      "index": 269,
+      "id": "713",
+      "desc": "Katarina"
+    },
+    {
+      "index": 270,
+      "id": "714",
+      "desc": "Swain"
+    },
+    {
+      "index": 271,
+      "id": "715",
+      "desc": "Cassiopeia"
+    },
+    {
+      "index": 272,
+      "id": "716",
+      "desc": "Caitlyn"
+    },
+    {
+      "index": 273,
+      "id": "717",
+      "desc": "Jarvan IV"
+    },
+    {
+      "index": 274,
+      "id": "718",
+      "desc": "ChoGath"
+    },
+    {
+      "index": 275,
+      "id": "719",
+      "desc": "Tryndamere"
+    },
+    {
+      "index": 276,
+      "id": "720",
+      "desc": "Gangplank"
+    },
+    {
+      "index": 277,
+      "id": "721",
+      "desc": "Xin Zhao"
+    },
+    {
+      "index": 278,
+      "id": "722",
+      "desc": "Fiddlesticks"
+    },
+    {
+      "index": 279,
+      "id": "723",
+      "desc": "Kayle"
+    },
+    {
+      "index": 280,
+      "id": "724",
+      "desc": "Master Yi"
+    },
+    {
+      "index": 281,
+      "id": "725",
+      "desc": "Alistar"
+    },
+    {
+      "index": 282,
+      "id": "726",
+      "desc": "Sivir"
+    },
+    {
+      "index": 283,
+      "id": "727",
+      "desc": "Miss Fortune"
+    },
+    {
+      "index": 284,
+      "id": "728",
+      "desc": "Rammus"
+    },
+    {
+      "index": 285,
+      "id": "729",
+      "desc": "Sona"
+    },
+    {
+      "index": 286,
+      "id": "730",
+      "desc": "Janna"
+    },
+    {
+      "index": 287,
+      "id": "731",
+      "desc": "Taric"
+    },
+    {
+      "index": 288,
+      "id": "732",
+      "desc": "Kennen"
+    },
+    {
+      "index": 289,
+      "id": "733",
+      "desc": "Ezreal"
+    },
+    {
+      "index": 290,
+      "id": "734",
+      "desc": "Malphite"
+    },
+    {
+      "index": 291,
+      "id": "735",
+      "desc": "Teemo"
+    },
+    {
+      "index": 292,
+      "id": "736",
+      "desc": "Lucian"
+    },
+    {
+      "index": 293,
+      "id": "737",
+      "desc": "Twisted Fate"
+    },
+    {
+      "index": 294,
+      "id": "738",
+      "desc": "Akali"
+    },
+    {
+      "index": 295,
+      "id": "739",
+      "desc": "Pantheon"
+    },
+    {
+      "index": 296,
+      "id": "740",
+      "desc": "Gragas"
+    },
+    {
+      "index": 297,
+      "id": "741",
+      "desc": "Jax"
+    },
+    {
+      "index": 298,
+      "id": "742",
+      "desc": "Malzahar"
+    },
+    {
+      "index": 299,
+      "id": "743",
+      "desc": "Corki"
+    },
+    {
+      "index": 300,
+      "id": "744",
+      "desc": "Karthus"
+    },
+    {
+      "index": 301,
+      "id": "745",
+      "desc": "Morgana"
+    },
+    {
+      "index": 302,
+      "id": "746",
+      "desc": "Annie"
+    },
+    {
+      "index": 303,
+      "id": "747",
+      "desc": "Irelia"
+    },
+    {
+      "index": 304,
+      "id": "748",
+      "desc": "Veigar"
+    },
+    {
+      "index": 305,
+      "id": "749",
+      "desc": "Lee Sin"
+    },
+    {
+      "index": 306,
+      "id": "750",
+      "desc": "Ngộ Không"
+    },
+    {
+      "index": 307,
+      "id": "751",
+      "desc": "Riven"
+    },
+    {
+      "index": 308,
+      "id": "769",
+      "desc": "Mô hình 169"
+    },
+    {
+      "index": 309,
+      "id": "901",
+      "desc": "Garen"
+    },
+    {
+      "index": 310,
+      "id": "902",
+      "desc": "Ashe"
+    },
+    {
+      "index": 311,
+      "id": "903",
+      "desc": "Brand"
+    },
+    {
+      "index": 312,
+      "id": "904",
+      "desc": "Karthus"
+    },
+    {
+      "index": 313,
+      "id": "905",
+      "desc": "Amumu"
+    },
+    {
+      "index": 314,
+      "id": "906",
+      "desc": "Ahri"
+    },
+    {
+      "index": 315,
+      "id": "907",
+      "desc": "Fizz"
+    },
+    {
+      "index": 316,
+      "id": "908",
+      "desc": "Lux"
+    },
+    {
+      "index": 317,
+      "id": "909",
+      "desc": "Soraka"
+    },
+    {
+      "index": 318,
+      "id": "910",
+      "desc": "Graves"
+    },
+    {
+      "index": 319,
+      "id": "911",
+      "desc": "Talon"
+    },
+    {
+      "index": 320,
+      "id": "912",
+      "desc": "Leona"
+    },
+    {
+      "index": 321,
+      "id": "913",
+      "desc": "Katarina"
+    },
+    {
+      "index": 322,
+      "id": "914",
+      "desc": "Swain"
+    },
+    {
+      "index": 323,
+      "id": "915",
+      "desc": "Cassiopeia"
+    },
+    {
+      "index": 324,
+      "id": "916",
+      "desc": "Caitlyn"
+    },
+    {
+      "index": 325,
+      "id": "917",
+      "desc": "Jarvan IV"
+    },
+    {
+      "index": 326,
+      "id": "918",
+      "desc": "ChoGath"
+    },
+    {
+      "index": 327,
+      "id": "919",
+      "desc": "Tryndamere"
+    },
+    {
+      "index": 328,
+      "id": "920",
+      "desc": "Gangplank"
+    },
+    {
+      "index": 329,
+      "id": "921",
+      "desc": "Xin Zhao"
+    },
+    {
+      "index": 330,
+      "id": "922",
+      "desc": "Fiddlesticks"
+    },
+    {
+      "index": 331,
+      "id": "923",
+      "desc": "Kayle"
+    },
+    {
+      "index": 332,
+      "id": "924",
+      "desc": "Master Yi"
+    },
+    {
+      "index": 333,
+      "id": "925",
+      "desc": "Alistar"
+    },
+    {
+      "index": 334,
+      "id": "926",
+      "desc": "Sivir"
+    },
+    {
+      "index": 335,
+      "id": "927",
+      "desc": "Miss Fortune"
+    },
+    {
+      "index": 336,
+      "id": "928",
+      "desc": "Rammus"
+    },
+    {
+      "index": 337,
+      "id": "929",
+      "desc": "Sona"
+    },
+    {
+      "index": 338,
+      "id": "930",
+      "desc": "Janna"
+    },
+    {
+      "index": 339,
+      "id": "931",
+      "desc": "Taric"
+    },
+    {
+      "index": 340,
+      "id": "932",
+      "desc": "Kennen"
+    },
+    {
+      "index": 341,
+      "id": "933",
+      "desc": "Ezreal"
+    },
+    {
+      "index": 342,
+      "id": "934",
+      "desc": "Malphite"
+    },
+    {
+      "index": 343,
+      "id": "935",
+      "desc": "Teemo"
+    },
+    {
+      "index": 344,
+      "id": "936",
+      "desc": "Lucian"
+    },
+    {
+      "index": 345,
+      "id": "937",
+      "desc": "Twisted Fate"
+    },
+    {
+      "index": 346,
+      "id": "938",
+      "desc": "Akali"
+    },
+    {
+      "index": 347,
+      "id": "939",
+      "desc": "Pantheon"
+    },
+    {
+      "index": 348,
+      "id": "940",
+      "desc": "Gragas"
+    },
+    {
+      "index": 349,
+      "id": "941",
+      "desc": "Jax"
+    },
+    {
+      "index": 350,
+      "id": "942",
+      "desc": "Malzahar"
+    },
+    {
+      "index": 351,
+      "id": "943",
+      "desc": "Corki"
+    },
+    {
+      "index": 352,
+      "id": "944",
+      "desc": "Karthus"
+    },
+    {
+      "index": 353,
+      "id": "945",
+      "desc": "Morgana"
+    },
+    {
+      "index": 354,
+      "id": "946",
+      "desc": "Annie"
+    },
+    {
+      "index": 355,
+      "id": "947",
+      "desc": "Irelia"
+    },
+    {
+      "index": 356,
+      "id": "948",
+      "desc": "Veigar"
+    },
+    {
+      "index": 357,
+      "id": "949",
+      "desc": "Lee Sin"
+    },
+    {
+      "index": 358,
+      "id": "950",
+      "desc": "Ngộ Không"
+    },
+    {
+      "index": 359,
+      "id": "951",
+      "desc": "Riven"
+    }
+  ]
+}

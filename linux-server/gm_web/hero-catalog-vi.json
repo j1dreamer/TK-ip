@@ -1,0 +1,246 @@
+[
+  {
+    "id": 1,
+    "name": "Garen"
+  },
+  {
+    "id": 2,
+    "name": "Ashe"
+  },
+  {
+    "id": 3,
+    "name": "Brand"
+  },
+  {
+    "id": 4,
+    "name": "Nasus"
+  },
+  {
+    "id": 5,
+    "name": "Amumu"
+  },
+  {
+    "id": 6,
+    "name": "Ahri"
+  },
+  {
+    "id": 7,
+    "name": "Fizz"
+  },
+  {
+    "id": 8,
+    "name": "Lux"
+  },
+  {
+    "id": 9,
+    "name": "Soraka"
+  },
+  {
+    "id": 10,
+    "name": "Graves"
+  },
+  {
+    "id": 11,
+    "name": "Talon"
+  },
+  {
+    "id": 12,
+    "name": "Leona"
+  },
+  {
+    "id": 13,
+    "name": "Katarina"
+  },
+  {
+    "id": 14,
+    "name": "Swain"
+  },
+  {
+    "id": 15,
+    "name": "Cassiopea"
+  },
+  {
+    "id": 16,
+    "name": "Caitlyn"
+  },
+  {
+    "id": 17,
+    "name": "Jarvan IV"
+  },
+  {
+    "id": 18,
+    "name": "Cho'gath"
+  },
+  {
+    "id": 19,
+    "name": "Tryndamere"
+  },
+  {
+    "id": 20,
+    "name": "Gangplank"
+  },
+  {
+    "id": 21,
+    "name": "Xin Zhao"
+  },
+  {
+    "id": 22,
+    "name": "Fiddlestick"
+  },
+  {
+    "id": 23,
+    "name": "Kayle"
+  },
+  {
+    "id": 24,
+    "name": "Master Yi"
+  },
+  {
+    "id": 25,
+    "name": "Alistar"
+  },
+  {
+    "id": 26,
+    "name": "Sivir"
+  },
+  {
+    "id": 27,
+    "name": "Miss Fortune"
+  },
+  {
+    "id": 28,
+    "name": "Rammus"
+  },
+  {
+    "id": 29,
+    "name": "Sona"
+  },
+  {
+    "id": 30,
+    "name": "Janna"
+  },
+  {
+    "id": 31,
+    "name": "Taric"
+  },
+  {
+    "id": 32,
+    "name": "Kennen"
+  },
+  {
+    "id": 33,
+    "name": "Ezreal"
+  },
+  {
+    "id": 34,
+    "name": "Malphite"
+  },
+  {
+    "id": 35,
+    "name": "Teemo"
+  },
+  {
+    "id": 36,
+    "name": "Lucian"
+  },
+  {
+    "id": 37,
+    "name": "Twisted Fate"
+  },
+  {
+    "id": 38,
+    "name": "Akali"
+  },
+  {
+    "id": 39,
+    "name": "Pantheon"
+  },
+  {
+    "id": 40,
+    "name": "Gragas"
+  },
+  {
+    "id": 41,
+    "name": "Jax"
+  },
+  {
+    "id": 42,
+    "name": "Malzahar"
+  },
+  {
+    "id": 43,
+    "name": "Corki"
+  },
+  {
+    "id": 44,
+    "name": "Karthus"
+  },
+  {
+    "id": 45,
+    "name": "Morgana"
+  },
+  {
+    "id": 46,
+    "name": "Annie"
+  },
+  {
+    "id": 47,
+    "name": "Irelia"
+  },
+  {
+    "id": 48,
+    "name": "Veigar"
+  },
+  {
+    "id": 49,
+    "name": "Lee Sin"
+  },
+  {
+    "id": 50,
+    "name": "Wukong"
+  },
+  {
+    "id": 51,
+    "name": "Riven"
+  },
+  {
+    "id": 52,
+    "name": "Braum"
+  },
+  {
+    "id": 53,
+    "name": "Jinx"
+  },
+  {
+    "id": 54,
+    "name": "Nami"
+  },
+  {
+    "id": 56,
+    "name": "Vladimir"
+  },
+  {
+    "id": 57,
+    "name": "Lulu"
+  },
+  {
+    "id": 58,
+    "name": "Anivia"
+  },
+  {
+    "id": 61,
+    "name": "Volibear"
+  },
+  {
+    "id": 68,
+    "name": "Tryndamere Ma Hóa"
+  },
+  {
+    "id": 69,
+    "name": "Lucian Ma Hóa"
+  },
+  {
+    "id": 70,
+    "name": "Veigar Ma Hóa"
+  }
+]

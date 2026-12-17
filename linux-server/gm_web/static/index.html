@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b29">
+  <title>Điều hành game · Truyền Kỳ</title>
+  <link rel="stylesheet" href="/gm/assets/app.css">
+  <script src="/gm/assets/app.js" defer></script>
+</head>
+<body>
+  <main id="login-screen" class="login-screen">
+    <section class="login-brand" aria-label="Truyền Kỳ">
+      <div class="crest" aria-hidden="true"><span>TK</span></div>
+      <p class="brand-kicker">TRUYỀN KỲ · GM</p>
+      <h1>Bàn điều<br>hành.</h1>
+      <p class="brand-copy">Quản lý người chơi trên máy chủ của bạn.</p>
+      <div class="brand-foot"><span class="status-dot"></span> Bảng điều khiển riêng</div>
+    </section>
+    <section class="login-panel">
+      <div class="login-panel-inner">
+        <p class="section-kicker">Khu vực quản trị</p>
+        <h2>Đăng nhập</h2>
+        <p class="muted">Dùng tài khoản GM đã tạo khi cài đặt trên VPS.</p>
+        <form id="login-form" autocomplete="on">
+          <label for="login-user">Tài khoản</label>
+          <input id="login-user" name="username" autocomplete="username" maxlength="50" required>
+          <label for="login-pass">Mật khẩu</label>
+          <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+          <button class="button button-primary login-submit" type="submit">Vào bàn điều hành</button>
+          <p id="login-error" class="form-error" role="alert"></p>
+        </form>
+        <p class="login-footnote">Phiên đăng nhập tự hết hạn sau 8 giờ.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="gm-app" class="app-shell is-hidden">
+    <aside class="side-rail">
+      <div class="rail-crest" aria-hidden="true">TK</div>
+      <div class="rail-caption">TRUYỀN<br>KỲ</div>
+      <div class="rail-rule"></div>
+      <div class="rail-current" aria-label="Người chơi">
+        <span class="rail-current-mark">✦</span>
+        <span>Người chơi</span>
+      </div>
+      <div class="rail-bottom"><span class="status-dot"></span><span>GM riêng</span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <p class="section-kicker">Bàn điều hành</p>
+          <h1 id="page-title">Người chơi</h1>
+        </div>
+        <div class="operator">
+          <span class="operator-seal" aria-hidden="true">GM</span>
+          <span id="operator-name" class="operator-name"></span>
+          <button id="logout-button" class="button button-quiet" type="button">Đăng xuất</button>
+        </div>
+      </header>
+
+      <nav class="gm-tabs" aria-label="Công cụ GM">
+        <button class="gm-tab is-active" type="button" data-view="players">Người chơi</button>
+        <button class="gm-tab" type="button" data-view="gift-codes">Mã quà tặng</button>
+        <button class="gm-tab" type="button" data-view="events">Sự kiện</button>
+      </nav>
+
+      <div id="players-view">
+      <section class="search-band" aria-labelledby="search-title">
+        <div class="search-intro">
+          <span class="search-glyph" aria-hidden="true">⌕</span>
+          <div>
+            <h2 id="search-title">Tìm hồ sơ</h2>
+            <p>Tìm theo tên nhân vật, tài khoản hoặc ID người chơi.</p>
+          </div>
+        </div>
+        <form id="search-form" class="search-form">
+          <label class="visually-hidden" for="search-query">Tên, tài khoản hoặc ID</label>
+          <input id="search-query" name="q" minlength="2" maxlength="64" placeholder="Để trống để xem toàn bộ; hoặc nhập tên, tài khoản, ID">
+          <button class="button button-primary" type="submit">Tra cứu</button>
+          <button id="all-players-button" class="button button-quiet" type="button">Toàn bộ</button>
+        </form>
+      </section>
+
+      <div class="work-grid">
+        <section class="results-panel" aria-labelledby="results-title">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Danh sách</p>
+            <h2 id="results-title">Toàn bộ tài khoản</h2>
+            </div>
+            <span id="result-count" class="result-count">—</span>
+          </div>
+          <div id="results" class="results-list" aria-live="polite">
+            <div class="empty-state">
+              <span class="empty-mark" aria-hidden="true">⌕</span>
+              <strong>Chưa có kết quả</strong>
+              <span>Nhập ít nhất 2 ký tự để tìm người chơi.</span>
+            </div>
+          </div>
+          <div class="player-pagination">
+            <button id="players-prev" class="button button-quiet" type="button" disabled>Trước</button>
+            <span id="players-page">Trang 1</span>
+            <button id="players-next" class="button button-quiet" type="button" disabled>Tiếp</button>
+          </div>
+          <p id="players-total" class="list-limit">Đang tải danh sách tài khoản.</p>
+        </section>
+
+        <section id="profile-panel" class="profile-panel" aria-labelledby="profile-title">
+          <div class="empty-profile">
+            <div class="profile-seal" aria-hidden="true">✦</div>
+            <h2 id="profile-title">Chọn một người chơi</h2>
+            <p>Thông tin và chỉ số sẽ hiện ở đây.</p>
+          </div>
+        </section>
+      </div>
+      </div>
+
+      <section id="gift-codes-view" class="gift-view is-hidden" aria-labelledby="gift-title">
+        <div class="gift-intro">
+          <p class="section-kicker">Quà trong game</p>
+          <h2 id="gift-title">Tạo mã quà tặng</h2>
+          <p>Mã được giới hạn lượt dùng và có thể đặt ngày hết hạn. Client hiện chưa xác nhận màn nhập mã đổi quà.</p>
+        </div>
+        <form id="gift-form" class="gift-form">
+          <label for="gift-custom-code">Mã tùy chỉnh (để trống để tạo mã ngẫu nhiên)</label>
+          <input id="gift-custom-code" name="custom_code" type="text" minlength="4" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{3,31}" autocomplete="off" placeholder="VD: TANGQUA2026">
+          <small>4–32 ký tự: chữ, số, gạch dưới hoặc gạch ngang. Mã được đổi thành chữ hoa.</small>
+          <label for="gift-reward-type">Loại phần thưởng</label>
+          <select id="gift-reward-type">
+            <option value="item">Vật phẩm</option>
+            <option value="diamonds">Kim cương</option>
+            <option value="player_exp">Kinh nghiệm người chơi</option>
+            <option value="skill_points">Điểm kỹ năng</option>
+            <option value="vip_exp" disabled>Kinh nghiệm VIP — chưa khả dụng</option>
+          </select>
+          <small>Kinh nghiệm VIP đang khóa: nguồn hiện chưa xác nhận trường dữ liệu của game, nên không gán nhầm vật phẩm.</small>
+          <div id="gift-item-picker">
+            <label for="gift-item-search">Tìm vật phẩm theo tên hoặc ID</label>
+            <input id="gift-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên hoặc ID vật phẩm">
+            <div id="gift-item-matches" class="gift-item-matches" role="listbox" aria-label="Kết quả vật phẩm"></div>
+          </div>
+          <label for="gift-reward-amount">Số lượng</label>
+          <input id="gift-reward-amount" type="number" min="1" max="32767" value="1" step="1" required>
+          <button id="gift-add-reward" class="button button-quiet" type="button">Thêm phần thưởng</button>
+          <div id="gift-reward-list" class="gift-reward-list" aria-live="polite"></div>
+          <small>Tối đa 12 phần thưởng trong mỗi mã. Kim cương dùng MALLPOINT, kinh nghiệm dùng EXP, điểm kỹ năng dùng SKILLPOINT (tối đa 32.767).</small>
+          <label for="gift-code-count">Số mã cần tạo</label>
+          <input id="gift-code-count" name="count" type="number" min="1" max="100" value="1" step="1" required>
+          <label for="gift-max-claims">Lượt dùng tối đa mỗi mã</label>
+          <input id="gift-max-claims" name="max_claims" type="number" min="1" max="1000000" value="1" step="1" required>
+          <label for="gift-expiry">Hết hạn sau (ngày; 0 = không hết hạn)</label>
+          <input id="gift-expiry" name="expires_in_days" type="number" min="0" max="3650" value="0" step="1" required>
+          <button class="button button-primary" type="submit">Tạo mã</button>
+        </form>
+        <section class="gift-results" aria-live="polite">
+          <div class="panel-heading"><div><p class="section-kicker">Mã mới</p><h3>Kết quả</h3></div></div>
+          <p id="gift-code-note" class="muted">Mã chỉ hiện đầy đủ ngay sau khi tạo. Hãy lưu lại trước khi rời trang.</p>
+          <div id="gift-code-results" class="gift-code-list"></div>
+          <div class="gift-history-heading"><p class="section-kicker">Gần đây</p><h3>Mã đã tạo</h3></div>
+          <div id="gift-code-history" class="gift-code-history" aria-live="polite"></div>
+        </section>
+      </section>
+      <section id="events-view" class="event-view is-hidden" aria-labelledby="event-title">
+        <div class="gift-intro">
+          <p class="section-kicker">Lịch sự kiện máy chủ</p>
+          <h2 id="event-title">Nashi Baron</h2>
+          <p>Chỉnh lịch theo giờ Việt Nam và phần thưởng xếp hạng/hạ Baron. Server dùng giờ UTC; hệ thống tự đổi UTC+7.</p>
+          <p class="event-warning">Lưu cấu hình không tự khởi động lại game core. Chọn áp dụng ngay sẽ restart game server và ngắt trận đang chơi.</p>
+        </div>
+        <section class="panel event-schedule-panel" aria-labelledby="event-schedule-title">
+          <div class="panel-heading"><div><p class="section-kicker">Giờ Việt Nam</p><h3 id="event-schedule-title">Mở Baron</h3></div></div>
+          <div class="event-schedule-fields">
+            <label for="worldboss-id">Độ khó</label>
+            <select id="worldboss-id">
+              <option value="1">Độ khó I · Cấp 35–49</option>
+              <option value="2">Độ khó II · Cấp 50–64</option>
+              <option value="3">Độ khó III · Cấp 65+</option>
+            </select>
+            <label for="worldboss-open">Giờ mở mỗi ngày</label>
+            <input id="worldboss-open" type="time" required>
+            <label for="worldboss-close">Giờ đóng mỗi ngày</label>
+            <input id="worldboss-close" type="time" required>
+          </div>
+          <div class="event-item-search">
+            <label for="event-item-search">Tìm vật phẩm cho phần thưởng</label>
+            <input id="event-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên Việt hoặc ID">
+            <div id="event-item-matches" class="gift-item-matches" role="listbox" aria-label="Kết quả vật phẩm"></div>
+            <small>Chọn một dòng phần thưởng trước, rồi bấm vật phẩm để gán ID đó vào dòng.</small>
+          </div>
+        </section>
+        <div id="worldboss-rewards" class="event-reward-templates" aria-live="polite"></div>
+        <form id="worldboss-form" class="event-save-form">
+          <label class="event-restart-choice" for="worldboss-restart">
+            <input id="worldboss-restart" type="checkbox">
+            Khởi động lại game core sau khi lưu để áp dụng ngay
+          </label>
+          <button class="button button-primary" type="submit">Lưu lịch và phần thưởng</button>
+          <button id="worldboss-apply" class="button button-quiet" type="button">Áp dụng cấu hình đã lưu (restart)</button>
+          <p id="worldboss-status" class="muted" role="status">Đang tải cấu hình sự kiện…</p>
+        </form>
+      </section>
+      <footer class="page-footer"><span>Truyền Kỳ · Quản trị riêng</span><span>Thay đổi được ghi vào nhật ký máy chủ.</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
