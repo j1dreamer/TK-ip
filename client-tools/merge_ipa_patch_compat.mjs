@@ -248,6 +248,18 @@ function replaceSkillBinary(sourceBytes, sourceXml, translatedXml) {
       slots += 1;
     }
   }
+  // The iOS binary has this shared effect label outside skillbase.xml.
+  const bomb = Buffer.from('炸弹', 'utf8');
+  let bombCursor = 0;
+  while ((bombCursor = sourceBytes.indexOf(bomb, bombCursor)) >= 0) {
+    if (bombCursor > 0 && sourceBytes[bombCursor - 1] === bomb.length) {
+      const target = Buffer.from('Bom', 'utf8');
+      replacements.push({start: bombCursor - 1, end: bombCursor + bomb.length,
+        data: Buffer.concat([Buffer.from([target.length]), target])});
+      slots += 1;
+    }
+    bombCursor += bomb.length;
+  }
   replacements.sort((a, b) => a.start - b.start);
   for (let i = 1; i < replacements.length; i += 1) {
     if (replacements[i].start < replacements[i - 1].end) fail('overlapping skill binary strings');
@@ -262,6 +274,75 @@ function replaceSkillBinary(sourceBytes, sourceXml, translatedXml) {
   if (!slots) fail('no translated skill strings matched the IPA skill binary');
   return {data: Buffer.concat(chunks), rows: sourceRows.length, matchedRows, slots,
     translatedGroups: uses.size, binaryGroups: uses.size - missingGroups, missingGroups};
+}
+
+function applyItemOverrides(xml, overrides) {
+  let matched = 0;
+  const output = xml.replace(/<item\b[^<>]*>/g, tag => {
+    const id = xmlAttr(tag, 'id');
+    const row = overrides[id];
+    if (!row) return tag;
+    let result = tag;
+    for (const field of ['name', 'desc']) {
+      if (typeof row[field] === 'string') result = setAttr(result, field, row[field]);
+    }
+    if (result !== tag) matched += 1;
+    return result;
+  });
+  const unresolved = [];
+  for (const tag of output.matchAll(/<item\b[^<>]*>/g)) {
+    const id = xmlAttr(tag[0], 'id');
+    const name = xmlAttr(tag[0], 'name');
+    const desc = xmlAttr(tag[0], 'desc');
+    if (HAN.test(name) || HAN.test(desc)) unresolved.push(id);
+  }
+  if (unresolved.length) fail(`item names/descriptions still contain CJK after overrides: ${unresolved.join(', ')}`);
+  return {xml: output, matched};
+}
+
+function validateMergedItemXml(xml) {
+  const unresolved = [];
+  for (const tag of xml.matchAll(/<item\b[^<>]*>/g)) {
+    const id = xmlAttr(tag[0], 'id');
+    const name = xmlAttr(tag[0], 'name');
+    const desc = xmlAttr(tag[0], 'desc');
+    if (HAN.test(name) || HAN.test(desc) || /\?{2,}/.test(name) || /\?{2,}/.test(desc)) {
+      unresolved.push(id);
+    }
+  }
+  if (unresolved.length) {
+    fail(`merged IPA item names/descriptions still contain CJK or question-mark placeholders: ${unresolved.join(', ')}`);
+  }
+}
+
+function validateHeroRosterXml(xml, catalog) {
+  const rows = elementTags(xml).filter(item => item.tag === 'm');
+  const unresolved = [];
+  for (const hero of catalog) {
+    const matches = rows.filter(item => item.id === String(hero.id));
+    if (!matches.length || matches.some(item => {
+      const name = xmlAttr(item.raw, 'name');
+      return !name || HAN.test(name) || /\?{2,}/.test(name);
+    })) unresolved.push(`${hero.id}:${hero.name}`);
+  }
+  if (unresolved.length) {
+    fail(`merged IPA roster is missing or has unresolved hero names: ${unresolved.join(', ')}`);
+  }
+}
+
+function applySkillXmlFixups(xml) {
+  let fixed = 0;
+  const comments = [...xml.matchAll(/<!--[\s\S]*?-->/g)].map(match => [match.index, match.index + match[0].length]);
+  const output = xml.replace(/<skill\b[^<>]*>/g, (tag, offset) => {
+    if (comments.some(([start, end]) => offset >= start && offset < end)) return tag;
+    if (xmlAttr(tag, 'id') !== '5000' || !HAN.test(xmlAttr(tag, 'desc'))) return tag;
+    fixed += 1;
+    return setAttr(tag, 'desc', 'Tăng chỉ số cho tướng khi sử dụng trang phục.');
+  });
+  const unresolved = activeSkills(output).filter(row => HAN.test(row.name) || HAN.test(row.desc)
+    || /\?{2,}/.test(row.name) || /\?{2,}/.test(row.desc));
+  if (unresolved.length) fail(`active skill names/descriptions still contain CJK: ${unresolved.map(row => row.id).join(', ')}`);
+  return {xml: output, fixed};
 }
 
 function encodeIndex(rows) {
@@ -318,6 +399,14 @@ function main() {
   const patchRows = parseIndex(patchMap, 'source patch index');
   const patchResources = new Map(patchRows.map(row => [row.name.toLowerCase(), decodeRow(patch, row, 'source patch')]));
 
+  const itemOverridePath = path.resolve(HERE, '../linux-server/game-patches/vietnamese-v1/item-extra-vi.json');
+  const itemOverrides = JSON.parse(fs.readFileSync(itemOverridePath, 'utf8'));
+  const itemKey = '/config/item.xml';
+  const itemPatch = patchResources.get(itemKey);
+  if (!itemPatch) fail(`resource missing from source patch: ${itemKey}`);
+  const itemFix = applyItemOverrides(itemPatch.toString('utf8'), itemOverrides);
+  patchResources.set(itemKey, Buffer.from(itemFix.xml, 'utf8'));
+
   const specs = structuredClone(XML_FIELDS);
   for (const [asset, resource] of Object.entries(GUI_ASSETS)) {
     const jsonPath = path.join(path.dirname(patchPath), 'gui-small-vi.json');
@@ -337,14 +426,31 @@ function main() {
     const key = resource.toLowerCase();
     const baseBytes = originalResources.get(key);
     const patchBytes = patchResources.get(key);
-    if (!baseBytes || !patchBytes) fail(`resource missing from IPA or patch: ${resource}`);
+    if (!patchBytes) {
+      reports.push(`${resource}: absent from source patch`);
+      continue;
+    }
+    if (!baseBytes) fail(`resource missing from IPA base: ${resource}`);
     const result = mergeXml(baseBytes, patchBytes, resource, groups);
-    if (!result.data.equals(baseBytes)) merged.set(resource, result.data);
+    let output = result.data;
+    if (resource === '/config/stringres.xml' || resource === '/gui/login.xml') {
+      output = Buffer.from(output.toString('utf8').replace(/\s*\[PATCH\s+2\.4\.\d+[^\]]*\]/g, ''), 'utf8');
+    }
+    if (!output.equals(baseBytes)) merged.set(resource, output);
     reports.push(`${resource}: id=${result.stats.idMatches} index=${result.stats.indexMatches} changed=${result.stats.attrsChanged} skipped=${result.stats.skippedMissing}`);
   }
 
+  const finalItemXml = merged.get(itemKey) ?? originalResources.get(itemKey);
+  validateMergedItemXml(finalItemXml.toString('utf8'));
+  const heroCatalog = JSON.parse(fs.readFileSync(
+    path.resolve(HERE, '../linux-server/gm_web/hero-catalog-vi.json'), 'utf8'));
+  const finalJobXml = merged.get('/config/job.xml') ?? originalResources.get('/config/job.xml');
+  validateHeroRosterXml(finalJobXml.toString('utf8'), heroCatalog);
+
   const skillXmlKey = '/config/skillbase.xml';
   const skillBinKey = '/config/skillbase.bin';
+  const skillXmlFix = applySkillXmlFixups(merged.get(skillXmlKey).toString('utf8'));
+  merged.set(skillXmlKey, Buffer.from(skillXmlFix.xml, 'utf8'));
   const skillBin = replaceSkillBinary(
     originalResources.get(skillBinKey),
     fs.readFileSync(skillXmlPath, 'utf8'),
@@ -359,6 +465,8 @@ function main() {
   console.log(`BASE_INDEX_ENTRIES=${baseArchive.rows.length}`);
   console.log(`SOURCE_PATCH_RESOURCES=${patchResources.size}`);
   console.log(`COMPAT_OVERLAY_RESOURCES=${merged.size}`);
+  console.log(`ITEM_OVERRIDES_APPLIED=${itemFix.matched} ITEM_OVERRIDES_DEFINED=${Object.keys(itemOverrides).length}`);
+  console.log(`SKILL_XML_CJK_FIXUPS=${skillXmlFix.fixed}`);
   console.log(`SKILL_XML_ROWS=${skillBin.rows} IPA_SKILL_ID_MATCHES=${skillBin.matchedRows} TRANSLATED_TEXT_GROUPS=${skillBin.translatedGroups} BINARY_GROUPS=${skillBin.binaryGroups} SKIPPED_GROUPS=${skillBin.missingGroups} BINARY_SLOTS=${skillBin.slots}`);
   for (const report of reports) console.log(report);
   console.log(`OUTPUT_SIZE=${overlay.length}`);

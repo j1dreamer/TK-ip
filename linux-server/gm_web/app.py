@@ -35,6 +35,8 @@ MAIL_ATTACHMENT_SLOTS = 12
 MAIL_SENDER = "Truyen Ky"
 MAIL_TITLE = "Qua tang"
 MAIL_TABLES = ("hp_game_head.T_MAIL_WEB", "hp_game_head.T_MAIL")
+HERO_GRANT_BATCH_SIZE = 12
+HERO_GRANT_PROCESSING_SECONDS = 120
 PASSWORD_ITERATIONS = 310_000
 
 PLAYER_READ_COLUMNS = (
@@ -237,6 +239,20 @@ def _mail_by_id(cursor, mail_id: int, player_id: int, pairs: list[tuple[int, int
                        (mail_id,))
         row = cursor.fetchone()
         if _mail_row_matches(row, player_id, pairs, mail_id, content):
+            return row
+    return None
+
+
+def _mail_by_content(cursor, player_id: int, pairs: list[tuple[int, int]], content: str):
+    """Recover a hero grant mail if the process stopped after the game insert."""
+    for table in MAIL_TABLES:
+        cursor.execute(
+            f"SELECT {_mail_read_columns()} FROM {table} "
+            "WHERE RecverID=%s AND SenderName=%s AND Title=%s AND Content=%s "
+            "ORDER BY MailID DESC LIMIT 1",
+            (player_id, MAIL_SENDER, MAIL_TITLE, content))
+        row = cursor.fetchone()
+        if _mail_row_matches(row, player_id, pairs, content=content):
             return row
     return None
 
@@ -463,8 +479,18 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 Path(__file__).with_name("item-catalog-vi.json").read_text(encoding="utf-8")
             ).items()
         }
+        hero_catalog = json.loads(
+            Path(__file__).with_name("hero-catalog-vi.json").read_text(encoding="utf-8"))
+        if (not isinstance(hero_catalog, list) or len(hero_catalog) != 61
+                or any(not isinstance(hero, dict) or not isinstance(hero.get("id"), int)
+                       or not isinstance(hero.get("name"), str) or not hero["name"].strip()
+                       for hero in hero_catalog)
+                or len({hero["id"] for hero in hero_catalog}) != 61):
+            raise ValueError("hero catalog must contain 61 unique named player heroes")
+        hero_catalog = sorted(hero_catalog, key=lambda hero: hero["id"])
+        hero_ids = {hero["id"] for hero in hero_catalog}
     except (OSError, ValueError, TypeError) as exc:
-        raise RuntimeError("GM item catalog is unavailable") from exc
+        raise RuntimeError("GM item or hero catalog is unavailable") from exc
     if not item_ids or not item_ids.issubset(item_names):
         raise RuntimeError("GM item catalog does not cover the client item IDs")
 
@@ -950,6 +976,45 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 except Exception:
                     LOG.exception("GM player search failed")
                     self._send_json(503, {"error": "Database search failed"})
+            elif re.fullmatch(r"/gm/api/player/[0-9]+/heroes", target.path):
+                session = sessions.get(self._cookie_token())
+                if session is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                player_id = int(target.path.split("/")[4])
+                try:
+                    with connect_db() as db:
+                        with db.cursor() as cursor:
+                            cursor.execute(
+                                "SELECT PLAYER_ID FROM hp_game_head.t_player "
+                                "WHERE PLAYER_ID=%s LIMIT 1", (player_id,))
+                            if cursor.fetchone() is None:
+                                self._send_json(404, {"error": "Player not found"})
+                                return
+                            cursor.execute(
+                                "SELECT SLOT FROM hp_game_head.t_player_pet WHERE PLAYER_ID=%s",
+                                (player_id,))
+                            owned = {int(row["SLOT"]) for row in cursor.fetchall()
+                                     if row.get("SLOT") is not None and int(row["SLOT"]) in hero_ids}
+                            cursor.execute(
+                                "SELECT hero_id,status FROM hp_gm_head.tk_hero_grant "
+                                "WHERE player_id=%s", (player_id,))
+                            grants = cursor.fetchall()
+                    pending = {int(row["hero_id"]) for row in grants
+                               if row["status"] in ("processing", "delivered")
+                               and int(row["hero_id"]) not in owned}
+                    heroes = [{"id": hero["id"], "name": hero["name"],
+                               "status": ("owned" if hero["id"] in owned else
+                                          "pending" if hero["id"] in pending else "missing")}
+                              for hero in hero_catalog]
+                    self._send_json(200, {
+                        "heroes": heroes, "total": len(hero_catalog),
+                        "owned": len(owned), "pending": len(pending),
+                        "missing": len(hero_catalog) - len(owned | pending),
+                    })
+                except Exception:
+                    LOG.exception("GM hero roster lookup failed player_id=%s", player_id)
+                    self._send_json(503, {"error": "Hero roster unavailable"})
             elif re.fullmatch(r"/gm/api/player/[0-9]+", target.path):
                 if sessions.get(self._cookie_token()) is None:
                     self._send_json(401, {"error": "Login required"})
@@ -975,7 +1040,8 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
         def do_POST(self):
             target = urlsplit(self.path)
             if target.path not in ("/gm/api/login", "/gm/api/logout", "/gm/api/gift-codes",
-                                   "/gm/api/worldboss"):
+                                   "/gm/api/worldboss") and not re.fullmatch(
+                                       r"/gm/api/player/[0-9]+/heroes", target.path):
                 self._send_json(404, {"error": "Not found"})
                 return
             if not self._require_origin():
@@ -1017,6 +1083,154 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
 
             session = self._session()
             if session is None:
+                return
+            hero_match = re.fullmatch(r"/gm/api/player/([0-9]+)/heroes", target.path)
+            if hero_match:
+                if data.get("confirm") is not True:
+                    self._send_json(400, {"error": "Confirm the hero grant request"})
+                    return
+                if not api_limiter.allow(f"hero-grant:{session[1]}", 3, 3600):
+                    self._send_json(429, {"error": "Hero grant limit reached"})
+                    return
+                player_id = int(hero_match.group(1))
+                lock_name = f"tkgm_heroes_{player_id}"
+                try:
+                    with connect_db() as db:
+                        with db.cursor() as cursor:
+                            cursor.execute("SELECT GET_LOCK(%s,5) AS acquired", (lock_name,))
+                            lock_row = cursor.fetchone()
+                            if not lock_row or int(lock_row["acquired"] or 0) != 1:
+                                self._send_json(409, {"error": "A hero grant is already running for this player"})
+                                return
+                            try:
+                                cursor.execute(
+                                    "SELECT PLAYER_ID FROM hp_game_head.t_player "
+                                    "WHERE PLAYER_ID=%s LIMIT 1", (player_id,))
+                                if cursor.fetchone() is None:
+                                    self._send_json(404, {"error": "Player not found"})
+                                    return
+                                cursor.execute(
+                                    "SELECT SLOT FROM hp_game_head.t_player_pet WHERE PLAYER_ID=%s",
+                                    (player_id,))
+                                owned = {int(row["SLOT"]) for row in cursor.fetchall()
+                                         if row.get("SLOT") is not None and int(row["SLOT"]) in hero_ids}
+                                cursor.execute(
+                                    "SELECT hero_id,batch_token,status,mail_id,updated_at "
+                                    "FROM hp_gm_head.tk_hero_grant WHERE player_id=%s",
+                                    (player_id,))
+                                grant_rows = cursor.fetchall()
+
+                                processing_batches = {}
+                                for row in grant_rows:
+                                    if row["status"] == "processing":
+                                        processing_batches.setdefault(row["batch_token"], []).append(row)
+                                for token, batch_rows in processing_batches.items():
+                                    batch_ids = sorted({int(row["hero_id"]) for row in batch_rows})
+                                    pairs = [(8, hero_id) for hero_id in batch_ids]
+                                    pairs.extend([(0, 0)] * (MAIL_ATTACHMENT_SLOTS - len(pairs)))
+                                    content = f"Bo suu tap tuong #{token}."
+                                    mail = None
+                                    mail_id = next((int(row["mail_id"]) for row in batch_rows
+                                                    if row.get("mail_id") is not None), None)
+                                    if mail_id is not None:
+                                        mail = _mail_by_id(cursor, mail_id, player_id, pairs, content)
+                                    if mail is None:
+                                        mail = _mail_by_content(cursor, player_id, pairs, content)
+                                    if mail is not None:
+                                        db.begin()
+                                        cursor.execute(
+                                            "UPDATE hp_gm_head.tk_hero_grant SET status='delivered', "
+                                            "mail_id=%s,updated_at=UTC_TIMESTAMP() "
+                                            "WHERE player_id=%s AND batch_token=%s",
+                                            (int(mail["MailID"]), player_id, token))
+                                        db.commit()
+                                    else:
+                                        updated_at = min(row["updated_at"] for row in batch_rows)
+                                        age = (datetime.utcnow() - updated_at).total_seconds()
+                                        if age >= HERO_GRANT_PROCESSING_SECONDS:
+                                            db.begin()
+                                            cursor.execute(
+                                                "DELETE FROM hp_gm_head.tk_hero_grant "
+                                                "WHERE player_id=%s AND batch_token=%s AND status='processing'",
+                                                (player_id, token))
+                                            db.commit()
+
+                                cursor.execute(
+                                    "SELECT hero_id,status FROM hp_gm_head.tk_hero_grant WHERE player_id=%s",
+                                    (player_id,))
+                                grant_rows = cursor.fetchall()
+                                pending = {int(row["hero_id"]) for row in grant_rows
+                                           if row["status"] in ("processing", "delivered")
+                                           and int(row["hero_id"]) not in owned}
+                                missing = [hero_id for hero_id in sorted(hero_ids)
+                                           if hero_id not in owned and hero_id not in pending]
+                                mails_sent = 0
+                                heroes_sent = 0
+                                chunks = [missing[i:i + HERO_GRANT_BATCH_SIZE]
+                                          for i in range(0, len(missing), HERO_GRANT_BATCH_SIZE)]
+                                for chunk in chunks:
+                                    token = secrets.token_hex(16)
+                                    content = f"Bo suu tap tuong #{token}."
+                                    pairs = [(8, hero_id) for hero_id in chunk]
+                                    pairs.extend([(0, 0)] * (MAIL_ATTACHMENT_SLOTS - len(pairs)))
+                                    db.begin()
+                                    for hero_id in chunk:
+                                        cursor.execute(
+                                            "INSERT INTO hp_gm_head.tk_hero_grant "
+                                            "(player_id,hero_id,batch_token,status,mail_id,updated_at) "
+                                            "VALUES (%s,%s,%s,'processing',NULL,UTC_TIMESTAMP()) "
+                                            "ON DUPLICATE KEY UPDATE batch_token=VALUES(batch_token), "
+                                            "status='processing',mail_id=NULL,updated_at=UTC_TIMESTAMP()",
+                                            (player_id, hero_id, token))
+                                    db.commit()
+                                    args = [player_id, MAIL_SENDER, MAIL_TITLE, content, 1_296_000]
+                                    for attachment_type, packed_value in pairs:
+                                        args.extend((attachment_type, packed_value))
+                                    cursor.execute(
+                                        "CALL hp_game_head.P_CREATE_MAIL_WEB2(" +
+                                        ",".join(["%s"] * len(args)) + ")", tuple(args))
+                                    while cursor.nextset():
+                                        pass
+                                    cursor.execute("SELECT LAST_INSERT_ID() AS mail_id")
+                                    inserted = cursor.fetchone()
+                                    mail_id = (int(inserted["mail_id"])
+                                               if inserted and inserted["mail_id"] else None)
+                                    mail = (_mail_by_id(cursor, mail_id, player_id, pairs, content)
+                                            if mail_id else None)
+                                    if mail is None:
+                                        mail = _mail_by_content(cursor, player_id, pairs, content)
+                                    if mail is None:
+                                        raise RuntimeError("Hero grant mail could not be verified")
+                                    db.begin()
+                                    cursor.execute(
+                                        "UPDATE hp_gm_head.tk_hero_grant SET status='delivered', "
+                                        "mail_id=%s,updated_at=UTC_TIMESTAMP() "
+                                        "WHERE player_id=%s AND batch_token=%s",
+                                        (int(mail["MailID"]), player_id, token))
+                                    db.commit()
+                                    mails_sent += 1
+                                    heroes_sent += len(chunk)
+
+                                cursor.execute(
+                                    "SELECT hero_id,status FROM hp_gm_head.tk_hero_grant WHERE player_id=%s",
+                                    (player_id,))
+                                grant_rows = cursor.fetchall()
+                                pending = {int(row["hero_id"]) for row in grant_rows
+                                           if row["status"] in ("processing", "delivered")
+                                           and int(row["hero_id"]) not in owned}
+                                LOG.info(
+                                    "gm_audit admin=%s player_id=%s hero_mail_count=%s hero_count=%s",
+                                    session[1], player_id, mails_sent, heroes_sent)
+                                self._send_json(200, {
+                                    "sent": heroes_sent, "mails": mails_sent,
+                                    "owned": len(owned), "pending": len(pending),
+                                    "missing": len(hero_ids) - len(owned | pending),
+                                })
+                            finally:
+                                cursor.execute("SELECT RELEASE_LOCK(%s)", (lock_name,))
+                except Exception:
+                    LOG.exception("GM hero grant failed player_id=%s", player_id)
+                    self._send_json(503, {"error": "Hero grant failed; refresh the roster before retrying"})
                 return
             if target.path == "/gm/api/gift-codes":
                 if not api_limiter.allow(f"gift-create:{session[1]}", 10, 3600):

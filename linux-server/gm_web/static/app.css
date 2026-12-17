@@ -109,6 +109,15 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .profile-account { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .player-id { flex: 0 0 auto; padding: 6px 9px; color: var(--brass-bright); background: rgba(208,170,98,.08); border: 1px solid rgba(208,170,98,.25); border-radius: 4px; font-size: 11px; }
 .profile-summary { display: flex; flex-wrap: wrap; gap: 7px; padding: 14px 22px; border-bottom: 1px solid var(--line-soft); }
+.hero-grant-panel { display: grid; gap: 10px; padding: 15px 22px; border-bottom: 1px solid var(--line-soft); }
+.hero-grant-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.hero-grant-heading h3 { margin: 0; font: 500 17px/1.2 var(--serif); }
+.hero-grant-counts { margin: 0; color: var(--quiet); font-size: 10px; text-align: right; }
+.hero-grant-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 145px; overflow: auto; }
+.hero-grant-item { padding: 4px 7px; color: #d6dde2; background: #111d29; border: 1px solid var(--line-soft); border-radius: 999px; font-size: 9px; }
+.hero-grant-item.is-owned { color: #add6b5; border-color: rgba(99, 161, 111, .42); }
+.hero-grant-item.is-pending { color: #efc48f; border-color: rgba(207, 153, 82, .42); }
+.hero-grant-panel .button { justify-self: start; min-height: 34px; font-size: 11px; }
 .summary-chip { padding: 5px 9px; color: #c3d0d8; background: #102031; border: 1px solid #2d4357; border-radius: 3px; font-size: 11px; }
 .summary-chip b { color: var(--brass-bright); font-weight: 600; }
 .edit-title { display: flex; justify-content: space-between; gap: 12px; padding: 18px 22px 8px; }
@@ -252,6 +261,9 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .profile-head { padding: 17px 16px 14px; }
   .profile-head h2 { font-size: 24px; }
   .profile-summary { padding: 11px 16px; }
+  .hero-grant-panel { padding: 13px 16px; }
+  .hero-grant-heading { align-items: start; flex-direction: column; gap: 4px; }
+  .hero-grant-counts { text-align: left; }
   .edit-title { padding: 16px 16px 6px; }
   .field-grid { gap: 10px; padding: 10px 16px 17px; }
   .profile-actions { align-items: start; flex-direction: column; padding: 13px 16px 16px; }

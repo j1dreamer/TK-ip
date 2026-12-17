@@ -180,6 +180,25 @@
       summary.append(chip);
     }
 
+    const heroPanel = document.createElement('section');
+    heroPanel.className = 'hero-grant-panel';
+    const heroHeading = document.createElement('div');
+    heroHeading.className = 'hero-grant-heading';
+    const heroTitle = document.createElement('h3');
+    heroTitle.textContent = 'Danh sách tướng';
+    const heroCounts = document.createElement('p');
+    heroCounts.className = 'hero-grant-counts';
+    heroCounts.textContent = 'Đang tải roster…';
+    heroHeading.append(heroTitle, heroCounts);
+    const heroList = document.createElement('div');
+    heroList.className = 'hero-grant-list';
+    const heroAction = document.createElement('button');
+    heroAction.type = 'button';
+    heroAction.className = 'button button-primary';
+    heroAction.textContent = 'Đang tải…';
+    heroAction.disabled = true;
+    heroPanel.append(heroHeading, heroList, heroAction);
+
     const editTitle = document.createElement('div');
     editTitle.className = 'edit-title';
     const titleGroup = document.createElement('div');
@@ -228,8 +247,57 @@
     grid.addEventListener('input', () => { save.disabled = !getChanges(grid).valid; });
     grid.addEventListener('change', () => { save.disabled = !getChanges(grid).valid; });
 
-    profilePanel.append(head, summary, editTitle, grid, actions);
+    profilePanel.append(head, summary, heroPanel, editTitle, grid, actions);
+    loadHeroRoster(player.player_id, heroPanel);
     refreshSelectedRow();
+  }
+
+  async function loadHeroRoster(playerId, panel) {
+    const counts = panel.querySelector('.hero-grant-counts');
+    const list = panel.querySelector('.hero-grant-list');
+    const button = panel.querySelector('button');
+    try {
+      const result = await api(`/gm/api/player/${encodeURIComponent(playerId)}/heroes`);
+      if (!panel.isConnected) return;
+      counts.textContent = `${result.owned}/${result.total} đã có · ${result.pending} đang chờ trong thư · ${result.missing} còn thiếu`;
+      list.replaceChildren();
+      for (const hero of result.heroes || []) {
+        const item = document.createElement('span');
+        item.className = `hero-grant-item is-${hero.status}`;
+        item.textContent = hero.name;
+        list.append(item);
+      }
+      if (result.missing > 0) {
+        button.disabled = false;
+        button.textContent = `Gửi ${result.missing} tướng còn thiếu`;
+        button.onclick = async () => {
+          if (!window.confirm(`Gửi ${result.missing} tướng chưa có cho ${profilePanel.querySelector('.profile-account')?.textContent || 'tài khoản này'} qua thư trong game?`)) return;
+          button.disabled = true;
+          button.textContent = 'Đang gửi…';
+          try {
+            const sent = await api(`/gm/api/player/${encodeURIComponent(playerId)}/heroes`, {
+              method: 'POST', body: JSON.stringify({ confirm: true }),
+            });
+            showToast(`Đã gửi ${sent.sent} tướng trong ${sent.mails} thư.`);
+            await loadHeroRoster(playerId, panel);
+          } catch (error) {
+            button.disabled = false;
+            button.textContent = 'Thử gửi lại';
+            showToast(error.message, true);
+          }
+        };
+      } else {
+        button.disabled = true;
+        button.textContent = result.pending > 0 ? 'Đã gửi đủ, kiểm tra thư trong game' : `Đã có đủ ${result.total} tướng`;
+        button.onclick = null;
+      }
+    } catch (error) {
+      if (!panel.isConnected) return;
+      counts.textContent = 'Không tải được danh sách tướng.';
+      button.disabled = true;
+      button.textContent = 'Roster chưa sẵn sàng';
+      showToast(error.message, true);
+    }
   }
 
   function getChanges(grid) {

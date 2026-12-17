@@ -33,7 +33,8 @@ mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHER
 game_mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='T_MAIL' AND COLUMN_NAME IN ('MailID','RecverID','SenderName','Title','SendTime','Content','Attach0','AttachNum0','Attach1','AttachNum1','Attach2','AttachNum2','Attach3','AttachNum3','Attach4','AttachNum4','Attach5','AttachNum5','Attach6','AttachNum6','Attach7','AttachNum7','Attach8','AttachNum8','Attach9','AttachNum9','Attach10','AttachNum10','Attach11','AttachNum11')")
 gift_procedure=$(db_query -e "SELECT COUNT(*) FROM information_schema.routines WHERE ROUTINE_SCHEMA='hp_game_head' AND ROUTINE_NAME='P_CREATE_MAIL_WEB2' AND ROUTINE_TYPE='PROCEDURE'")
 skillpoint_column=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_player' AND COLUMN_NAME='SKILLPOINT' AND DATA_TYPE='smallint'")
-if [ "$mail_columns" != 30 ] || [ "$game_mail_columns" != 30 ] || [ "$gift_procedure" != 1 ] || [ "$skillpoint_column" != 1 ]; then
+pet_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_player_pet' AND COLUMN_NAME IN ('PLAYER_ID','SLOT')")
+if [ "$mail_columns" != 30 ] || [ "$game_mail_columns" != 30 ] || [ "$gift_procedure" != 1 ] || [ "$skillpoint_column" != 1 ] || [ "$pet_columns" != 2 ]; then
     echo 'The game mail schema, gift procedure, or SMALLINT skill point field is missing; GM update stopped.' >&2
     exit 1
 fi
@@ -64,6 +65,16 @@ CREATE TABLE IF NOT EXISTS hp_gm_head.tk_gift_claim (
     mail_id BIGINT NULL,
     PRIMARY KEY (code_id,player_id),
     KEY ix_tk_gift_claim_player (player_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS hp_gm_head.tk_hero_grant (
+    player_id INT NOT NULL,
+    hero_id SMALLINT UNSIGNED NOT NULL,
+    batch_token CHAR(32) NOT NULL,
+    status ENUM('processing','delivered','claimed') NOT NULL,
+    mail_id BIGINT NULL,
+    updated_at DATETIME NOT NULL,
+    PRIMARY KEY (player_id,hero_id),
+    KEY ix_tk_hero_grant_batch (player_id,batch_token)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
 # Extend existing gift tables safely; MySQL 5.5 does not support
@@ -83,7 +94,9 @@ fi
 
 db_query -e "GRANT SELECT,INSERT,UPDATE ON hp_gm_head.tk_gift_code TO '$MYSQL_USER'@'localhost';
 GRANT SELECT,INSERT,UPDATE ON hp_gm_head.tk_gift_claim TO '$MYSQL_USER'@'localhost';
+GRANT SELECT,INSERT,UPDATE,DELETE ON hp_gm_head.tk_hero_grant TO '$MYSQL_USER'@'localhost';
 GRANT SELECT (ACCOUNT) ON hp_account_head.t_mall_account TO '$MYSQL_USER'@'localhost';
+GRANT SELECT (PLAYER_ID,SLOT) ON hp_game_head.t_player_pet TO '$MYSQL_USER'@'localhost';
 GRANT SELECT (MailID,RecverID,SenderName,Title,SendTime,Content,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11) ON hp_game_head.T_MAIL_WEB TO '$MYSQL_USER'@'localhost';
 GRANT SELECT (MailID,RecverID,SenderName,Title,SendTime,Content,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11) ON hp_game_head.T_MAIL TO '$MYSQL_USER'@'localhost';
 GRANT UPDATE (MALLPOINT,EXP,SKILLPOINT) ON hp_game_head.t_player TO '$MYSQL_USER'@'localhost';

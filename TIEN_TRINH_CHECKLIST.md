@@ -94,3 +94,13 @@
 - ◐ Can quay lai IPA stable base, sau do phan tich/loc resource nao trong overlay gay loi truoc khi build lai.
 - ◐ Roster `.69` co du ID tuong, nhung patch khong cap quyen so huu; neu sau khi mount van thieu, kiem tra du lieu so huu trong `t_player_pet`.
 - ○ Tuong moi ngoai 61 ID can bo resource client moi (model, icon, skill va du lieu server); nguon hien co khong chua cac tai nguyen do.
+
+## Goi du lieu iOS + roster - 2026-12-17
+- ● Da tao IPA candidate tu IPA nen v14 on dinh; nhung du lieu `/config` va giao dien tu 25 resource iOS, giu nguyen executable.
+- ● Candidate: `artifacts/client-demecia-ipa-ios-2.4.72-full-v5-requires-signing.ipa`; RVP ben trong SHA-256 `6064ee92897c1a96d8838f57b141958995438c8c47dded89b03d0c1f831acedf`.
+- ● Build validator xac nhan 522 muc item ghep theo ID, 56 override, khong con Han/`??` trong ten va mo ta item cuoi.
+- ● Skill XML co 827/827 ID khop; ten/mo ta khong con Han/`??`. Binary iOS chi co 239 nhom chuoi/305 slot de ghep; can doi chieu UI tren may.
+- ● Roster client co du 61 ID, gom Annie, Braum, Jinx, Nami, Vladimir, Lulu, Anivia, Volibear va ba Ma Hoa.
+- ● GM source co danh sach 61 tuong va nut gui tuong con thieu qua thu, moi thu toi da 12 tuong, co ledger tranh gui lap.
+- ○ IPA chua ky; may nay khong co cong cu/chung chi Apple de tao ban cai dat. Chua cai thu tren iPhone, nen chua the xac nhan het crash hoac het `???` runtime.
+- ○ GM source chua deploy len VPS; sau khi cap nhat `/gm`, bam `Gui tuong con thieu`, nhan thu trong game de mo khoa tuong.

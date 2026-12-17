@@ -85,6 +85,14 @@ an operator must compare the player's current stat with the intended reward
 before resolving it. This avoids an automatic duplicate, but a process stop
 during the MyISAM update still requires manual reconciliation because these
 tables cannot commit atomically together.
+
+The player profile also lists all 61 playable hero IDs from the client catalog.
+“Gửi tướng còn thiếu” compares those IDs with `t_player_pet.SLOT` and sends only
+the missing heroes through the existing game mail procedure, in groups of at
+most 12. A GM-owned InnoDB ledger records each pending mail so retries do not
+send duplicates. The player claims each mail in game; claimed heroes then show
+as owned in the GM roster. New heroes absent from the client catalog are not
+created by this control.
 The redemption endpoint is
 `/loginproxy/gift.php?user=<PLAYER_ID>&code=<CODE>`. The supplied game resources
 include gift-code success/error strings and this endpoint preserves the legacy
