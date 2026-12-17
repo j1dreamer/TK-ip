@@ -90,8 +90,26 @@ Deploy trên VPS Ubuntu sau khi lấy commit có patch `.69`:
 bash /root/tk-work-<commit>/linux-server/deploy/install-patch-mount-canary-2.4.69.sh
 ```
 
-Patch có `reboot="true"`; màn hình phiên bản sẽ hiện `[PATCH 2.4.69 HERO DATA]` nếu `stringres.xml` đã được nạp. Tướng mới ngoài 61 ID cần resource client mới có model, icon và dữ liệu skill; thêm ID vào `job.xml` một mình không đủ.
+Patch có `reboot="true"`. Canary `[PATCH 2.4.69 HERO DATA]` được đặt trong `CLIENT_VERSION`, nhưng chưa xác nhận chuỗi này là nhãn phiên bản đang hiển thị: giao diện đăng nhập có control riêng `login.label.version`, còn client có thể tự đặt nội dung động. Vì vậy, canary vắng mặt và số `2.4.69` đều không đủ để kết luận resource đã mount. Tướng mới ngoài 61 ID cần resource client mới có model, icon và dữ liệu skill; thêm ID vào `job.xml` một mình không đủ.
 
 - Kích thước: `368390` byte
 - CRC32: `2F6D94C5`
 - SHA-256: `06c7ea126b52525891e7bb86c2b78e1687b9cac1c20c88a35228d5418d2eab7b`
+
+## Kiểm tra GUI patch mount 2.4.70
+
+Canary `.69` nằm trong `CLIENT_VERSION`; client dùng control đăng nhập riêng để hiển thị phiên bản nên chuỗi này không phải phép đo mount đáng tin cậy. Patch `.70` giữ nguyên 27 tài nguyên cumulative, đổi marker của `CLIENT_VERSION`, đồng thời đổi caption nút đăng nhập trong `/gui/login.xml` thành `Đăng nhập [PATCH 2.4.70]`. Marker này chỉ xác nhận GUI resource đã mount; nó không tự chứng minh `item.xml`, `job.xml` hay `skillbase.bin` đã được nạp.
+
+Build:
+
+```sh
+node linux-server/game-patches/vietnamese-v1/build-visible-mount-canary-2.4.70.mjs
+```
+
+Deploy trên VPS sau khi tải commit có `.70`:
+
+```sh
+bash /root/tk-work-<commit>/linux-server/deploy/install-patch-mount-canary-2.4.70.sh
+```
+
+Kiểm tra nút `Đăng nhập [PATCH 2.4.70]` ở màn hình đăng nhập. Nếu marker xuất hiện mà tên item/skill vẫn là `???`, lỗi nằm ở cách client chọn hoặc giải mã resource config, không còn ở khâu tải gói hay mount giao diện.
