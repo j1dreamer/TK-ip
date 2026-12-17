@@ -85,6 +85,9 @@
 - ● IPA v14 goc va stable-base cung co `data.rvp` SHA-256 `8518f8d7b554528186909509c06ce6a120ef7611b2e38533534cd9c04eb5363f`.
 - ● Tao overlay iOS `.71` tu dung base nay: 25 resource da merge theo ID/index, `skillbase.bin` duoc ghep lai tu binary iOS; 368222 bytes, CRC32 `AA76B56C`, SHA-256 `81f6daf9590774c9c0022583f9b5772f1fac346eadf1ce8480339c998727415f`.
 - ● `.71` da push len GitHub va deploy tren VPS; server xac nhan manifest va file patch khop size `368222`, CRC32 `AA76B56C`, SHA-256 `81f6daf9590774c9c0022583f9b5772f1fac346eadf1ce8480339c998727415f`.
-- ◐ Can dong mo lai IPA, tai `.71`, khoi dong lai va xac nhan item/skill. Overlay merge duoc 239 nhom chuoi binary tuong ung; chua the cam ket nhung skill khong co slot/ID khop.
+- ● User da thu `.71`: chi so patch thay doi, item va skill van khong doi. Patch XML co chu Viet, nhung dieu nay xac nhan du lieu chua hien ra trong game.
+- ● Dung lai full `data.rvp` tu base IPA va 25 resource cua `.71`, giu 8274 ban ghi vat ly; SHA-256 `9cbdcb43e7269a68ca7143c3dda9aecf477c7d5a1d8b95f19ee1a1c9e4e73964`.
+- ● Dong goi IPA nhung `data.rvp` moi: `D:\Dev\TK\artifacts\client-demecia-ipa-ios-data-2.4.71-requires-signing.ipa`; SHA-256 `39eff888a89f94e710e58bc74419e0ba9aa1c139a2befaf83267bb7d9b17d4fe`; goi unsigned, can ky lai truoc khi cai.
+- ◐ Can ky IPA, cai va kiem tra item/skill. Neu van `???`, tiep tuc truy van bang/resource ma engine doc khi chay.
 - ◐ Roster `.69` co du ID tuong, nhung patch khong cap quyen so huu; neu sau khi mount van thieu, kiem tra du lieu so huu trong `t_player_pet`.
 - ○ Tuong moi ngoai 61 ID can bo resource client moi (model, icon, skill va du lieu server); nguon hien co khong chua cac tai nguyen do.

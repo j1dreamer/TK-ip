@@ -135,3 +135,20 @@ bash /root/tk-work-<commit>/linux-server/deploy/install-ios-compatible-patch-2.4
 ```
 
 Overlay này được tạo cho đúng base IPA SHA nêu trên. Nó dịch các chuỗi có trong bảng ghép; những skill không có chuỗi/slot tương ứng trong binary iOS vẫn cần xử lý riêng.
+
+## IPA nhúng dữ liệu 2.4.71
+
+Người dùng đã thử patch server `.71`: số phiên bản đổi nhưng tên vật phẩm/kỹ năng trong game không đổi. Vì vậy đã tạo một `data.rvp` hoàn chỉnh mới bằng cách nhúng 25 resource của `.71` vào đúng archive iOS gốc, giữ nguyên các bản ghi còn lại. Công cụ kiểm tra đủ 8274 bản ghi và xác nhận cả 25 resource đã được thay.
+
+Tạo archive đầy đủ:
+
+```sh
+node client-tools/embed_rvp_patch.mjs \
+  /path/to/stable-base-data.rvp \
+  linux-server/game-patches/vietnamese-v1/cn.2.4.71.rvp \
+  /path/to/output-data.rvp
+```
+
+Archive đầy đủ có kích thước `134572633` byte và SHA-256 `9cbdcb43e7269a68ca7143c3dda9aecf477c7d5a1d8b95f19ee1a1c9e4e73964`.
+
+IPA candidate đã đóng gói tại `artifacts/client-demecia-ipa-ios-data-2.4.71-requires-signing.ipa` (141709706 byte; SHA-256 `39eff888a89f94e710e58bc74419e0ba9aa1c139a2befaf83267bb7d9b17d4fe`). IPA cần ký lại trước khi cài vì `data.rvp` nằm trong app bundle. Gói này chưa được xác nhận trên iPhone; nếu ký và cài xong vẫn còn `???`, cần truy tiếp đường đọc bảng trong engine.
