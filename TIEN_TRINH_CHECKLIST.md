@@ -72,5 +72,6 @@
 - ● Annie, Braum, Jinx, Nami, Vladimir, Lulu, Anivia, Volibear va ba dang Ma Hoa da co trong roster patch `.68`.
 - ● Da tao patch `.69` phat lai 27 tai nguyen tu `.68`, sua `Alista` thanh `Alistar`, va them canary `[PATCH 2.4.69 HERO DATA]`.
 - ● Patch `.69`: 368390 bytes, CRC32 `2F6D94C5`; builder giu timestamp resource de build lap lai cho cung ket qua.
-- ◐ Can deploy `.69` va xac nhan canary tren IPA; neu roster van thieu, can xac nhan tieu de tuong chua so huu/bi khoa hay client chua mount patch.
+- ● Da push commit `4c6b844` va deploy `.69` len VPS; endpoint local tra dung 368390 bytes, CRC32 `2F6D94C5`, SHA-256 khop.
+- ◐ Can xac nhan canary tren IPA; neu roster van thieu, can xac nhan tuong chua so huu/bi khoa hay client chua mount patch.
 - ○ Tuong moi ngoai 61 ID can bo resource client moi (model, icon, skill va du lieu server); nguon hien co khong chua cac tai nguyen do.
