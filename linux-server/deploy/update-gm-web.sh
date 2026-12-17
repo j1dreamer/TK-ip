@@ -178,8 +178,6 @@ until curl -fsS --max-time 2 http://127.0.0.1:8091/gm -o /dev/null; do
 done
 curl --fail --silent --show-error --max-time 12 --resolve loltk.teck.io.vn:443:127.0.0.1 \
     -o /dev/null -w 'GM_DOMAIN_HTTPS=%{http_code}\n' https://loltk.teck.io.vn/gm
-curl --fail --silent --show-error --max-time 12 --resolve 103.232.122.74:80:127.0.0.1 \
-    -o /dev/null -w 'GM_PUBLIC_IP_HTTP=%{http_code}\n' http://103.232.122.74/gm
 echo 'GM_WEB_UPDATED'
 echo 'Account browsing, gift-code rewards, and event management are installed.'
 echo 'The game client still needs a confirmed code-entry flow to redeem a code.'

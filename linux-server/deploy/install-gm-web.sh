@@ -279,8 +279,6 @@ systemctl reload caddy
 curl -fsS --max-time 5 http://127.0.0.1:8091/gm -o /dev/null
 curl --fail --silent --show-error --max-time 12 --resolve loltk.teck.io.vn:443:127.0.0.1 \
     -o /dev/null -w 'GM_DOMAIN_HTTPS=%{http_code}\n' https://loltk.teck.io.vn/gm
-curl --fail --silent --show-error --max-time 12 --resolve 103.232.122.74:80:127.0.0.1 \
-    -o /dev/null -w 'GM_PUBLIC_IP_HTTP=%{http_code}\n' http://103.232.122.74/gm
 
 echo 'GM_WEB_DEPLOYED'
 echo 'Open https://loltk.teck.io.vn/gm and sign in with the GM credentials entered above.'
