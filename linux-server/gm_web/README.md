@@ -118,9 +118,10 @@ copy and preserves the original file owner and mode.
 
 The helper accepts only JSON over standard input, hard-codes the worldboss
 config, item catalog, allowed IDs, and systemd unit, and has no path or shell
-command input. The GM service keeps system protection enabled and marks only
-the worldboss config directory writable in its sandbox. It permits passwordless
-sudo for this single helper with no command-line arguments. Checking “restart after saving” or
+command input. A root-owned systemd socket accepts requests only from
+`www-data`; the helper service keeps system protections enabled and marks only
+the worldboss config directory writable. The GM web service keeps
+`NoNewPrivileges` enabled. Checking “restart after saving” or
 pressing “apply (restart)” runs `systemctl restart ttyx-wine-core.service`; this
 disconnects online clients. If you save without restart, the new values are
 stored but the current game core continues using its in-memory settings until

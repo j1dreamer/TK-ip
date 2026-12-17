@@ -12,14 +12,14 @@ Environment=PYTHONDONTWRITEBYTECODE=1
 ExecStart=/usr/bin/python3 -m gm_web --bind 127.0.0.1 --port 8091 --origin https://loltk.teck.io.vn --mysql-options /etc/loltk/gm-web.cnf --mysql-socket ${GM_MYSQL_SOCKET}
 Restart=on-failure
 RestartSec=3
-# sudo can elevate only to the single no-argument helper allowlisted in sudoers.
+NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/opt/loltk/Server/servermanager/config
 ProtectHome=true
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
+RestrictSUIDSGID=true
 LockPersonality=true
 
 [Install]

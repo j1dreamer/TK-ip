@@ -9,7 +9,7 @@ import logging
 import os
 import re
 import secrets
-import subprocess
+import socket
 import threading
 import time
 import unicodedata
@@ -29,7 +29,8 @@ MAX_GIFT_REWARDS = 12
 MAX_REWARD_AMOUNT = 2_147_483_647
 MAX_SKILL_POINTS = 32_767
 MAX_ITEM_ID = 65_535
-WORLD_BOSS_HELPER = "/usr/local/sbin/tk-gm-worldboss-control"
+WORLD_BOSS_SOCKET = "/run/tk-gm-worldboss-control.sock"
+MAX_WORLD_BOSS_RESPONSE = 64 * 1024
 MAIL_ATTACHMENT_SLOTS = 12
 MAIL_SENDER = "Truyen Ky"
 MAIL_TITLE = "Qua tang"
@@ -289,24 +290,36 @@ def _mail_legacy_marker(cursor, player_id: int, rewards: list[dict], code_id: in
 
 
 def _worldboss_helper(payload: dict) -> dict:
-    """Call the fixed, root-owned helper with no shell or caller-controlled path."""
+    """Call the fixed root-owned systemd socket helper; no shell or caller path."""
     try:
-        completed = subprocess.run(
-            ["sudo", "-n", WORLD_BOSS_HELPER],
-            input=json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(180)
+            client.connect(WORLD_BOSS_SOCKET)
+            client.sendall(json.dumps(payload, ensure_ascii=False,
+                                      separators=(",", ":")).encode("utf-8"))
+            client.shutdown(socket.SHUT_WR)
+            chunks = []
+            total = 0
+            while True:
+                chunk = client.recv(4096)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > MAX_WORLD_BOSS_RESPONSE:
+                    raise RuntimeError("Worldboss helper response is too large")
+                chunks.append(chunk)
+        response = b"".join(chunks)
+    except (OSError, socket.timeout) as exc:
         LOG.warning("worldboss helper unavailable (%s)", type(exc).__name__)
         raise RuntimeError("Không kết nối được trình quản lý sự kiện.") from exc
     try:
-        result = json.loads(completed.stdout.decode("utf-8"))
+        result = json.loads(response.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
-        LOG.error("worldboss helper returned invalid output (exit=%s)", completed.returncode)
+        LOG.error("worldboss helper returned invalid output")
         raise RuntimeError("Trình quản lý sự kiện trả kết quả không hợp lệ.")
-    if completed.returncode != 0 or not isinstance(result, dict) or not result.get("ok"):
+    if not isinstance(result, dict) or not result.get("ok"):
         message = result.get("message") if isinstance(result, dict) else None
-        LOG.warning("worldboss helper refused request (exit=%s)", completed.returncode)
+        LOG.warning("worldboss helper refused request")
         raise RuntimeError(message or "Không thể cập nhật cấu hình sự kiện.")
     return result
 

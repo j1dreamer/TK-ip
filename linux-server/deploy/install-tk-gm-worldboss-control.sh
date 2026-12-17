@@ -2,16 +2,22 @@
 set -eu
 umask 077
 
-SOURCE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/tk-gm-worldboss-control.py
+DEPLOY_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SOURCE="$DEPLOY_DIR/tk-gm-worldboss-control.py"
+SERVICE_SOURCE="$DEPLOY_DIR/tk-gm-worldboss-control@.service"
+SOCKET_SOURCE="$DEPLOY_DIR/tk-gm-worldboss-control.socket"
 HELPER=/usr/local/sbin/tk-gm-worldboss-control
+SERVICE_DEST=/etc/systemd/system/tk-gm-worldboss-control@.service
+SOCKET_DEST=/etc/systemd/system/tk-gm-worldboss-control.socket
 SUDOERS=/etc/sudoers.d/tk-gm-worldboss-control
 
 if [ "$(id -u)" -ne 0 ]; then
-    echo 'Run this helper installer as root.' >&2
+    echo 'Run this installer as root.' >&2
     exit 1
 fi
-if [ ! -f "$SOURCE" ] || ! id www-data >/dev/null 2>&1; then
-    echo 'Worldboss helper source or www-data account is missing.' >&2
+if [ ! -f "$SOURCE" ] || [ ! -f "$SERVICE_SOURCE" ] || [ ! -f "$SOCKET_SOURCE" ] \
+    || ! id www-data >/dev/null 2>&1; then
+    echo 'Worldboss helper sources or www-data account are missing.' >&2
     exit 1
 fi
 python3 - "$SOURCE" <<'PY'
@@ -21,22 +27,31 @@ import sys
 
 ast.parse(Path(sys.argv[1]).read_text(encoding="utf-8"))
 PY
-if ! command -v sudo >/dev/null 2>&1 || ! command -v visudo >/dev/null 2>&1; then
-    echo 'Install sudo before enabling the GM event editor.' >&2
-    exit 1
-fi
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
-if [ -e "$HELPER" ]; then cp -a "$HELPER" "$HELPER.bak-$stamp"; fi
+for target in "$HELPER" "$SERVICE_DEST" "$SOCKET_DEST"; do
+    if [ -e "$target" ]; then cp -a "$target" "$target.bak-$stamp"; fi
+done
 install -o root -g root -m 0755 "$SOURCE" "$HELPER"
+install -o root -g root -m 0644 "$SERVICE_SOURCE" "$SERVICE_DEST"
+install -o root -g root -m 0644 "$SOCKET_SOURCE" "$SOCKET_DEST"
 
-temporary=$(mktemp /etc/sudoers.d/.tk-gm-worldboss-control.XXXXXX)
-trap 'rm -f "$temporary"' EXIT HUP INT TERM
-printf '%s\n' 'www-data ALL=(root) NOPASSWD: /usr/local/sbin/tk-gm-worldboss-control ""' > "$temporary"
-chmod 0440 "$temporary"
-visudo -cf "$temporary" >/dev/null
-if [ -e "$SUDOERS" ]; then cp -a "$SUDOERS" "$SUDOERS.bak-$stamp"; fi
-mv -f "$temporary" "$SUDOERS"
-trap - EXIT HUP INT TERM
-visudo -cf "$SUDOERS" >/dev/null
-echo 'Installed fixed-path worldboss helper and no-argument sudo rule for www-data.'
+if [ -e "$SUDOERS" ]; then
+    expected='www-data ALL=(root) NOPASSWD: /usr/local/sbin/tk-gm-worldboss-control ""'
+    actual=$(cat "$SUDOERS")
+    if [ "$actual" != "$expected" ]; then
+        echo 'Unexpected old GM sudoers rule; refusing to remove it.' >&2
+        exit 1
+    fi
+    cp -a "$SUDOERS" "$SUDOERS.bak-socket-$stamp"
+    rm -f "$SUDOERS"
+fi
+
+systemctl daemon-reload
+systemctl enable --now tk-gm-worldboss-control.socket
+if ! systemctl is-active --quiet tk-gm-worldboss-control.socket; then
+    systemctl status tk-gm-worldboss-control.socket --no-pager >&2 || true
+    echo 'Worldboss helper socket failed to start.' >&2
+    exit 1
+fi
+echo 'Installed root-owned worldboss helper behind a www-data-only systemd socket.'
