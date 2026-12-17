@@ -25,3 +25,4 @@
 - ● Binary client co request PET_SKILL_LEVELUP; core co chuoi xu ly va database co P_UPDATE_PET luu SKILL0..3. Day la dau vet module, chua phai xac nhan xu ly thanh cong tren VPS.
 - ● VIP0 tich toi da 10 diem skill; anh hien day diem, khong chung minh viec tieu diem bi chan.
 - ○ Chua co runtime delta cua SKILLPOINT va SKILL0..3 khi bam nang skill; can xac nhan bang client va DB.
+- ● UI co nut `pettrain.skill.levelup.add` tren tung dong skill; nut `Mua` rieng la mua them diem skill.
