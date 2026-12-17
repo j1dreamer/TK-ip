@@ -15,3 +15,12 @@
 - ● APK đã đổi server và ký lại; [tải APK 2.4.65](https://gofile.is/d/ihd_vX), cần thử trên Android.
 - ○ IPA v14: chưa thể sửa Dynamic Island từ binary hiện có; thiếu source client iOS thật.
 - ○ Chưa có game core Linux native; core hiện vẫn là EXE Windows chạy qua Wine.
+
+## Patch va nang cap skill - 2026-12-17
+- ● VPS phat patch .66 dung kich thuoc, SHA va CRC.
+- ● IPA goc la data 2.4.50; patch .66 tai runtime, khong nhung trong IPA.
+- ● .66 co skillbase tieng Viet tai /config/skillbase.xml va .bin.
+- ● Client/core co PET_SKILL_LEVELUP; P_UPDATE_PET luu SKILL0..3.
+- ● 10 diem la muc tich tru toi da; khong chan viec tieu diem nang skill.
+- ○ Skill van hien ???; chua xac nhan client da mount skillbase .66.
+- ○ Tap skill dang mo va doi chieu SKILLPOINT, SKILL0..3 truoc/sau.
