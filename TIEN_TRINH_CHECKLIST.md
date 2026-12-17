@@ -97,12 +97,15 @@
 
 ## Goi du lieu iOS + roster - 2026-12-17
 - ● Da tao IPA candidate tu IPA nen v14 on dinh; nhung du lieu `/config` va giao dien tu 25 resource iOS, giu nguyen executable.
-- ● Candidate: `artifacts/client-demecia-ipa-ios-2.4.72-full-v5-requires-signing.ipa`; RVP ben trong SHA-256 `6064ee92897c1a96d8838f57b141958995438c8c47dded89b03d0c1f831acedf`.
+- ✗ Khong dung IPA v5: user bao crash ngay luc mo app, `EXC_BAD_ACCESS` tai `showDlg -> resetStageDlg -> SetGameStage`, fault `0x8`.
 - ● Build validator xac nhan 522 muc item ghep theo ID, 56 override, khong con Han/`??` trong ten va mo ta item cuoi.
-- ● Skill XML co 827/827 ID khop; ten/mo ta khong con Han/`??`. Binary iOS chi co 239 nhom chuoi/305 slot de ghep; can doi chieu UI tren may.
+- ◐ Skill XML co 827/827 ID khop; ten/mo ta khong con Han/`??`. Binary iOS chi co 239 nhom chuoi/305 slot de ghep; runtime chua xac nhan.
 - ● Roster client co du 61 ID, gom Annie, Braum, Jinx, Nami, Vladimir, Lulu, Anivia, Volibear va ba Ma Hoa.
 - ● GM source co danh sach 61 tuong va nut gui tuong con thieu qua thu, moi thu toi da 12 tuong, co ledger tranh gui lap.
 - ○ IPA chua ky; may nay khong co cong cu/chung chi Apple de tao ban cai dat. Chua cai thu tren iPhone, nen chua the xac nhan het crash hoac het `???` runtime.
 - ● GM source da deploy len VPS; vao `/gm`, chon nhan vat, bam `Gui tuong con thieu`, sau do nhan thu trong game de mo khoa tuong.
 - ● Commit `efdb6b5` da push va deploy len VPS; `tk-gm-web` va socket worldboss active, `/gm` HTTPS tra 200, roster API yeu cau dang nhap (401 khi chua co session).
 - ● IPA v5: 141,709,555 bytes; SHA-256 `816613b55fb8eb4e822c41bd19ffb523edb4e9aea3479ad5cd8d8b41cf93cde9`; embedded RVP khop SHA va 25/25 resource.
+- ● Crash v5 dung cung executable goc SHA-256 `3ac9c48739f2231e31cc742e627f2b3dae961d6474425650d7067504e25e2065`; so sanh IPA cho thay chi `data.rvp` khac ban nen.
+- ● Ca 24 XML trong overlay parse duoc; chua co bang chung static chi ra resource nao lam dialog bi null. V5 da bi rut lai, khong goi la ban choi duoc.
+- ◐ Ban quay lui co `data.rvp` goc: `artifacts/client-demecia-ipa-stable-base-20261217-unsigned.ipa`; can ky lai va thu tren may, chua duoc user xac nhan.
