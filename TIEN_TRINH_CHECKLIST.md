@@ -60,7 +60,7 @@
 - ● Da tao lai IPA tu ban v14 goc, chi retarget server list va auth URL; `data.rvp` giu SHA-256 goc `8518F8D7...`, engine hash `3AC9C487...`.
 - ● IPA candidate: `D:\Dev\TK\artifacts\client-demecia-ipa-stable-base-20261217-unsigned.ipa` (141,716,689 bytes; SHA-256 `5939B519...`). Goi chua ky.
 - ◐ Candidate giu man hinh landscape full-screen; chua them khoang den cho Dynamic Island va chua xac nhan tren iPhone.
-- ● VPS da khoi phuc lai patch `.63-.68` sau khi ban nen gay thut lui; endpoint hien phuc vu `.51/.52` va `.63-.68`.
+- ● VPS hien con phuc vu `.51/.52` va `.63-.70`; `.71` da duoc go khoi manifest sau khi khong co tac dung hien thi va IPA nhung patch crash.
 - ● Backup trang thai chi co `.51/.52`: `/opt/loltk/native-prototype/www/patch.xml.bak-baseline-before-restore-20261217T060945Z`.
 - ● IPA da upload GoFile, trang tra HTTP 200, kich thuoc khop. Link tam: `https://gofile.is/d/KL9j7x`.
 - ○ Script thao tac co sao luu manifest: `linux-server/deploy/stage-ipa-stability-baseline.sh`.
@@ -88,6 +88,9 @@
 - ● User da thu `.71`: chi so patch thay doi, item va skill van khong doi. Patch XML co chu Viet, nhung dieu nay xac nhan du lieu chua hien ra trong game.
 - ● Dung lai full `data.rvp` tu base IPA va 25 resource cua `.71`, giu 8274 ban ghi vat ly; SHA-256 `9cbdcb43e7269a68ca7143c3dda9aecf477c7d5a1d8b95f19ee1a1c9e4e73964`.
 - ● Dong goi IPA nhung `data.rvp` moi: `D:\Dev\TK\artifacts\client-demecia-ipa-ios-data-2.4.71-requires-signing.ipa`; SHA-256 `39eff888a89f94e710e58bc74419e0ba9aa1c139a2befaf83267bb7d9b17d4fe`; goi unsigned, can ky lai truoc khi cai.
-- ◐ Can ky IPA, cai va kiem tra item/skill. Neu van `???`, tiep tuc truy van bang/resource ma engine doc khi chay.
+- ● User cai IPA nhung `.71` va gui crash: `EXC_BAD_ACCESS` tai `showDlg -> resetStageDlg -> SetGameStage`, null pointer `0x8`; cung stack voi log crash truoc.
+- ● Da tat entry `.71` tren manifest VPS, rebuild route-api va xac nhan manifest dung o `.70`; backup `/opt/loltk/native-prototype/www/patch.xml.bak-disable-2.4.71-20261217T083840Z`.
+- ● Khong tiep tuc dung IPA nhung `.71`; phan executable khong doi, resource `data.rvp` la thay doi chinh va dang bi nghi ngo gay crash.
+- ◐ Can quay lai IPA stable base, sau do phan tich/loc resource nao trong overlay gay loi truoc khi build lai.
 - ◐ Roster `.69` co du ID tuong, nhung patch khong cap quyen so huu; neu sau khi mount van thieu, kiem tra du lieu so huu trong `t_player_pet`.
 - ○ Tuong moi ngoai 61 ID can bo resource client moi (model, icon, skill va du lieu server); nguon hien co khong chua cac tai nguyen do.

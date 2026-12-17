@@ -151,4 +151,4 @@ node client-tools/embed_rvp_patch.mjs \
 
 Archive đầy đủ có kích thước `134572633` byte và SHA-256 `9cbdcb43e7269a68ca7143c3dda9aecf477c7d5a1d8b95f19ee1a1c9e4e73964`.
 
-IPA candidate đã đóng gói tại `artifacts/client-demecia-ipa-ios-data-2.4.71-requires-signing.ipa` (141709706 byte; SHA-256 `39eff888a89f94e710e58bc74419e0ba9aa1c139a2befaf83267bb7d9b17d4fe`). IPA cần ký lại trước khi cài vì `data.rvp` nằm trong app bundle. Gói này chưa được xác nhận trên iPhone; nếu ký và cài xong vẫn còn `???`, cần truy tiếp đường đọc bảng trong engine.
+IPA candidate đã đóng gói tại `artifacts/client-demecia-ipa-ios-data-2.4.71-requires-signing.ipa` (141709706 byte; SHA-256 `39eff888a89f94e710e58bc74419e0ba9aa1c139a2befaf83267bb7d9b17d4fe`). Người dùng cài thử và gặp crash `EXC_BAD_ACCESS` tại `showDlg -> resetStageDlg -> SetGameStage`. Không dùng candidate này. Entry `.71` đã được gỡ khỏi manifest VPS, backup nằm tại `/opt/loltk/native-prototype/www/patch.xml.bak-disable-2.4.71-20261217T083840Z`. Cần quay lại IPA stable base và cô lập resource gây crash trước khi build tiếp.
