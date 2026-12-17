@@ -66,3 +66,11 @@
 - ○ Script thao tac co sao luu manifest: `linux-server/deploy/stage-ipa-stability-baseline.sh`.
 - ◐ Neu IPA vao sanh va choi on dinh tren bo tai nguyen nen, them lai ban dich theo tung patch iOS-compatible de tim patch gay loi ma khong can sua engine.
 - ○ APK van la engine ARM32; ban signed hien co chua duoc chung minh vao duoc gameplay. Uu tien IPA truoc; APK chi tiep tuc sau khi co logcat cua cung lan mo game.
+
+## Kiem tra roster tuong - 2026-12-17
+- ● APK 2.4.52, patch `.68` va nguon client `.2.6.9` deu co 61 ID tuong nguoi choi; `.2.6.9` khong co them ID tuong moi.
+- ● Annie, Braum, Jinx, Nami, Vladimir, Lulu, Anivia, Volibear va ba dang Ma Hoa da co trong roster patch `.68`.
+- ● Da tao patch `.69` phat lai 27 tai nguyen tu `.68`, sua `Alista` thanh `Alistar`, va them canary `[PATCH 2.4.69 HERO DATA]`.
+- ● Patch `.69`: 368390 bytes, CRC32 `2F6D94C5`; builder giu timestamp resource de build lap lai cho cung ket qua.
+- ◐ Can deploy `.69` va xac nhan canary tren IPA; neu roster van thieu, can xac nhan tieu de tuong chua so huu/bi khoa hay client chua mount patch.
+- ○ Tuong moi ngoai 61 ID can bo resource client moi (model, icon, skill va du lieu server); nguon hien co khong chua cac tai nguyen do.

@@ -73,3 +73,25 @@ Installer sao lưu manifest và route API, thêm `.67` vào allowlist, rebuild `
 - Kích thước: `368365` byte
 - CRC32: `611B9C8F`
 - SHA-256: `0673674ab35291f2e507fbad1c1703942a96661cbb560736bad231d8663e4377`
+
+## Phát lại roster và skill 2.4.69
+
+Audit APK 2.4.52, patch `.68` và gói client `.2.6.9` trong nguồn Trung Quốc đều cho cùng 61 ID tướng người chơi. Các ID Annie, Braum, Jinx, Nami, Vladimir, Lulu, Anivia, Volibear và ba dạng Ma Hóa đã có trong roster; `.2.6.9` không thêm ID tướng chơi được. Patch `.69` phát lại nguyên bộ 27 tài nguyên từ `.68` để buộc client kiểm tra lại, cập nhật canary và sửa tên ID 25 từ `Alista` thành `Alistar`.
+
+Build và kiểm tra:
+
+```sh
+node linux-server/game-patches/vietnamese-v1/build-patch-mount-canary-2.4.69.mjs
+```
+
+Deploy trên VPS Ubuntu sau khi lấy commit có patch `.69`:
+
+```sh
+bash /root/tk-work-<commit>/linux-server/deploy/install-patch-mount-canary-2.4.69.sh
+```
+
+Patch có `reboot="true"`; màn hình phiên bản sẽ hiện `[PATCH 2.4.69 HERO DATA]` nếu `stringres.xml` đã được nạp. Tướng mới ngoài 61 ID cần resource client mới có model, icon và dữ liệu skill; thêm ID vào `job.xml` một mình không đủ.
+
+- Kích thước: `368390` byte
+- CRC32: `2F6D94C5`
+- SHA-256: `06c7ea126b52525891e7bb86c2b78e1687b9cac1c20c88a35228d5418d2eab7b`
