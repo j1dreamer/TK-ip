@@ -60,7 +60,8 @@
 - ● Da tao lai IPA tu ban v14 goc, chi retarget server list va auth URL; `data.rvp` giu SHA-256 goc `8518F8D7...`, engine hash `3AC9C487...`.
 - ● IPA candidate: `D:\Dev\TK\artifacts\client-demecia-ipa-stable-base-20261217-unsigned.ipa` (141,716,689 bytes; SHA-256 `5939B519...`). Goi chua ky.
 - ◐ Candidate giu man hinh landscape full-screen; chua them khoang den cho Dynamic Island va chua xac nhan tren iPhone.
-- ● VPS da an patch thu nghiem `.63-.68`, giu `.51/.52`; route_api da rebuild va endpoint xac nhan. Backup manifest: `/opt/loltk/native-prototype/www/patch.xml.bak-ipa-stability-20261217T060046Z`.
+- ● VPS da khoi phuc lai patch `.63-.68` sau khi ban nen gay thut lui; endpoint hien phuc vu `.51/.52` va `.63-.68`.
+- ● Backup trang thai chi co `.51/.52`: `/opt/loltk/native-prototype/www/patch.xml.bak-baseline-before-restore-20261217T060945Z`.
 - ● IPA da upload GoFile, trang tra HTTP 200, kich thuoc khop. Link tam: `https://gofile.is/d/KL9j7x`.
 - ○ Script thao tac co sao luu manifest: `linux-server/deploy/stage-ipa-stability-baseline.sh`.
 - ◐ Neu IPA vao sanh va choi on dinh tren bo tai nguyen nen, them lai ban dich theo tung patch iOS-compatible de tim patch gay loi ma khong can sua engine.
