@@ -86,8 +86,10 @@ before resolving it. This avoids an automatic duplicate, but a process stop
 during the MyISAM update still requires manual reconciliation because these
 tables cannot commit atomically together.
 The redemption endpoint is
-`/loginproxy/gift.php?user=<PLAYER_ID>&code=<CODE>`. The client 2.4.52 has not
-yet been confirmed to expose a code-entry screen that calls this endpoint.
+`/loginproxy/gift.php?user=<PLAYER_ID>&code=<CODE>`. The supplied game resources
+include gift-code success/error strings and this endpoint preserves the legacy
+`error=0` success response; verify with the installed IPA that the request reaches
+the service and displays its result.
 
 ### Gift reward schema migration
 
