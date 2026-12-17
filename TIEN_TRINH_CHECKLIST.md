@@ -103,4 +103,6 @@
 - ● Roster client co du 61 ID, gom Annie, Braum, Jinx, Nami, Vladimir, Lulu, Anivia, Volibear va ba Ma Hoa.
 - ● GM source co danh sach 61 tuong va nut gui tuong con thieu qua thu, moi thu toi da 12 tuong, co ledger tranh gui lap.
 - ○ IPA chua ky; may nay khong co cong cu/chung chi Apple de tao ban cai dat. Chua cai thu tren iPhone, nen chua the xac nhan het crash hoac het `???` runtime.
-- ○ GM source chua deploy len VPS; sau khi cap nhat `/gm`, bam `Gui tuong con thieu`, nhan thu trong game de mo khoa tuong.
+- ● GM source da deploy len VPS; vao `/gm`, chon nhan vat, bam `Gui tuong con thieu`, sau do nhan thu trong game de mo khoa tuong.
+- ● Commit `efdb6b5` da push va deploy len VPS; `tk-gm-web` va socket worldboss active, `/gm` HTTPS tra 200, roster API yeu cau dang nhap (401 khi chua co session).
+- ● IPA v5: 141,709,555 bytes; SHA-256 `816613b55fb8eb4e822c41bd19ffb523edb4e9aea3479ad5cd8d8b41cf93cde9`; embedded RVP khop SHA va 25/25 resource.
