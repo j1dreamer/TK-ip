@@ -22,6 +22,7 @@
   let itemSearchTimer = null;
   let selectedGiftItem = null;
   let giftRewards = [];
+  let equipmentStages = [];
   let worldbossConfig = null;
   let worldbossItemSearchTimer = null;
   let activeEventItemInput = null;
@@ -508,6 +509,10 @@
 
   function renderWorldbossSchedule() {
     const selected = Number(document.getElementById('worldboss-id').value);
+    const isStone = selected === 6;
+    document.getElementById('worldboss-rewards').classList.toggle('is-hidden', isStone);
+    document.getElementById('worldboss-reward-search').classList.toggle('is-hidden', isStone);
+    document.querySelector('#worldboss-form button[type="submit"]').textContent = isStone ? 'Lưu lịch Người Đá' : 'Lưu lịch và phần thưởng Baron';
     const boss = worldbossConfig?.bosses?.find((entry) => Number(entry.id) === selected);
     if (!boss) return;
     document.getElementById('worldboss-open').value = boss.open_time;
@@ -738,6 +743,50 @@
   }));
 
   const giftForm = document.getElementById('gift-form');
+  const equipmentHero = document.getElementById('equipment-hero');
+  const equipmentStage = document.getElementById('equipment-stage');
+  const equipmentResult = document.getElementById('equipment-result');
+  async function loadEquipmentHeroes() {
+    try {
+      const data = await api('/gm/api/hero-equipment');
+      equipmentHero.replaceChildren(new Option('Chọn tướng', ''));
+      for (const hero of data.heroes) equipmentHero.add(new Option(hero.name, hero.id));
+    } catch (error) { equipmentResult.textContent = error.message; }
+  }
+  equipmentHero.addEventListener('focus', () => {
+    if (equipmentHero.options.length === 1) loadEquipmentHeroes();
+  });
+  equipmentHero.addEventListener('change', async () => {
+    equipmentStages = [];
+    equipmentResult.textContent = '';
+    equipmentStage.replaceChildren(new Option('Chọn bậc', ''));
+    if (!equipmentHero.value) return;
+    try {
+      const data = await api(`/gm/api/hero-equipment?id=${encodeURIComponent(equipmentHero.value)}`);
+      equipmentStages = data.stages;
+      for (const stage of equipmentStages) equipmentStage.add(new Option(`Bậc ${stage.stage}`, stage.stage));
+    } catch (error) { equipmentResult.textContent = error.message; }
+  });
+  equipmentStage.addEventListener('change', () => {
+    const stage = equipmentStages.find((entry) => String(entry.stage) === equipmentStage.value);
+    equipmentResult.textContent = stage ? stage.items.map((item) => `#${item.item_id} ${item.name} × ${item.quantity}`).join(' · ') : '';
+  });
+  document.getElementById('equipment-add').addEventListener('click', () => {
+    const stage = equipmentStages.find((entry) => String(entry.stage) === equipmentStage.value);
+    if (!stage || !stage.items.length) { showToast('Hãy chọn bậc có trang bị.', true); return; }
+    const updated = giftRewards.map((item) => ({...item}));
+    for (const item of stage.items) {
+      const existing = updated.find((entry) => entry.type === 'item' && entry.item_id === item.item_id);
+      if (existing) existing.quantity += item.quantity;
+      else updated.push({type: 'item', ...item});
+    }
+    if (updated.length > 12 || updated.some((item) => item.quantity > 32767)) {
+      showToast('Mã quà tối đa 12 loại; hãy tạo thêm mã.', true); return;
+    }
+    giftRewards = updated;
+    renderGiftRewards();
+    showToast('Đã thêm trang bị vào mã quà.');
+  });
   const giftType = document.getElementById('gift-reward-type');
   const giftItemPicker = document.getElementById('gift-item-picker');
   const giftRewardAmount = document.getElementById('gift-reward-amount');
@@ -881,3 +930,4 @@
     else loginForm.elements.username.focus();
   }).catch(() => { loginError.textContent = 'Không kết nối được GM server.'; });
 })();
+

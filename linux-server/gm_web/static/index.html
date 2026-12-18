@@ -124,6 +124,13 @@
           <p>Mã được giới hạn lượt dùng và có thể đặt ngày hết hạn. Client hiện chưa xác nhận màn nhập mã đổi quà.</p>
         </div>
         <form id="gift-form" class="gift-form">
+          <label for="equipment-hero">Tra đồ nâng phẩm theo tướng</label>
+          <select id="equipment-hero"><option value="">Chọn tướng</option></select>
+          <label for="equipment-stage">Bậc phẩm hiện tại (ev)</label>
+          <select id="equipment-stage"><option value="">Chọn bậc</option></select>
+          <div id="equipment-result" aria-live="polite"></div>
+          <button id="equipment-add" class="button button-quiet" type="button">Thêm đồ của bậc này vào mã quà</button>
+          <small>Chọn từng bậc theo trạng thái tướng. Danh sách là đồ hoàn chỉnh theo mob.xml; mỗi mã tối đa 12 loại. Kiểm tra đồ ID trên 512 trong game trước khi dùng số lượng lớn.</small>
           <label for="gift-custom-code">Mã tùy chỉnh (để trống để tạo mã ngẫu nhiên)</label>
           <input id="gift-custom-code" name="custom_code" type="text" minlength="4" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{3,31}" autocomplete="off" placeholder="VD: TANGQUA2026">
           <small>4–32 ký tự: chữ, số, gạch dưới hoặc gạch ngang. Mã được đổi thành chữ hoa.</small>
@@ -165,25 +172,26 @@
       <section id="events-view" class="event-view is-hidden" aria-labelledby="event-title">
         <div class="gift-intro">
           <p class="section-kicker">Lịch sự kiện máy chủ</p>
-          <h2 id="event-title">Nashi Baron</h2>
-          <p>Chỉnh lịch theo giờ Việt Nam và phần thưởng xếp hạng/hạ Baron. Server dùng giờ UTC; hệ thống tự đổi UTC+7.</p>
+          <h2 id="event-title">Boss thế giới</h2>
+          <p>Chỉnh lịch Baron và Người Đá theo giờ Việt Nam. Phần thưởng bên dưới chỉ áp dụng cho Baron.</p>
           <p class="event-warning">Lưu cấu hình không tự khởi động lại game core. Chọn áp dụng ngay sẽ restart game server và ngắt trận đang chơi.</p>
         </div>
         <section class="panel event-schedule-panel" aria-labelledby="event-schedule-title">
-          <div class="panel-heading"><div><p class="section-kicker">Giờ Việt Nam</p><h3 id="event-schedule-title">Mở Baron</h3></div></div>
+          <div class="panel-heading"><div><p class="section-kicker">Giờ Việt Nam</p><h3 id="event-schedule-title">Lịch boss thế giới</h3></div></div>
           <div class="event-schedule-fields">
             <label for="worldboss-id">Độ khó</label>
             <select id="worldboss-id">
               <option value="1">Độ khó I · Cấp 35–49</option>
               <option value="2">Độ khó II · Cấp 50–64</option>
               <option value="3">Độ khó III · Cấp 65+</option>
+              <option value="6">Người Đá Cổ Đại · Cấp 35+</option>
             </select>
             <label for="worldboss-open">Giờ mở mỗi ngày</label>
             <input id="worldboss-open" type="time" required>
             <label for="worldboss-close">Giờ đóng mỗi ngày</label>
             <input id="worldboss-close" type="time" required>
           </div>
-          <div class="event-item-search">
+          <div class="event-item-search" id="worldboss-reward-search">
             <label for="event-item-search">Tìm vật phẩm cho phần thưởng</label>
             <input id="event-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên Việt hoặc ID">
             <div id="event-item-matches" class="gift-item-matches" role="listbox" aria-label="Kết quả vật phẩm"></div>
@@ -207,3 +215,4 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
+

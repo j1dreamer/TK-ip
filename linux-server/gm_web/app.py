@@ -18,6 +18,8 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+from .hero_equipment import equipment_for_hero
+from xml.etree import ElementTree
 
 LOG = logging.getLogger("gm_web")
 SESSION_SECONDS = 8 * 60 * 60
@@ -909,6 +911,25 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     self._send_json(200, result)
                 except RuntimeError as exc:
                     self._send_json(503, {"error": str(exc)})
+            elif target.path == "/gm/api/hero-equipment":
+                if sessions.get(self._cookie_token()) is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                value = parse_qs(target.query).get("id", [""])[0]
+                if not value:
+                    self._send_json(200, {"heroes": hero_catalog})
+                    return
+                if not value.isdigit() or int(value) not in hero_ids:
+                    self._send_json(400, {"error": "Invalid hero ID"})
+                    return
+                try:
+                    stages = equipment_for_hero(int(value), item_names)
+                    if any(item['item_id'] not in item_ids for stage in stages for item in stage['items']):
+                        raise ValueError('Item missing from gift catalog')
+                    self._send_json(200, {"stages": stages})
+                except (OSError, ValueError, ElementTree.ParseError):
+                    LOG.exception("Hero equipment lookup failed")
+                    self._send_json(503, {"error": "Không đọc được dữ liệu trang bị tướng"})
             elif target.path == "/gm/api/item-catalog":
                 session = sessions.get(self._cookie_token())
                 if session is None:
@@ -1441,3 +1462,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

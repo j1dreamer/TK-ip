@@ -19,7 +19,7 @@ CONFIG = Path("/opt/loltk/Server/servermanager/config/worldboss.xml")
 ITEM_IDS = Path("/opt/loltk/linux-server/gm_web/item-ids.json")
 SERVICE = "ttyx-wine-core.service"
 VN_UTC_OFFSET_HOURS = 7
-BOSS_IDS = {1, 2, 3}
+BOSS_IDS = {1, 2, 3, 6}
 REWARD_TEMPLATE_IDS = {0, 1}
 MAX_INPUT = 64 * 1024
 MAX_AMOUNT = 2_147_483_647
@@ -139,7 +139,7 @@ def read_configuration(text: str) -> dict:
             raise RequestError(f"Baron {boss_id} is missing its schedule")
         bosses.append({"id": boss_id, "open_time": utc_to_vietnam_time(opening),
                        "close_time": utc_to_vietnam_time(closing),
-                       "name": f"Nashi Baron · độ khó {boss_id}"})
+                       "name": "Người Đá Cổ Đại" if boss_id == 6 else f"Nashi Baron · độ khó {boss_id}"})
     templates = []
     for template_id in sorted(REWARD_TEMPLATE_IDS):
         _block, rows = reward_rows(text, template_id)
@@ -264,7 +264,7 @@ def apply_reward_update(text: str, normalized: dict[int, dict[str, dict]]) -> st
 
 def update_schedule(text: str, boss_id: int, open_time: str, close_time: str) -> str:
     if isinstance(boss_id, bool) or not isinstance(boss_id, int) or boss_id not in BOSS_IDS:
-        raise RequestError("Only the three configured Baron difficulties can be edited")
+        raise RequestError("Only configured world bosses can be edited")
     opening = vietnam_time_to_utc(open_time)
     closing = vietnam_time_to_utc(close_time)
     if close_time <= open_time or closing <= opening:
@@ -309,8 +309,11 @@ def main() -> int:
         restart_now = request.get("restart_now")
         if not isinstance(restart_now, bool):
             raise RequestError("Restart choice must be explicit")
-        normalized = validate_reward_update(text, request.get("rewards"))
-        updated = apply_reward_update(text, normalized)
+        if boss_id == 6:
+            updated = text
+        else:
+            normalized = validate_reward_update(text, request.get("rewards"))
+            updated = apply_reward_update(text, normalized)
         updated = update_schedule(updated, boss_id, open_time, close_time)
         # Re-parse the generated XML declarations before persisting.
         read_configuration(updated)
@@ -335,3 +338,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

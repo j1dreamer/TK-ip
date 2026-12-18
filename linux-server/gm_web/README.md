@@ -116,7 +116,13 @@ until the mapping is verified against the actual game schema/procedure.
 
 ### Baron schedules and rewards
 
-The `Sự kiện` tab edits only the existing Baron IDs 1–3 and reward templates
+The gift-code form can look up each hero's equipment by promotion stage from
+the live `servermanager/config/mob.xml`. It adds a selected stage's complete
+items to the gift bundle, subject to the existing 12-item limit. It does not
+inspect the player's equipped items or automatically promote a hero. Confirm
+high item IDs in game before distributing them widely.
+
+The `Sự kiện` tab edits the existing Baron IDs 1–3 and stone boss ID 6 schedules; reward editing is limited to Baron templates
 0–1 in `/opt/loltk/Server/servermanager/config/worldboss.xml`. Schedule inputs
 are Vietnam local time (UTC+7); the helper converts them to the XML's UTC
 `hHH;nMM` daily format, independent of the VPS timezone. Open and close must
@@ -150,3 +156,4 @@ sh deploy/update-gm-web.sh
 
 This updates the app, creates the code tables and grants, and adds the game
 redemption routes without changing the GM login.
+
