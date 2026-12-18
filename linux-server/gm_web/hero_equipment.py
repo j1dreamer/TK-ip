@@ -3,7 +3,7 @@ from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
 
-MOB_PATH = Path('/opt/loltk/Server/servermanager/config/mob.xml')
+MOB_PATH = Path(__file__).with_name('mob-snapshot.xml')
 
 
 def equipment_for_hero(job_id, item_names, mob_path=MOB_PATH):

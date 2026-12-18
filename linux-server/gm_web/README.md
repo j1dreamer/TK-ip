@@ -117,7 +117,8 @@ until the mapping is verified against the actual game schema/procedure.
 ### Baron schedules and rewards
 
 The gift-code form can look up each hero's equipment by promotion stage from
-the live `servermanager/config/mob.xml`. It adds a selected stage's complete
+an installer-provided read-only snapshot of `servermanager/config/mob.xml`. Run
+the GM updater after changing that game file to refresh the snapshot. It adds a selected stage's complete
 items to the gift bundle, subject to the existing 12-item limit. It does not
 inspect the player's equipped items or automatically promote a hero. Confirm
 high item IDs in game before distributing them widely.

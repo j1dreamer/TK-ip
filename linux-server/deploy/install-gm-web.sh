@@ -190,6 +190,8 @@ install -d -m 0755 -o root -g root "$APP_DEST"
 cp -a "$APP_SOURCE/gm_web/." "$APP_DEST/"
 find "$APP_DEST" -type d -exec chmod 0755 {} +
 find "$APP_DEST" -type f -exec chmod 0644 {} +
+python3 -c 'import xml.etree.ElementTree as e; e.parse("/opt/loltk/Server/servermanager/config/mob.xml")'
+install -o root -g www-data -m 0640 /opt/loltk/Server/servermanager/config/mob.xml "$APP_DEST/mob-snapshot.xml"
 sh "$APP_SOURCE/deploy/install-tk-gm-worldboss-control.sh"
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
@@ -296,3 +298,4 @@ curl --fail --silent --show-error --max-time 12 --resolve loltk.teck.io.vn:443:1
 echo 'GM_WEB_DEPLOYED'
 echo 'Open https://loltk.teck.io.vn/gm and sign in with the GM credentials entered above.'
 echo 'Audit entries are written to: journalctl -u tk-gm-web.service'
+
