@@ -31,6 +31,8 @@
   let lootGroupData = null;
   let lootLoaded = false;
   let lootItemSearchTimer = null;
+  let lootItemCatalog = null;
+  let lootHeroCatalog = null;
   let activeLootRow = null;
   let toastTimer = null;
 
@@ -732,6 +734,17 @@
     return `${lootCategoryLabel(file, category)} · ${role}${linkedTable} · nhóm ${group.id}`;
   }
 
+  function lootEditReason(group) {
+    const reason = String(group.edit_reason || '');
+    const translations = {
+      'Drop group has no rows': 'Nhóm không có dòng thưởng.',
+      'Group exceeds the safe editor row limit': 'Nhóm vượt quá 512 dòng nên đang khóa chỉnh sửa an toàn.',
+      'A drop row is missing rate, type or value': 'Có dòng thưởng thiếu tỉ lệ hoặc dữ liệu.',
+      'A drop row contains a non-numeric value': 'Có dòng thưởng chứa giá trị không phải số.',
+    };
+    return translations[reason] || (reason ? `Lý do: ${reason}` : 'Nhóm này chưa hỗ trợ chỉnh sửa an toàn.');
+  }
+
   function lootGroupsForFile(file) {
     if (!lootConfig) return [];
     return file === 'drop' ? (lootConfig.chest_groups || []) : (lootConfig.wheel_groups || []);
@@ -779,7 +792,9 @@
     for (const group of groups) {
       const suffix = ` · ${group.row_count} dòng · tổng tỉ lệ ${group.rate_total}`;
       const disabled = group.editable === false;
-      const option = new Option(`${lootGroupTitle(file, group)}${suffix}${disabled ? ' · chưa hỗ trợ chỉnh sửa' : ''}`, String(group.id));
+      const reason = disabled ? lootEditReason(group) : '';
+      const option = new Option(`${lootGroupTitle(file, group)}${suffix}${disabled ? ` · ${reason}` : ''}`, String(group.id));
+      if (disabled) option.title = reason;
       option.disabled = disabled;
       select.add(option);
     }
@@ -790,8 +805,9 @@
     else {
       lootGroupData = null;
       document.getElementById('loot-rows').replaceChildren();
-      const note = allGroups.some((group) => lootCategoryForGroup(file, group) === category)
-        ? 'Nhóm đang hiển thị nhưng chưa hỗ trợ chỉnh sửa an toàn.'
+      const blocked = allGroups.find((group) => lootCategoryForGroup(file, group) === category);
+      const note = blocked
+        ? `Nhóm đang hiển thị nhưng chưa hỗ trợ chỉnh sửa an toàn. ${lootEditReason(blocked)}`
         : 'Chưa tìm thấy nhóm cấu hình đang hoạt động trong mục này.';
       document.getElementById('loot-group-note').textContent = note;
     }
@@ -890,7 +906,12 @@
         activeLootRow = index;
         target.querySelectorAll('.loot-row').forEach((entry) => entry.classList.toggle('is-selected', entry === card));
         const activeType = Number(card.dataset.type);
-        picker.classList.toggle('is-hidden', displayOnly || activeType !== 7);
+        const catalogType = activeType === 7 ? 'item' : activeType === 8 ? 'hero' : '';
+        picker.classList.toggle('is-hidden', displayOnly || !catalogType);
+        if (catalogType) {
+          document.getElementById('loot-item-search').value = '';
+          loadLootCatalog(catalogType, '');
+        }
       });
       target.append(card);
     }
@@ -901,34 +922,67 @@
     else picker.classList.add('is-hidden');
   }
 
-  async function loadLootItemCatalog(query) {
+  async function loadLootCatalog(type, query) {
     const matches = document.getElementById('loot-item-matches');
-    const normalized = query.trim();
+    const search = document.getElementById('loot-item-search');
+    const label = document.getElementById('loot-catalog-label');
+    const normalized = query.trim().toLocaleLowerCase();
+    const isHero = type === 'hero';
+    label.textContent = isHero ? 'Chọn tướng cho dòng đang chọn' : 'Chọn vật phẩm cho dòng đang chọn';
+    search.placeholder = isHero ? 'Lọc theo tên tướng hoặc ID' : 'Lọc theo tên vật phẩm hoặc ID';
+    matches.setAttribute('aria-label', isHero ? 'Danh sách tướng' : 'Danh sách vật phẩm');
     matches.replaceChildren();
-    if (!normalized || (normalized.length === 1 && !/^\d$/.test(normalized))) return;
     try {
-      const result = await api(`/gm/api/item-catalog?q=${encodeURIComponent(normalized)}`);
-      if (document.getElementById('loot-item-search').value.trim() !== normalized) return;
-      for (const item of result.items || []) {
+      let entries = isHero ? lootHeroCatalog : lootItemCatalog;
+      if (!entries) {
+        const result = isHero
+          ? await api('/gm/api/hero-equipment')
+          : await api('/gm/api/item-catalog?q=');
+        entries = isHero ? (result.heroes || []) : (result.items || []);
+        if (isHero) lootHeroCatalog = entries;
+        else lootItemCatalog = entries;
+      }
+      if (search.value.trim().toLocaleLowerCase() !== normalized) return;
+      const idKey = isHero ? 'id' : 'item_id';
+      const filtered = entries.filter((entry) => !normalized ||
+        String(entry[idKey]).includes(normalized) || entry.name.toLocaleLowerCase().includes(normalized));
+      for (const entry of filtered) {
+        const id = Number(entry[idKey]);
         const option = document.createElement('button');
-        option.type = 'button'; option.className = 'gift-item-match'; option.setAttribute('role', 'option');
-        option.textContent = `#${item.item_id} · ${item.name}`;
+        option.type = 'button';
+        option.className = 'loot-catalog-card';
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-label', `${entry.name}, ID ${id}`);
+        const icon = document.createElement('span');
+        icon.className = `loot-catalog-icon${isHero ? ' is-hero' : ''}`;
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = isHero ? '⚔' : '✦';
+        const name = document.createElement('span');
+        name.className = 'loot-catalog-name';
+        name.textContent = entry.name;
+        const itemId = document.createElement('small');
+        itemId.textContent = `#${id}`;
+        option.append(icon, name, itemId);
         option.addEventListener('click', () => {
           const card = document.querySelector(`.loot-row[data-index="${activeLootRow}"]`);
           const input = card?.querySelector('[data-field="x"]');
-          if (!input || Number(card.dataset.type) !== 7) {
-            showToast('Chọn một dòng vật phẩm trước.', true);
+          const expectedType = isHero ? 8 : 7;
+          if (!input || Number(card.dataset.type) !== expectedType) {
+            showToast(isHero ? 'Chọn một dòng tướng trước.' : 'Chọn một dòng vật phẩm trước.', true);
             return;
           }
-          input.value = String(item.item_id);
+          input.value = String(id);
           const title = card.querySelector('strong');
-          if (title) title.textContent = `${Number(activeLootRow) + 1}. ${item.name}`;
-          matches.replaceChildren();
+          if (title) title.textContent = `${Number(activeLootRow) + 1}. ${entry.name}`;
+          card.dataset.selectedCatalogName = entry.name;
+          matches.querySelectorAll('.loot-catalog-card').forEach((tile) => tile.classList.toggle('is-picked', tile === option));
         });
         matches.append(option);
       }
-      if (!result.items?.length) {
-        const note = document.createElement('p'); note.className = 'muted'; note.textContent = 'Không tìm thấy vật phẩm.';
+      if (!filtered.length) {
+        const note = document.createElement('p');
+        note.className = 'muted loot-catalog-empty';
+        note.textContent = isHero ? 'Không tìm thấy tướng.' : 'Không tìm thấy vật phẩm.';
         matches.append(note);
       }
     } catch (error) {
@@ -1195,7 +1249,9 @@
   document.getElementById('loot-item-search').addEventListener('input', (event) => {
     clearTimeout(lootItemSearchTimer);
     const query = event.currentTarget.value;
-    lootItemSearchTimer = setTimeout(() => loadLootItemCatalog(query), 180);
+    const activeCard = document.querySelector(`.loot-row[data-index="${activeLootRow}"]`);
+    const type = Number(activeCard?.dataset.type) === 8 ? 'hero' : 'item';
+    lootItemSearchTimer = setTimeout(() => loadLootCatalog(type, query), 120);
   });
   document.getElementById('loot-save-form').addEventListener('submit', (event) => {
     event.preventDefault();
