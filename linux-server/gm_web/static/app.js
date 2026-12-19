@@ -840,6 +840,11 @@
       34: 'Nhóm thưởng phụ', 43: 'Điểm vòng quay'})[type] || `Loại phần thưởng ${type}`;
   }
 
+  function lootRowGlyph(type) {
+    return ({1: '🪙', 2: '🍖', 3: '🤝', 4: '💎', 5: '⬆', 6: '✨',
+      7: '✦', 8: '⚔', 9: '📜', 34: '🎁', 43: '🎡'})[type] || '◆';
+  }
+
   function renderLootRows() {
     const target = document.getElementById('loot-rows');
     const note = document.getElementById('loot-group-note');
@@ -869,16 +874,28 @@
       card.dataset.originalIcon = row.icon === null ? '' : String(row.icon);
       card.dataset.originalDesc = row.desc || '';
 
+      const heading = document.createElement('div');
+      heading.className = 'loot-row-heading';
+      const icon = document.createElement('span');
+      icon.className = `loot-entry-icon is-type-${row.type}`;
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = lootRowGlyph(row.type);
+      heading.append(icon);
+
       const title = document.createElement('strong');
+      title.className = 'loot-entry-title';
       title.textContent = `${index + 1}. ${row.reward_name || `${lootTypeName(row.type)} · #${row.x}`}`;
-      card.append(title);
+      heading.append(title);
       const typeNote = document.createElement('small');
+      typeNote.className = 'loot-entry-type';
       typeNote.textContent = `${lootTypeName(row.type)} · loại ${row.type}${row.y === null ? '' : ` · y ${row.y}`}`;
-      card.append(typeNote);
+      heading.append(typeNote);
+      card.append(heading);
 
       const addField = (label, name, value, options = {}) => {
         const wrap = document.createElement('label');
         wrap.className = `loot-field${options.full ? ' loot-description-field' : ''}`;
+        if (name === 'rate') wrap.classList.add('loot-rate-field');
         wrap.textContent = label;
         const input = document.createElement('input');
         input.type = options.text ? 'text' : 'number';
