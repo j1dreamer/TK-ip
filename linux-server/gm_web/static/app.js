@@ -681,9 +681,76 @@
     }
   }
 
+  const lootCategoryOptions = {
+    drop: [
+      {id: 'friend', label: 'Rương tình bạn'},
+      {id: 'gold', label: 'Rương vàng'},
+      {id: 'diamond', label: 'Rương kim cương'},
+      {id: 'other', label: 'Rương khác'},
+    ],
+    turntableitem: [
+      {id: 'bronze', label: 'Vòng quay đồng'},
+      {id: 'silver', label: 'Vòng quay bạc'},
+      {id: 'activity', label: 'Vòng quay sự kiện'},
+      {id: 'mixed', label: 'Vòng quay nhiều loại'},
+      {id: 'other', label: 'Vòng quay khác'},
+    ],
+  };
+
+  function lootCategoryForGroup(file, group) {
+    if (group.category) return String(group.category);
+    const id = Number(group.id);
+    const label = String(group.label || '').toLowerCase();
+    if (file === 'drop') {
+      if ([10, 17, 20].includes(id) || /friend|友情|友情抽/.test(label)) return 'friend';
+      if ([11, 18, 21].includes(id) || /gold|金币/.test(label)) return 'gold';
+      if ((id >= 12 && id <= 32) || /diamond|钻石/.test(label)) return 'diamond';
+      return 'other';
+    }
+    if (id >= 1 && id <= 9) return 'bronze';
+    if (id >= 10 && id <= 18) return 'silver';
+    if (id >= 19 && id <= 23) return 'activity';
+    const tableIds = (group.table_ids || []).map(Number);
+    if (tableIds.length === 1) return ({0: 'bronze', 1: 'silver', 4: 'activity'})[tableIds[0]] || 'other';
+    if (tableIds.length > 1) return 'mixed';
+    return 'other';
+  }
+
+  function lootCategoryLabel(file, category) {
+    return (lootCategoryOptions[file] || []).find((item) => item.id === category)?.label || 'Nhóm khác';
+  }
+
+  function lootGroupTitle(file, group) {
+    const category = lootCategoryForGroup(file, group);
+    if (file === 'drop') return `${lootCategoryLabel(file, category)} · nhóm ${group.id}`;
+    const role = ({display: 'Nội dung hiển thị', pool: 'Nhóm tỉ lệ', reward: 'Phần thưởng'})[group.role] || 'Nhóm thưởng';
+    const tableNames = (group.table_ids || []).map((id) => {
+      const wheelName = ({0: 'đồng', 1: 'bạc', 4: 'sự kiện'})[Number(id)] || 'khác';
+      return `${wheelName} ${id}`;
+    });
+    const linkedTable = tableNames.length ? ` · vòng ${tableNames.join(', ')}` : '';
+    return `${lootCategoryLabel(file, category)} · ${role}${linkedTable} · nhóm ${group.id}`;
+  }
+
   function lootGroupsForFile(file) {
     if (!lootConfig) return [];
     return file === 'drop' ? (lootConfig.chest_groups || []) : (lootConfig.wheel_groups || []);
+  }
+
+  function renderLootCategoryOptions(preferredCategory = '') {
+    const file = document.getElementById('loot-file').value;
+    const select = document.getElementById('loot-category');
+    const label = document.getElementById('loot-category-label');
+    label.textContent = file === 'drop' ? 'Loại rương' : 'Loại vòng quay';
+    const groups = lootGroupsForFile(file);
+    const present = new Set(groups.map((group) => lootCategoryForGroup(file, group)));
+    const definitions = lootCategoryOptions[file] || [];
+    const choices = definitions.filter((choice) => choice.id !== 'other' || present.has('other'))
+      .filter((choice) => !['activity', 'mixed'].includes(choice.id) || present.has(choice.id));
+    select.replaceChildren(...choices.map((choice) => new Option(choice.label, choice.id)));
+    const preferred = choices.find((choice) => choice.id === preferredCategory);
+    const chosen = preferred || choices.find((choice) => present.has(choice.id)) || choices[0];
+    select.value = chosen ? chosen.id : '';
   }
 
   async function loadLootIndex() {
@@ -692,6 +759,7 @@
     try {
       lootConfig = await api('/gm/api/loot-config');
       lootLoaded = true;
+      renderLootCategoryOptions();
       renderLootGroupOptions();
       status.textContent = `${lootConfig.game_core_active ? 'Game core đang chạy.' : 'Game core hiện không chạy.'} Thay đổi cấu hình cần restart để áp dụng.`;
     } catch (error) {
@@ -704,20 +772,28 @@
   function renderLootGroupOptions(preferredId = '') {
     const file = document.getElementById('loot-file').value;
     const select = document.getElementById('loot-group');
-    const groups = lootGroupsForFile(file);
-    select.replaceChildren(new Option(groups.length ? 'Chọn nhóm thưởng' : 'Không có nhóm đang hoạt động', ''));
+    const category = document.getElementById('loot-category').value;
+    const allGroups = lootGroupsForFile(file);
+    const groups = allGroups.filter((group) => lootCategoryForGroup(file, group) === category);
+    select.replaceChildren(new Option(groups.length ? 'Chọn nhóm phần thưởng' : 'Chưa có nhóm trong mục này', ''));
     for (const group of groups) {
       const suffix = ` · ${group.row_count} dòng · tổng tỉ lệ ${group.rate_total}`;
-      select.add(new Option(`${group.label}${suffix}`, String(group.id)));
+      const disabled = group.editable === false;
+      const option = new Option(`${lootGroupTitle(file, group)}${suffix}${disabled ? ' · chưa hỗ trợ chỉnh sửa' : ''}`, String(group.id));
+      option.disabled = disabled;
+      select.add(option);
     }
-    const preferred = groups.find((group) => String(group.id) === String(preferredId));
-    const chosen = preferred || groups[0];
+    const preferred = groups.find((group) => String(group.id) === String(preferredId) && group.editable !== false);
+    const chosen = preferred || groups.find((group) => group.editable !== false);
     select.value = chosen ? String(chosen.id) : '';
     if (chosen) loadLootGroup(chosen.id);
     else {
       lootGroupData = null;
       document.getElementById('loot-rows').replaceChildren();
-      document.getElementById('loot-group-note').textContent = 'Không tìm thấy nhóm cấu hình đang hoạt động.';
+      const note = allGroups.some((group) => lootCategoryForGroup(file, group) === category)
+        ? 'Nhóm đang hiển thị nhưng chưa hỗ trợ chỉnh sửa an toàn.'
+        : 'Chưa tìm thấy nhóm cấu hình đang hoạt động trong mục này.';
+      document.getElementById('loot-group-note').textContent = note;
     }
   }
 
@@ -743,9 +819,9 @@
   }
 
   function lootTypeName(type) {
-    return ({1: 'Vàng', 2: 'Thức ăn', 3: 'Điểm bạn bè', 4: 'Kim cương',
-      5: 'Cấp', 6: 'EXP', 7: 'Vật phẩm', 8: 'Tướng', 9: 'Nhiệm vụ',
-      34: 'Nhóm thưởng lồng', 43: 'Điểm vòng quay'})[type] || `Loại ${type}`;
+    return ({1: 'Vàng', 2: 'Thức ăn', 3: 'Điểm tình bạn', 4: 'Kim cương',
+      5: 'Cấp độ', 6: 'Kinh nghiệm', 7: 'Vật phẩm', 8: 'Tướng', 9: 'Nhiệm vụ',
+      34: 'Nhóm thưởng phụ', 43: 'Điểm vòng quay'})[type] || `Loại phần thưởng ${type}`;
   }
 
   function renderLootRows() {
@@ -759,9 +835,12 @@
       return;
     }
     const displayOnly = lootGroupData.role === 'display';
+    const file = lootGroupData.file || document.getElementById('loot-file').value;
+    const groupMeta = lootGroupsForFile(file).find((group) => Number(group.id) === Number(lootGroupData.id)) || lootGroupData;
+    const title = lootGroupTitle(file, {...groupMeta, ...lootGroupData});
     note.textContent = displayOnly
-      ? `${lootGroupData.label} · chỉnh biểu tượng và mô tả trên vòng; các nhóm thưởng và rate giữ nguyên.`
-      : `${lootGroupData.label} · ${lootGroupData.rows.length} dòng · tổng rate phải giữ ở ${lootGroupData.rate_total}.`;
+      ? `${title} · sửa biểu tượng và mô tả; tỉ lệ và phần thưởng giữ nguyên.`
+      : `${title} · ${lootGroupData.rows.length} dòng · tổng tỉ lệ phải giữ ở ${lootGroupData.rate_total}.`;
     for (const row of lootGroupData.rows) {
       const index = lootGroupData.rows.indexOf(row);
       const card = document.createElement('div');
@@ -797,7 +876,7 @@
         return input;
       };
 
-      addField('Rate', 'rate', row.rate, {disabled: displayOnly});
+      addField('Tỉ lệ', 'rate', row.rate, {disabled: displayOnly});
       const xLabel = row.type === 7 ? 'Vật phẩm ID' : row.type === 8 ? 'Tướng ID' :
         row.type === 34 ? 'Nhóm ID' : row.type === 4 ? 'Số kim cương' :
           row.type === 1 ? 'Số vàng' : 'Giá trị x';
@@ -1105,7 +1184,11 @@
   });
   document.getElementById('worldboss-apply').addEventListener('click', () => submitWorldboss('restart'));
 
-  document.getElementById('loot-file').addEventListener('change', () => renderLootGroupOptions());
+  document.getElementById('loot-file').addEventListener('change', () => {
+    renderLootCategoryOptions();
+    renderLootGroupOptions();
+  });
+  document.getElementById('loot-category').addEventListener('change', () => renderLootGroupOptions());
   document.getElementById('loot-group').addEventListener('change', (event) => {
     if (event.currentTarget.value) loadLootGroup(event.currentTarget.value);
   });
