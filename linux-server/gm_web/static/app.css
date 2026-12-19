@@ -213,7 +213,15 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .loot-group-note { margin: 0; padding: 0 16px 14px; font-size: 10px; }
 .loot-item-picker { display: grid; gap: 8px; padding: 0 16px 16px; }
 .loot-item-picker input { height: 37px; padding: 0 9px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
-.loot-item-picker .gift-item-matches { max-height: 190px; overflow: auto; }
+.loot-catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; max-height: 330px; overflow: auto; padding: 2px; }
+.loot-catalog-card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 7px; min-height: 42px; padding: 5px 7px; color: var(--paper); text-align: left; background: #101b29; border: 1px solid var(--line-soft); border-radius: 5px; cursor: pointer; }
+.loot-catalog-card:hover, .loot-catalog-card:focus-visible { border-color: var(--brass); outline: none; }
+.loot-catalog-card.is-picked { border-color: var(--brass-bright); background: #26251e; }
+.loot-catalog-icon { display: grid; width: 28px; height: 28px; place-items: center; color: #17212b; font-size: 17px; background: linear-gradient(145deg, #e3bd75, #9c6d36); border: 1px solid rgba(255, 232, 178, .48); border-radius: 6px; }
+.loot-catalog-icon.is-hero { color: #f3e5c9; font-size: 16px; background: linear-gradient(145deg, #536f8c, #273e5a); border-color: #7892ad; }
+.loot-catalog-name { min-width: 0; overflow: hidden; color: #e0e7eb; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.loot-catalog-card small { color: var(--quiet); font-size: 9px; }
+.loot-catalog-empty { grid-column: 1 / -1; margin: 4px; font-size: 10px; }
 .loot-rows-panel { grid-column: 1 / -1; }
 .loot-rows { display: grid; gap: 8px; padding: 12px; }
 .loot-row { display: grid; grid-template-columns: minmax(150px, 1.4fr) repeat(3, minmax(75px, .7fr)); align-items: end; gap: 9px; padding: 10px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 4px; }
@@ -278,6 +286,7 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .event-schedule-fields { grid-template-columns: 1fr; }
   .event-reward-row { grid-template-columns: minmax(58px, .7fr) minmax(76px, 1.2fr) minmax(55px, .75fr); gap: 6px; padding: 7px; }
   .loot-select-fields { grid-template-columns: 1fr; }
+  .loot-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 300px; }
   .loot-row { grid-template-columns: repeat(3, minmax(58px, 1fr)); gap: 6px; padding: 7px; }
   .loot-row strong { grid-column: 1 / -1; }
   .results-list { max-height: 350px; }
