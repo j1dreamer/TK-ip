@@ -24,6 +24,7 @@ from xml.etree import ElementTree
 LOG = logging.getLogger("gm_web")
 SESSION_SECONDS = 8 * 60 * 60
 MAX_BODY = 16 * 1024
+MAX_LOOT_BODY = 256 * 1024
 MAX_SEARCH = 64
 PAGE_SIZE = 50
 GIFT_CODE_PATTERN = re.compile(r"[A-Z0-9][A-Z0-9_-]{3,31}")
@@ -32,7 +33,7 @@ MAX_REWARD_AMOUNT = 2_147_483_647
 MAX_SKILL_POINTS = 32_767
 MAX_ITEM_ID = 65_535
 WORLD_BOSS_SOCKET = "/run/tk-gm-worldboss-control.sock"
-MAX_WORLD_BOSS_RESPONSE = 64 * 1024
+MAX_WORLD_BOSS_RESPONSE = 256 * 1024
 MAIL_ATTACHMENT_SLOTS = 12
 MAIL_SENDER = "Truyen Ky"
 MAIL_TITLE = "Qua tang"
@@ -828,7 +829,9 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
 
         def _read_json(self):
             raw_length = self.headers.get("Content-Length", "0")
-            if not raw_length.isdigit() or int(raw_length) > MAX_BODY:
+            path = urlsplit(self.path).path
+            body_limit = MAX_LOOT_BODY if path == "/gm/api/loot-config" else MAX_BODY
+            if not raw_length.isdigit() or int(raw_length) > body_limit:
                 raise ValueError("Request body is too large")
             raw = self.rfile.read(int(raw_length))
             value = json.loads(raw.decode("utf-8"))
