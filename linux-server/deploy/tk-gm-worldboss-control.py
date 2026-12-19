@@ -33,6 +33,42 @@ MAX_STACK = 32_767
 MAX_ITEM_ID = 65_535
 MAX_POOL_ROWS = 512
 CHEST_GROUP_IDS = set(range(10, 33))
+CHEST_GROUP_CATEGORIES = {
+    **{group_id: "friend" for group_id in (10, 17, 20)},
+    **{group_id: "gold" for group_id in (11, 18, 21)},
+}
+LOOT_CATEGORY_LABELS = {
+    "friend": "Rương tình bạn",
+    "gold": "Rương vàng",
+    "diamond": "Rương kim cương",
+    "bronze": "Vòng quay đồng",
+    "silver": "Vòng quay bạc",
+    "activity": "Vòng quay hoạt động",
+    "mixed": "Nhiều loại vòng quay",
+    "other": "Vòng quay khác",
+}
+WHEEL_TABLE_CATEGORIES = {0: "bronze", 1: "silver", 4: "activity"}
+LEGACY_LABEL_TRANSLATIONS = (
+    ("卖钱专用", "Dùng để bán lấy vàng"),
+    ("随机抽到紫色装备", "Ngẫu nhiên nhận trang bị tím"),
+    ("随机抽到橙色装备卷轴", "Ngẫu nhiên nhận bản vẽ trang bị cam"),
+    ("随机抽到橙色装备残卷", "Ngẫu nhiên nhận mảnh bản vẽ trang bị cam"),
+    ("可顶替部分英雄魂石", "Có thể thay thế một phần mảnh tướng"),
+    ("英雄升级专用", "Dùng để tăng kinh nghiệm tướng"),
+    ("附魔专用", "Dùng để cường hoá"),
+    ("第3～n次", "từ lần 3"), ("第3-n次", "từ lần 3"),
+    ("前10次", "10 lần đầu"), ("前3次", "3 lần đầu"),
+    ("第2次", "lần 2"), ("第1次", "lần 1"),
+    ("10连抽", "rút 10 lần"), ("首次抽取", "lần rút đầu"),
+    ("免费", "miễn phí "), ("必掉英雄", "bảo đảm nhận tướng"),
+    ("必得道具", "bảo đảm nhận vật phẩm"), ("显示组", "nhóm hiển thị"),
+    ("普通抽", "rút thường"), ("抽", "rút"), ("青铜", "Đồng · "),
+    ("白银", "Bạc · "), ("黄金", "Vàng · "), ("友情", "Tình bạn · "),
+    ("金币", "Vàng · "), ("钻石", "Kim cương · "),
+    ("充值玩家", "Người chơi đã nạp · "),
+    ("非充值", "Người chơi chưa nạp · "), ("第", "lần "), ("次组", ""),
+    ("组", "nhóm"),
+)
 
 
 class RequestError(Exception):
@@ -316,11 +352,19 @@ def group_label(block: str, fallback: str) -> str:
         value = re.sub(r"^<!--|-->$", "", comment).strip()
         value = " ".join(value.split())
         if value:
-            return value[:120]
+            return translate_legacy_label(value)[:120]
     return fallback
 
 
-def group_rows(block: str) -> list[dict]:
+def translate_legacy_label(value: str) -> str:
+    translated = value
+    for source, target in LEGACY_LABEL_TRANSLATIONS:
+        translated = translated.replace(source, target)
+    return " ".join(translated.split())
+
+
+def indexed_group_rows(block: str) -> tuple[list[dict], str | None]:
+    """Read rows for indexing without applying the editor's safe row limit."""
     comments = comment_ranges(block)
     rows = []
     for match in re.finditer(r"<drop\b[^>]*>", block):
@@ -334,12 +378,47 @@ def group_rows(block: str) -> list[dict]:
             rows.append({"rate": int(rate), "type": int(kind), "x": int(value),
                          "y": int(attr(tag, "y")) if attr(tag, "y") is not None else None,
                          "icon": int(attr(tag, "icon")) if attr(tag, "icon") is not None else None,
-                         "desc": attr(tag, "desc")})
+                         "desc": translate_legacy_label(attr(tag, "desc") or "") or None})
         except ValueError as exc:
-            raise RequestError("A drop row contains a non-numeric value") from exc
-    if not rows or len(rows) > MAX_POOL_ROWS:
-        raise RequestError("Drop group has no rows or too many rows to edit safely")
+            return rows, "A drop row contains a non-numeric value"
+    if not rows:
+        return rows, "Drop group has no rows"
+    if len(rows) > MAX_POOL_ROWS:
+        return rows, "Group exceeds the safe editor row limit"
+    return rows, None
+
+
+def safe_indexed_group_rows(block: str) -> tuple[list[dict], str | None]:
+    try:
+        return indexed_group_rows(block)
+    except RequestError as exc:
+        return [], str(exc)
+
+
+def group_rows(block: str) -> list[dict]:
+    rows, issue = indexed_group_rows(block)
+    if issue == "Drop group has no rows":
+        raise RequestError(issue)
+    if issue == "Group exceeds the safe editor row limit":
+        raise RequestError("Drop group has too many rows to edit safely")
+    if issue:
+        raise RequestError(issue)
     return rows
+
+
+def group_row_count(block: str) -> int:
+    comments = comment_ranges(block)
+    return sum(1 for match in re.finditer(r"<drop\b[^>]*>", block)
+               if not is_commented(match.start(), comments))
+
+
+def wheel_category(table_ids: list[int] | set[int]) -> str:
+    categories = {WHEEL_TABLE_CATEGORIES.get(table_id, "other") for table_id in table_ids}
+    if not categories:
+        return "other"
+    if len(categories) == 1:
+        return next(iter(categories))
+    return "mixed"
 
 
 def turntable_references(turntable_text: str) -> tuple[dict[int, dict], set[int], set[int]]:
@@ -390,11 +469,23 @@ def loot_index() -> dict:
                 if (attr(match.group(0).split(">", 1)[0] + ">", "id") or "").isdigit()}
     for group_id in sorted(CHEST_GROUP_IDS & drop_ids):
         block = group_match(drop_text, group_id).group(0)
-        rows = group_rows(block)
-        chest_groups.append({"file": "drop", "id": group_id,
-                             "label": group_label(block, f"Nhóm rương {group_id}"),
-                             "row_count": len(rows), "rate_total": sum(row["rate"] for row in rows),
-                             "role": "chest", "editable": True})
+        rows, issue = safe_indexed_group_rows(block)
+        category = CHEST_GROUP_CATEGORIES.get(group_id, "diamond")
+        category_label = LOOT_CATEGORY_LABELS[category]
+        comment = group_label(block, "")
+        label = f"{category_label} · nhóm {group_id}"
+        if comment:
+            label += f" · {comment}"
+        row_count = group_row_count(block)
+        # One oversized or malformed chest group should not hide all the other
+        # groups. Keep it visible in the index, but never offer unsafe edits.
+        rate_total = sum(row["rate"] for row in rows)
+        chest_groups.append({"file": "drop", "id": group_id, "label": label[:180],
+                             "row_count": row_count, "rate_total": rate_total,
+                             "role": "chest", "category": category,
+                             "category_label": category_label,
+                             "editable": issue is None,
+                             "edit_reason": issue or ""})
 
     tables, display_ids, pool_ids = turntable_references(turntable_text)
     wheel_ids = {int(attr(match.group(0).split(">", 1)[0] + ">", "id"))
@@ -404,63 +495,81 @@ def loot_index() -> dict:
         raise RequestError("Turntable config points to a missing reward group")
 
     display_labels: dict[int, str] = {}
-    display_context: dict[int, list[int]] = {}
+    group_context: dict[int, set[int]] = {}
     for table_id, table in tables.items():
         display = table["display_group"]
         display_block = group_match(wheel_text, display).group(0)
         group_name = group_label(display_block, f"Nhóm hiển thị {display}")
+        category = WHEEL_TABLE_CATEGORIES.get(table_id, "other")
+        category_label = LOOT_CATEGORY_LABELS[category]
         table["label"] = group_name
-        display_context.setdefault(display, []).append(table_id)
-        for row in group_rows(display_block):
+        table["category"] = category
+        table["category_label"] = category_label
+        pending = [display, *table["pool_groups"]]
+        seen: set[int] = set()
+        while pending:
+            group_id = pending.pop()
+            if group_id in seen:
+                continue
+            seen.add(group_id)
+            group_context.setdefault(group_id, set()).add(table_id)
+            try:
+                nested_block = group_match(wheel_text, group_id).group(0)
+                nested_rows, _issue = indexed_group_rows(nested_block)
+            except RequestError:
+                # Do not make one malformed reward group take down the index.
+                continue
+            for row in nested_rows:
+                if row["type"] == 34 and row["x"] in wheel_ids and row["x"] not in seen:
+                    pending.append(row["x"])
+
+        display_rows, _display_issue = safe_indexed_group_rows(display_block)
+        for row in display_rows:
             if row["type"] == 34 and row["x"] in wheel_ids and row.get("desc"):
                 display_labels.setdefault(row["x"], row["desc"][:120])
 
-    reachable = set(display_ids | pool_ids)
-    pending = list(reachable)
-    while pending:
-        group_id = pending.pop()
-        for row in group_rows(group_match(wheel_text, group_id).group(0)):
-            if row["type"] == 34 and row["x"] in wheel_ids and row["x"] not in reachable:
-                reachable.add(row["x"])
-                pending.append(row["x"])
+    reachable = set(group_context)
 
     wheel_groups = []
     for group_id in sorted(reachable):
         block = group_match(wheel_text, group_id).group(0)
-        rows = group_rows(block)
+        rows, issue = safe_indexed_group_rows(block)
+        row_count = group_row_count(block)
+        table_ids = sorted(group_context.get(group_id, set()))
+        category = wheel_category(table_ids)
+        category_label = LOOT_CATEGORY_LABELS[category]
         if group_id in display_ids:
             role = "display"
-            table_ids = display_context.get(group_id, [])
-            title = f"Hiển thị vòng {','.join(map(str, table_ids))} · nhóm {group_id}"
+            title = f"{category_label} · hiển thị nhóm {group_id}"
             windows = [tables[table_id]["time_window"] for table_id in table_ids
                        if tables[table_id]["time_window"]]
             if windows:
                 title += f" · lịch {windows[0]}"
         elif group_id in pool_ids:
             role = "pool"
-            table_ids = sorted(table_id for table_id, table in tables.items()
-                               if group_id in table["pool_groups"])
-            title = f"Vòng {','.join(map(str, table_ids))} · nhóm tỉ lệ {group_id}"
+            title = f"{category_label} · nhóm xác suất {group_id}"
             windows = [tables[table_id]["time_window"] for table_id in table_ids
                        if tables[table_id]["time_window"]]
             if windows:
                 title += f" · lịch {windows[0]}"
         else:
             role = "reward"
-            table_ids = []
-            title = f"Vật phẩm vòng quay · nhóm {group_id}"
+            title = f"{category_label} · phần thưởng nhóm {group_id}"
             if group_id in display_labels:
                 title += f" · {display_labels[group_id]}"
         comment = group_label(block, "")
         if comment and role != "reward":
             title += f" · {comment}"
         wheel_groups.append({"file": "turntableitem", "id": group_id,
-                             "label": title[:180], "row_count": len(rows),
+                             "label": title[:180], "row_count": row_count,
                              "rate_total": sum(row["rate"] for row in rows),
-                             "role": role, "editable": True, "table_ids": table_ids})
+                             "role": role, "editable": issue is None,
+                             "edit_reason": issue or "", "table_ids": table_ids,
+                             "category": category, "category_label": category_label})
 
-    wheel_tables = [{"id": table_id,
-                     "label": f"Vòng {table_id} · {table['label']}" +
+    wheel_tables = [{"id": table_id, "category": table["category"],
+                     "category_label": table["category_label"],
+                     "label": f"{table['category_label']} · vòng {table_id} · {table['label']}" +
                      (f" · lịch {table['time_window']}" if table["time_window"] else "")}
                     for table_id, table in sorted(tables.items())]
     return {"ok": True, "chest_groups": chest_groups,
