@@ -223,11 +223,17 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .loot-catalog-card small { color: var(--quiet); font-size: 9px; }
 .loot-catalog-empty { grid-column: 1 / -1; margin: 4px; font-size: 10px; }
 .loot-rows-panel { grid-column: 1 / -1; }
-.loot-rows { display: grid; gap: 8px; padding: 12px; }
-.loot-row { display: grid; grid-template-columns: minmax(150px, 1.4fr) repeat(3, minmax(75px, .7fr)); align-items: end; gap: 9px; padding: 10px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 4px; }
+.loot-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); align-content: start; gap: 7px; max-height: min(68vh, 720px); overflow: auto; padding: 12px; }
+.loot-row { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: end; gap: 7px; min-height: 126px; padding: 8px; padding-top: 10px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 6px; }
 .loot-row.is-selected { border-color: var(--brass); box-shadow: 0 0 0 1px rgba(198, 155, 77, .16); }
-.loot-row strong { align-self: center; color: var(--brass-bright); font-size: 11px; overflow-wrap: anywhere; }
-.loot-row small { color: var(--quiet); font-size: 9px; }
+.loot-row-heading { display: grid; grid-column: 1 / -1; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 4px 6px; min-width: 0; padding-right: 52px; }
+.loot-entry-icon { display: grid; grid-row: 1 / span 2; width: 28px; height: 28px; place-items: center; color: #f3e5c9; font-size: 16px; background: linear-gradient(145deg, #536f8c, #273e5a); border: 1px solid #7892ad; border-radius: 6px; }
+.loot-entry-icon.is-type-4 { color: #f2ddff; background: linear-gradient(145deg, #a76ad5, #56317b); border-color: #c696e8; }
+.loot-entry-icon.is-type-7 { color: #ffe4a4; background: linear-gradient(145deg, #c18c39, #76501f); border-color: #dfb566; }
+.loot-entry-title { align-self: end; min-width: 0; overflow: hidden; color: var(--brass-bright); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.loot-entry-type { grid-column: 2; min-width: 0; overflow: hidden; color: var(--quiet); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.loot-row .loot-rate-field { position: absolute; top: 6px; right: 6px; width: 46px; gap: 2px; color: #c9bca0; font-size: 8px; text-align: right; }
+.loot-row .loot-rate-field input { height: 23px; padding: 0 3px; color: #f2d99f; font-size: 10px; text-align: right; }
 .loot-field { display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: 9px; }
 .loot-row input { height: 33px; font-size: 11px; }
 .loot-row input:disabled { opacity: .65; }
@@ -287,8 +293,10 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .event-reward-row { grid-template-columns: minmax(58px, .7fr) minmax(76px, 1.2fr) minmax(55px, .75fr); gap: 6px; padding: 7px; }
   .loot-select-fields { grid-template-columns: 1fr; }
   .loot-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 300px; }
-  .loot-row { grid-template-columns: repeat(3, minmax(58px, 1fr)); gap: 6px; padding: 7px; }
-  .loot-row strong { grid-column: 1 / -1; }
+  .loot-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+  .loot-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 7px; padding-top: 9px; }
+  .loot-row-heading { padding-right: 47px; }
+  .loot-row .loot-rate-field { width: 43px; }
   .results-list { max-height: 350px; }
   .profile-panel { min-height: 280px; }
   .empty-profile { min-height: 280px; }
