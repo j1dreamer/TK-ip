@@ -161,7 +161,7 @@ def _validate_rewards(raw, item_ids):
                     or not 1 <= amount <= MAX_SKILL_POINTS):
                 raise ValueError("Skill points must be from 1 to 32767")
             rewards.append({"type": kind, "amount": amount})
-        elif kind in ("diamonds", "player_exp"):
+        elif kind in ("diamonds", "mail_diamonds", "player_exp", "vip_exp"):
             amount = entry.get("amount")
             if (isinstance(amount, bool) or not isinstance(amount, int)
                     or not 1 <= amount <= MAX_REWARD_AMOUNT):
@@ -173,7 +173,7 @@ def _validate_rewards(raw, item_ids):
                              if reward["type"] == "skill_points")
     if total_skill_points > MAX_SKILL_POINTS:
         raise ValueError("Total skill points must not exceed 32767")
-    for kind in ("diamonds", "player_exp"):
+    for kind in ("diamonds", "mail_diamonds", "player_exp", "vip_exp"):
         if sum(reward["amount"] for reward in rewards if reward["type"] == kind) > MAX_REWARD_AMOUNT:
             raise ValueError(f"Total {kind} reward exceeds the game field limit")
     return rewards
@@ -182,6 +182,8 @@ def _validate_rewards(raw, item_ids):
 def _mail_attachment_pairs(rewards: list[dict]) -> list[tuple[int, int]]:
     pairs = [(7, int(reward["quantity"]) * 65_536 + int(reward["item_id"]))
              for reward in rewards if reward["type"] == "item"]
+    pairs.extend((51, int(reward["amount"])) for reward in rewards if reward["type"] == "vip_exp")
+    pairs.extend((4, int(reward["amount"])) for reward in rewards if reward["type"] == "mail_diamonds")
     pairs.extend([(0, 0)] * (MAIL_ATTACHMENT_SLOTS - len(pairs)))
     return pairs
 
@@ -193,6 +195,10 @@ def _gift_mail_body(rewards: list[dict], item_names: dict[int, str], code_id: in
             item_id = reward["item_id"]
             item_name = item_names.get(item_id, f"Vat pham #{item_id}")
             attached.append(f"{item_name} × {reward['quantity']}")
+        elif reward["type"] == "vip_exp":
+            attached.append(f"Kim cuong tang VIP × {reward['amount']}")
+        elif reward["type"] == "mail_diamonds":
+            attached.append(f"Kim cuong × {reward['amount']}")
     credited = []
     labels = {
         "diamonds": "Kim cương",

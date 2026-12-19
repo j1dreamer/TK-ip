@@ -137,12 +137,12 @@
           <label for="gift-reward-type">Loại phần thưởng</label>
           <select id="gift-reward-type">
             <option value="item">Vật phẩm</option>
-            <option value="diamonds">Kim cương</option>
+            <option value="mail_diamonds">Kim cương qua thư</option>
             <option value="player_exp">Kinh nghiệm người chơi</option>
             <option value="skill_points">Điểm kỹ năng</option>
-            <option value="vip_exp" disabled>Kinh nghiệm VIP — chưa khả dụng</option>
+            <option value="vip_exp">Kim cương tăng VIP</option>
           </select>
-          <small>Kinh nghiệm VIP đang khóa: nguồn hiện chưa xác nhận trường dữ liệu của game, nên không gán nhầm vật phẩm.</small>
+          <small>Kim cương tăng VIP được gửi qua thư trong game bằng mã thưởng 51; người chơi cần nhận thư.</small>
           <div id="gift-item-picker">
             <label for="gift-item-search">Tìm vật phẩm theo tên hoặc ID</label>
             <input id="gift-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên hoặc ID vật phẩm">
@@ -152,7 +152,7 @@
           <input id="gift-reward-amount" type="number" min="1" max="32767" value="1" step="1" required>
           <button id="gift-add-reward" class="button button-quiet" type="button">Thêm phần thưởng</button>
           <div id="gift-reward-list" class="gift-reward-list" aria-live="polite"></div>
-          <small>Tối đa 12 phần thưởng trong mỗi mã. Kim cương dùng MALLPOINT, kinh nghiệm dùng EXP, điểm kỹ năng dùng SKILLPOINT (tối đa 32.767).</small>
+          <small>Tối đa 12 phần thưởng trong mỗi mã. Kim cương gửi qua thư; EXP và điểm kỹ năng cộng trực tiếp (tối đa 32.767 điểm kỹ năng).</small>
           <label for="gift-code-count">Số mã cần tạo</label>
           <input id="gift-code-count" name="count" type="number" min="1" max="100" value="1" step="1" required>
           <label for="gift-max-claims">Lượt dùng tối đa mỗi mã</label>

@@ -415,6 +415,8 @@
         const rewardText = (code.rewards || []).map((reward) => {
           if (reward.type === 'item') return `${reward.name || `#${reward.item_id}`} × ${reward.quantity}`;
           if (reward.type === 'diamonds') return `Kim cương × ${reward.amount}`;
+          if (reward.type === 'mail_diamonds') return `Kim cương qua thư × ${reward.amount}`;
+          if (reward.type === 'vip_exp') return `Kim cương tăng VIP × ${reward.amount}`;
           if (reward.type === 'player_exp') return `Kinh nghiệm × ${reward.amount}`;
           if (reward.type === 'skill_points') return `Điểm kỹ năng × ${reward.amount}`;
           return 'Phần thưởng không xác định';
@@ -493,7 +495,7 @@
       const label = document.createElement('span');
       label.textContent = reward.type === 'item'
         ? `#${reward.item_id} · ${reward.name} × ${reward.quantity}`
-        : `${({ diamonds: 'Kim cương', player_exp: 'Kinh nghiệm người chơi', skill_points: 'Điểm kỹ năng' })[reward.type] || 'Phần thưởng'} × ${reward.amount}`;
+        : `${({ diamonds: 'Kim cương', mail_diamonds: 'Kim cương qua thư', vip_exp: 'Kim cương tăng VIP', player_exp: 'Kinh nghiệm người chơi', skill_points: 'Điểm kỹ năng' })[reward.type] || 'Phần thưởng'} × ${reward.amount}`;
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'button button-quiet';
@@ -827,7 +829,7 @@
       }
     } else {
       const type = giftType.value;
-      if (!['diamonds', 'player_exp', 'skill_points'].includes(type)) {
+      if (!['diamonds', 'mail_diamonds', 'vip_exp', 'player_exp', 'skill_points'].includes(type)) {
         showToast('Loại phần thưởng này chưa khả dụng.', true);
         return;
       }

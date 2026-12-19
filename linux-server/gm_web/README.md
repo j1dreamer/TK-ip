@@ -22,8 +22,8 @@ unsafe SQL construction.
   update the existing rank and kill reward rows with catalog-verified items.
   Saving creates a timestamped backup; applying the edit restarts the Wine game
   core and disconnects players currently online.
-- VIP experience is shown as unavailable until its exact game database/mail
-  mapping is verified; it is not mapped to an item ID by guess.
+- New gift bundles send VIP diamonds as mail attachment type 51 and regular
+  diamonds as type 4. Existing diamond bundles retain their old behavior.
 
 The web app binds only to `127.0.0.1:8091`; Caddy serves it over HTTPS under
 `/gm`. It has no public MySQL port. The app uses a dedicated database account
@@ -110,9 +110,9 @@ mail views. The separate `migrations/001_reward_bundles.sql` and
 the updater has completed. The regular GM service account already has
 table-level access to the gift-code tables; no extra MySQL grant is needed.
 
-The source inspected so far does not establish a VIP EXP database column or a
-safe mail attachment type for it. The UI intentionally disables that reward
-until the mapping is verified against the actual game schema/procedure.
+Claiming the type 51 attachment was observed to increase VIP on the target
+server. Type 4 is present in the legacy recharge refund procedure, but should
+be tested on the target server. Both require the recipient to claim the mail.
 
 ### Baron schedules and rewards
 
