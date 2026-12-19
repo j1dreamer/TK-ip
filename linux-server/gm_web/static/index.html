@@ -214,18 +214,20 @@
         <div class="gift-intro">
           <p class="section-kicker">Kho thưởng máy chủ</p>
           <h2 id="loot-title">Rương và vòng quay may mắn</h2>
-          <p>Thay vật phẩm, số lượng và tỉ lệ trong các nhóm đang được game sử dụng. Các nhóm hiển thị của vòng quay cho phép sửa biểu tượng và mô tả.</p>
+          <p>Chọn loại rương hoặc vòng quay, rồi chọn nhóm phần thưởng cần chỉnh. Bạn có thể sửa vật phẩm, số lượng và tỉ lệ; nhóm hiển thị của vòng quay cho phép sửa biểu tượng và mô tả.</p>
           <p class="event-warning">Lưu cấu hình chưa áp dụng vào game cho đến khi khởi động lại game core. Restart sẽ ngắt người chơi đang online.</p>
         </div>
         <section class="panel loot-config-panel" aria-labelledby="loot-config-title">
           <div class="panel-heading"><div><p class="section-kicker">Cấu hình</p><h3 id="loot-config-title">Chọn nhóm thưởng</h3></div></div>
           <div class="loot-select-fields">
-            <label for="loot-file">Loại nội dung</label>
+            <label for="loot-file">Loại phần thưởng</label>
             <select id="loot-file">
-              <option value="drop">Rương / rút thường</option>
+              <option value="drop">Rương</option>
               <option value="turntableitem">Vòng quay may mắn</option>
             </select>
-            <label for="loot-group">Nhóm thưởng</label>
+            <label id="loot-category-label" for="loot-category">Loại rương</label>
+            <select id="loot-category"><option value="">Đang tải…</option></select>
+            <label for="loot-group">Nhóm phần thưởng</label>
             <select id="loot-group"><option value="">Đang tải…</option></select>
           </div>
           <p id="loot-group-note" class="muted loot-group-note" role="status">Đang tải danh sách nhóm thưởng…</p>
