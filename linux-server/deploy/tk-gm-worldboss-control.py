@@ -369,7 +369,8 @@ def turntable_references(turntable_text: str) -> tuple[dict[int, dict], set[int]
                 pool_id = int(value)
                 pools.append(pool_id)
                 pool_ids.add(pool_id)
-        tables[table_id] = {"id": table_id, "display_group": display_id, "pool_groups": pools}
+        tables[table_id] = {"id": table_id, "display_group": display_id,
+                            "pool_groups": pools, "time_window": attr(tag, "time") or ""}
     if not tables:
         raise RequestError("No active turntable definitions were found")
     return tables, display_ids, pool_ids
@@ -431,11 +432,19 @@ def loot_index() -> dict:
             role = "display"
             table_ids = display_context.get(group_id, [])
             title = f"Hiển thị vòng {','.join(map(str, table_ids))} · nhóm {group_id}"
+            windows = [tables[table_id]["time_window"] for table_id in table_ids
+                       if tables[table_id]["time_window"]]
+            if windows:
+                title += f" · lịch {windows[0]}"
         elif group_id in pool_ids:
             role = "pool"
             table_ids = sorted(table_id for table_id, table in tables.items()
                                if group_id in table["pool_groups"])
             title = f"Vòng {','.join(map(str, table_ids))} · nhóm tỉ lệ {group_id}"
+            windows = [tables[table_id]["time_window"] for table_id in table_ids
+                       if tables[table_id]["time_window"]]
+            if windows:
+                title += f" · lịch {windows[0]}"
         else:
             role = "reward"
             table_ids = []
@@ -450,7 +459,9 @@ def loot_index() -> dict:
                              "rate_total": sum(row["rate"] for row in rows),
                              "role": role, "editable": True, "table_ids": table_ids})
 
-    wheel_tables = [{"id": table_id, "label": f"Vòng {table_id} · {table['label']}"}
+    wheel_tables = [{"id": table_id,
+                     "label": f"Vòng {table_id} · {table['label']}" +
+                     (f" · lịch {table['time_window']}" if table["time_window"] else "")}
                     for table_id, table in sorted(tables.items())]
     return {"ok": True, "chest_groups": chest_groups,
             "wheel_groups": wheel_groups, "wheel_tables": wheel_tables,
@@ -474,7 +485,7 @@ def allowed_loot_group(file_key: object, group_id: object) -> tuple[Path, str, s
         index = loot_index()
         group = next((item for item in index["wheel_groups"] if item["id"] == group_id), None)
         if group is None:
-            raise RequestError("That wheel reward group is not connected to an active wheel")
+            raise RequestError("That wheel reward group is not connected to a configured wheel")
         return TURNTABLE_ITEM_CONFIG, TURNTABLE_ITEM_CONFIG.read_bytes().decode("utf-8"), group["role"]
     raise RequestError("Select a supported loot config")
 

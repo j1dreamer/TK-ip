@@ -22,7 +22,7 @@ unsafe SQL construction.
   update the existing rank and kill reward rows with catalog-verified items.
   Saving creates a timestamped backup; applying the edit restarts the Wine game
   core and disconnects players currently online.
-- Edit configured chest draw pools and active lucky-wheel pools, including item
+- Edit configured chest draw pools and lucky-wheel pools, including item
   IDs, quantities, rates, and wheel display icons/descriptions. Saves preserve
   each pool's total rate and create timestamped backups.
 - New gift bundles send VIP diamonds as mail attachment type 51 and regular
@@ -160,13 +160,15 @@ only public web entry point.
 ### Chest and lucky-wheel rewards
 
 The `Rương & vòng quay` tab reads the chest draw groups 10–32 from
-`servermanager/config/drop.xml` and follows the active `dg`, `dg1`–`dg4`, and
-`dgjp1`–`dgjp4` references in `turntable.xml` into `turntableitem.xml`. It also
-includes nested wheel reward groups reachable from those pools. For each reward
-row, it can change the configured value and quantity or hero level; item IDs must
-exist in the installed game catalog. Pool row counts and total rates stay fixed,
-and reward types cannot be changed. Wheel display groups allow editing the icon
-and label shown to players.
+`servermanager/config/drop.xml` and follows the configured `dg`, `dg1`–`dg4`,
+and `dgjp1`–`dgjp4` references in `turntable.xml` into `turntableitem.xml`. It
+also includes nested wheel reward groups reachable from those pools. For each
+reward row, it can change the configured value and quantity or hero level; item
+and hero IDs must exist in the installed catalogs. Pool row counts and total
+rates stay fixed, and reward types cannot be changed. Wheel display groups allow
+editing the icon and label shown to players. Time-limited wheel pools display
+their configured `time` window; editing a pool does not activate a wheel whose
+configured window has expired.
 
 Every save creates a timestamped backup beside the edited XML and preserves its
 owner and mode. The game core reads these settings at startup; choose the restart
