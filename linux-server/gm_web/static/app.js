@@ -27,6 +27,11 @@
   let worldbossItemSearchTimer = null;
   let activeEventItemInput = null;
   let worldbossLoaded = false;
+  let lootConfig = null;
+  let lootGroupData = null;
+  let lootLoaded = false;
+  let lootItemSearchTimer = null;
+  let activeLootRow = null;
   let toastTimer = null;
 
   const fields = [
@@ -676,6 +681,237 @@
     }
   }
 
+  function lootGroupsForFile(file) {
+    if (!lootConfig) return [];
+    return file === 'drop' ? (lootConfig.chest_groups || []) : (lootConfig.wheel_groups || []);
+  }
+
+  async function loadLootIndex() {
+    const status = document.getElementById('loot-status');
+    status.textContent = 'Đang tải nhóm rương và vòng quay…';
+    try {
+      lootConfig = await api('/gm/api/loot-config');
+      lootLoaded = true;
+      renderLootGroupOptions();
+      status.textContent = `${lootConfig.game_core_active ? 'Game core đang chạy.' : 'Game core hiện không chạy.'} Thay đổi cấu hình cần restart để áp dụng.`;
+    } catch (error) {
+      lootLoaded = false;
+      document.getElementById('loot-group-note').textContent = error.message;
+      status.textContent = error.message;
+    }
+  }
+
+  function renderLootGroupOptions(preferredId = '') {
+    const file = document.getElementById('loot-file').value;
+    const select = document.getElementById('loot-group');
+    const groups = lootGroupsForFile(file);
+    select.replaceChildren(new Option(groups.length ? 'Chọn nhóm thưởng' : 'Không có nhóm đang hoạt động', ''));
+    for (const group of groups) {
+      const suffix = ` · ${group.row_count} dòng · tổng tỉ lệ ${group.rate_total}`;
+      select.add(new Option(`${group.label}${suffix}`, String(group.id)));
+    }
+    const preferred = groups.find((group) => String(group.id) === String(preferredId));
+    const chosen = preferred || groups[0];
+    select.value = chosen ? String(chosen.id) : '';
+    if (chosen) loadLootGroup(chosen.id);
+    else {
+      lootGroupData = null;
+      document.getElementById('loot-rows').replaceChildren();
+      document.getElementById('loot-group-note').textContent = 'Không tìm thấy nhóm cấu hình đang hoạt động.';
+    }
+  }
+
+  async function loadLootGroup(groupId) {
+    const file = document.getElementById('loot-file').value;
+    const selectedId = String(groupId);
+    const status = document.getElementById('loot-group-note');
+    status.textContent = 'Đang tải phần thưởng…';
+    activeLootRow = null;
+    try {
+      const result = await api(`/gm/api/loot-config?file=${encodeURIComponent(file)}&id=${encodeURIComponent(groupId)}`);
+      if (document.getElementById('loot-file').value !== file ||
+          document.getElementById('loot-group').value !== selectedId) return;
+      lootGroupData = result;
+      renderLootRows();
+    } catch (error) {
+      if (document.getElementById('loot-file').value !== file ||
+          document.getElementById('loot-group').value !== selectedId) return;
+      lootGroupData = null;
+      document.getElementById('loot-rows').replaceChildren();
+      status.textContent = error.message;
+    }
+  }
+
+  function lootTypeName(type) {
+    return ({1: 'Vàng', 2: 'Thức ăn', 3: 'Điểm bạn bè', 4: 'Kim cương',
+      5: 'Cấp', 6: 'EXP', 7: 'Vật phẩm', 8: 'Tướng', 9: 'Nhiệm vụ',
+      34: 'Nhóm thưởng lồng', 43: 'Điểm vòng quay'})[type] || `Loại ${type}`;
+  }
+
+  function renderLootRows() {
+    const target = document.getElementById('loot-rows');
+    const note = document.getElementById('loot-group-note');
+    const picker = document.getElementById('loot-item-picker');
+    target.replaceChildren();
+    if (!lootGroupData) {
+      note.textContent = 'Chọn một nhóm để xem phần thưởng.';
+      picker.classList.add('is-hidden');
+      return;
+    }
+    const displayOnly = lootGroupData.role === 'display';
+    note.textContent = displayOnly
+      ? `${lootGroupData.label} · chỉnh biểu tượng và mô tả trên vòng; các nhóm thưởng và rate giữ nguyên.`
+      : `${lootGroupData.label} · ${lootGroupData.rows.length} dòng · tổng rate phải giữ ở ${lootGroupData.rate_total}.`;
+    for (const row of lootGroupData.rows) {
+      const index = lootGroupData.rows.indexOf(row);
+      const card = document.createElement('div');
+      card.className = 'loot-row';
+      card.dataset.index = String(index);
+      card.dataset.type = String(row.type);
+      card.dataset.originalRate = String(row.rate);
+      card.dataset.originalX = String(row.x);
+      card.dataset.originalY = row.y === null ? '' : String(row.y);
+      card.dataset.originalIcon = row.icon === null ? '' : String(row.icon);
+      card.dataset.originalDesc = row.desc || '';
+
+      const title = document.createElement('strong');
+      title.textContent = `${index + 1}. ${row.reward_name || `${lootTypeName(row.type)} · #${row.x}`}`;
+      card.append(title);
+      const typeNote = document.createElement('small');
+      typeNote.textContent = `${lootTypeName(row.type)} · loại ${row.type}${row.y === null ? '' : ` · y ${row.y}`}`;
+      card.append(typeNote);
+
+      const addField = (label, name, value, options = {}) => {
+        const wrap = document.createElement('label');
+        wrap.className = `loot-field${options.full ? ' loot-description-field' : ''}`;
+        wrap.textContent = label;
+        const input = document.createElement('input');
+        input.type = options.text ? 'text' : 'number';
+        input.dataset.field = name;
+        input.value = value === null || value === undefined ? '' : String(value);
+        if (!options.text) { input.min = '0'; input.step = '1'; }
+        if (options.text) input.maxLength = 120;
+        input.disabled = Boolean(options.disabled);
+        wrap.append(input);
+        card.append(wrap);
+        return input;
+      };
+
+      addField('Rate', 'rate', row.rate, {disabled: displayOnly});
+      const xLabel = row.type === 7 ? 'Vật phẩm ID' : row.type === 8 ? 'Tướng ID' :
+        row.type === 34 ? 'Nhóm ID' : row.type === 4 ? 'Số kim cương' :
+          row.type === 1 ? 'Số vàng' : 'Giá trị x';
+      addField(xLabel, 'x', row.x, {disabled: displayOnly});
+      if (row.y !== null) addField(row.type === 8 ? 'Cấp tướng (y)' : 'Số lượng (y)', 'y', row.y, {disabled: displayOnly});
+      if (displayOnly) {
+        addField('Icon hiển thị', 'icon', row.icon, {text: false});
+        addField('Mô tả trên vòng', 'desc', row.desc || '', {text: true, full: true});
+      }
+      card.addEventListener('click', () => {
+        activeLootRow = index;
+        target.querySelectorAll('.loot-row').forEach((entry) => entry.classList.toggle('is-selected', entry === card));
+        const activeType = Number(card.dataset.type);
+        picker.classList.toggle('is-hidden', displayOnly || activeType !== 7);
+      });
+      target.append(card);
+    }
+    const firstItem = lootGroupData.role !== 'display'
+      ? lootGroupData.rows.findIndex((row) => row.type === 7) : -1;
+    const active = firstItem >= 0 ? firstItem : (lootGroupData.rows.length ? 0 : null);
+    if (active !== null) target.querySelector(`.loot-row[data-index="${active}"]`)?.click();
+    else picker.classList.add('is-hidden');
+  }
+
+  async function loadLootItemCatalog(query) {
+    const matches = document.getElementById('loot-item-matches');
+    const normalized = query.trim();
+    matches.replaceChildren();
+    if (!normalized || (normalized.length === 1 && !/^\d$/.test(normalized))) return;
+    try {
+      const result = await api(`/gm/api/item-catalog?q=${encodeURIComponent(normalized)}`);
+      if (document.getElementById('loot-item-search').value.trim() !== normalized) return;
+      for (const item of result.items || []) {
+        const option = document.createElement('button');
+        option.type = 'button'; option.className = 'gift-item-match'; option.setAttribute('role', 'option');
+        option.textContent = `#${item.item_id} · ${item.name}`;
+        option.addEventListener('click', () => {
+          const card = document.querySelector(`.loot-row[data-index="${activeLootRow}"]`);
+          const input = card?.querySelector('[data-field="x"]');
+          if (!input || Number(card.dataset.type) !== 7) {
+            showToast('Chọn một dòng vật phẩm trước.', true);
+            return;
+          }
+          input.value = String(item.item_id);
+          const title = card.querySelector('strong');
+          if (title) title.textContent = `${Number(activeLootRow) + 1}. ${item.name}`;
+          matches.replaceChildren();
+        });
+        matches.append(option);
+      }
+      if (!result.items?.length) {
+        const note = document.createElement('p'); note.className = 'muted'; note.textContent = 'Không tìm thấy vật phẩm.';
+        matches.append(note);
+      }
+    } catch (error) {
+      const note = document.createElement('p'); note.className = 'muted'; note.textContent = error.message;
+      matches.append(note);
+    }
+  }
+
+  async function submitLoot(action) {
+    const status = document.getElementById('loot-status');
+    const saveButton = document.querySelector('#loot-save-form button[type="submit"]');
+    const applyButton = document.getElementById('loot-apply');
+    if (!lootLoaded) { showToast('Chưa tải được cấu hình rương và vòng quay.', true); return; }
+    let body;
+    if (action === 'restart') {
+      if (!window.confirm('Khởi động lại game core? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
+      body = {action: 'restart'};
+    } else {
+      if (!lootGroupData) { showToast('Chọn một nhóm thưởng trước.', true); return; }
+      const displayOnly = lootGroupData.role === 'display';
+      const rows = [...document.querySelectorAll('#loot-rows .loot-row')].map((card) => {
+        const value = (field) => card.querySelector(`[data-field="${field}"]`)?.value;
+        const yValue = value('y');
+        return {
+          index: Number(card.dataset.index),
+          type: Number(card.dataset.type),
+          rate: displayOnly ? Number(card.dataset.originalRate) : Number(value('rate')),
+          x: displayOnly ? Number(card.dataset.originalX) : Number(value('x')),
+          y: card.dataset.originalY === '' ? null : (displayOnly ? Number(card.dataset.originalY) : Number(yValue)),
+          icon: displayOnly ? Number(value('icon')) : (card.dataset.originalIcon === '' ? null : Number(card.dataset.originalIcon)),
+          desc: displayOnly ? String(value('desc') || '') : card.dataset.originalDesc,
+        };
+      });
+      const numberValues = rows.flatMap((row) => [row.rate, row.x, row.y, row.icon].filter((value) => value !== null));
+      if (numberValues.some((value) => !Number.isSafeInteger(value))) {
+        showToast('Kiểm tra lại rate, ID, số lượng và icon.', true);
+        return;
+      }
+      body = {action: 'update', file: lootGroupData.file, group_id: lootGroupData.id,
+        rows, restart_now: document.getElementById('loot-restart').checked};
+    }
+    const savedFile = body.file;
+    const savedGroupId = String(body.group_id);
+    saveButton.disabled = true; applyButton.disabled = true;
+    status.textContent = action === 'restart' ? 'Đang khởi động lại game core…' : 'Đang lưu nhóm thưởng…';
+    try {
+      const result = await api('/gm/api/loot-config', {method: 'POST', body: JSON.stringify(body)});
+      status.textContent = result.message || 'Đã cập nhật cấu hình.';
+      if (result.saved && savedFile && document.getElementById('loot-file').value === savedFile &&
+          document.getElementById('loot-group').value === savedGroupId) {
+        await loadLootGroup(savedGroupId);
+      }
+      if (typeof result.game_core_active === 'boolean' && lootConfig) lootConfig.game_core_active = result.game_core_active;
+      showToast(result.message || 'Đã cập nhật cấu hình.');
+    } catch (error) {
+      status.textContent = error.message;
+      showToast(error.message, true);
+    } finally {
+      saveButton.disabled = false; applyButton.disabled = false;
+    }
+  }
+
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     loginError.textContent = '';
@@ -729,19 +965,24 @@
   const playerView = document.getElementById('players-view');
   const giftView = document.getElementById('gift-codes-view');
   const eventView = document.getElementById('events-view');
+  const lootView = document.getElementById('loot-view');
   document.querySelectorAll('.gm-tab').forEach((tab) => tab.addEventListener('click', () => {
     const isGift = tab.dataset.view === 'gift-codes';
     const isEvents = tab.dataset.view === 'events';
+    const isLoot = tab.dataset.view === 'loot';
     document.querySelectorAll('.gm-tab').forEach((item) => item.classList.toggle('is-active', item === tab));
-    playerView.classList.toggle('is-hidden', isGift || isEvents);
+    playerView.classList.toggle('is-hidden', isGift || isEvents || isLoot);
     giftView.classList.toggle('is-hidden', !isGift);
     eventView.classList.toggle('is-hidden', !isEvents);
-    document.getElementById('page-title').textContent = isGift ? 'Mã quà tặng' : (isEvents ? 'Sự kiện' : 'Người chơi');
+    lootView.classList.toggle('is-hidden', !isLoot);
+    document.getElementById('page-title').textContent = isGift ? 'Mã quà tặng' :
+      (isEvents ? 'Sự kiện' : (isLoot ? 'Rương & vòng quay' : 'Người chơi'));
     if (isGift) {
       loadItemCatalog();
       loadGiftHistory();
     }
     if (isEvents && !worldbossLoaded) loadWorldboss();
+    if (isLoot && !lootLoaded) loadLootIndex();
   }));
 
   const giftForm = document.getElementById('gift-form');
@@ -863,6 +1104,21 @@
     submitWorldboss('update');
   });
   document.getElementById('worldboss-apply').addEventListener('click', () => submitWorldboss('restart'));
+
+  document.getElementById('loot-file').addEventListener('change', () => renderLootGroupOptions());
+  document.getElementById('loot-group').addEventListener('change', (event) => {
+    if (event.currentTarget.value) loadLootGroup(event.currentTarget.value);
+  });
+  document.getElementById('loot-item-search').addEventListener('input', (event) => {
+    clearTimeout(lootItemSearchTimer);
+    const query = event.currentTarget.value;
+    lootItemSearchTimer = setTimeout(() => loadLootItemCatalog(query), 180);
+  });
+  document.getElementById('loot-save-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitLoot('update');
+  });
+  document.getElementById('loot-apply').addEventListener('click', () => submitLoot('restart'));
 
   giftForm.addEventListener('submit', async (event) => {
     event.preventDefault();

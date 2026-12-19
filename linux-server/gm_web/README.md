@@ -22,6 +22,9 @@ unsafe SQL construction.
   update the existing rank and kill reward rows with catalog-verified items.
   Saving creates a timestamped backup; applying the edit restarts the Wine game
   core and disconnects players currently online.
+- Edit configured chest draw pools and active lucky-wheel pools, including item
+  IDs, quantities, rates, and wheel display icons/descriptions. Saves preserve
+  each pool's total rate and create timestamped backups.
 - New gift bundles send VIP diamonds as mail attachment type 51 and regular
   diamonds as type 4. Existing diamond bundles retain their old behavior.
 
@@ -99,6 +102,13 @@ include gift-code success/error strings and this endpoint preserves the legacy
 `error=0` success response; verify with the installed IPA that the request reaches
 the service and displays its result.
 
+A `gift_redeem outcome=success` log means the endpoint created and verified the
+mail record (or direct stat update) in the database. The client does not receive
+a live push from this endpoint, so its mailbox can remain stale until the game's
+mail refresh or a new login. Refresh the mailbox or re-enter the game; do not
+redeem a code again after a success log, since the claim ledger prevents duplicate
+claims.
+
 ### Gift reward schema migration
 
 `deploy/update-gm-web.sh` creates the gift tables if needed, checks their
@@ -133,11 +143,12 @@ changed; other XML attributes and comments are retained. Item IDs must exist in
 the Vietnamese client catalog. Each save creates a `worldboss.xml.bak-gm-*`
 copy and preserves the original file owner and mode.
 
-The helper accepts only JSON over standard input, hard-codes the worldboss
-config, item catalog, allowed IDs, and systemd unit, and has no path or shell
-command input. A root-owned systemd socket accepts requests only from
-`www-data`; the helper service keeps system protections enabled and marks only
-the worldboss config directory writable. The GM web service keeps
+The helper accepts only JSON over standard input, hard-codes the event, chest,
+and wheel config files, the item and hero catalogs, allowed IDs, and systemd
+unit, and has no path or shell command input. A root-owned systemd socket
+accepts requests only from `www-data`; the helper service keeps system
+protections enabled and can write only the servermanager config directory. The
+GM web service keeps
 `NoNewPrivileges` enabled. Checking “restart after saving” or
 pressing “apply (restart)” runs `systemctl restart ttyx-wine-core.service`; this
 disconnects online clients. If you save without restart, the new values are
@@ -145,6 +156,22 @@ stored but the current game core continues using its in-memory settings until
 restarted. The updater checks the HTTPS domain and HTTP IP `/gm` routes after
 installation; the GM app itself remains bound to localhost and Caddy is the
 only public web entry point.
+
+### Chest and lucky-wheel rewards
+
+The `Rương & vòng quay` tab reads the chest draw groups 10–32 from
+`servermanager/config/drop.xml` and follows the active `dg`, `dg1`–`dg4`, and
+`dgjp1`–`dgjp4` references in `turntable.xml` into `turntableitem.xml`. It also
+includes nested wheel reward groups reachable from those pools. For each reward
+row, it can change the configured value and quantity or hero level; item IDs must
+exist in the installed game catalog. Pool row counts and total rates stay fixed,
+and reward types cannot be changed. Wheel display groups allow editing the icon
+and label shown to players.
+
+Every save creates a timestamped backup beside the edited XML and preserves its
+owner and mode. The game core reads these settings at startup; choose the restart
+option to apply immediately, which disconnects online players, or save and use
+the separate apply button later.
 
 ## Update an installed portal
 

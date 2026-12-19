@@ -204,6 +204,28 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .event-restart-choice input { accent-color: var(--brass); }
 .event-save-form .muted { flex: 1 1 100%; font-size: 11px; }
 .event-save-form .button { min-height: 36px; font-size: 11px; }
+.loot-view { display: grid; grid-template-columns: minmax(240px, .7fr) minmax(340px, 1fr); align-items: start; gap: 16px; padding-top: 22px; }
+.loot-view > .gift-intro { padding: 16px 5px; }
+.loot-config-panel, .loot-rows-panel { min-width: 0; overflow: hidden; }
+.loot-select-fields { display: grid; grid-template-columns: 1fr 1.2fr; gap: 9px 12px; padding: 16px; }
+.loot-select-fields label, .loot-item-picker label { align-self: center; color: #c4d0d8; font-size: 11px; font-weight: 600; }
+.loot-select-fields select, .loot-row input { width: 100%; min-width: 0; height: 36px; padding: 0 8px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
+.loot-group-note { margin: 0; padding: 0 16px 14px; font-size: 10px; }
+.loot-item-picker { display: grid; gap: 8px; padding: 0 16px 16px; }
+.loot-item-picker input { height: 37px; padding: 0 9px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
+.loot-item-picker .gift-item-matches { max-height: 190px; overflow: auto; }
+.loot-rows-panel { grid-column: 1 / -1; }
+.loot-rows { display: grid; gap: 8px; padding: 12px; }
+.loot-row { display: grid; grid-template-columns: minmax(150px, 1.4fr) repeat(3, minmax(75px, .7fr)); align-items: end; gap: 9px; padding: 10px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 4px; }
+.loot-row.is-selected { border-color: var(--brass); box-shadow: 0 0 0 1px rgba(198, 155, 77, .16); }
+.loot-row strong { align-self: center; color: var(--brass-bright); font-size: 11px; overflow-wrap: anywhere; }
+.loot-row small { color: var(--quiet); font-size: 9px; }
+.loot-field { display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: 9px; }
+.loot-row input { height: 33px; font-size: 11px; }
+.loot-row input:disabled { opacity: .65; }
+.loot-row .loot-description-field { grid-column: 1 / -1; }
+.loot-row .loot-description-field input { font-size: 10px; }
+.loot-save-form { grid-column: 1 / -1; }
 
 @media (max-width: 850px) {
   .login-screen { grid-template-columns: .8fr 1.2fr; }
@@ -213,8 +235,8 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .search-form { width: 100%; }
   .gift-view { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .gift-intro { grid-column: 1 / -1; }
-  .event-view { grid-template-columns: 1fr; }
-  .event-reward-templates, .event-save-form { grid-column: auto; }
+  .event-view, .loot-view { grid-template-columns: 1fr; }
+  .event-reward-templates, .event-save-form, .loot-rows-panel, .loot-save-form { grid-column: auto; }
 }
 @media (max-width: 680px) {
   .login-screen { grid-template-columns: 1fr; }
@@ -251,10 +273,13 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .work-grid { grid-template-columns: 1fr; gap: 12px; }
   .gift-view { grid-template-columns: 1fr; gap: 12px; padding-top: 15px; }
   .gift-intro { grid-column: auto; padding: 10px 0; }
-  .event-view { gap: 12px; padding-top: 15px; }
+  .event-view, .loot-view { gap: 12px; padding-top: 15px; }
   .event-reward-templates { grid-template-columns: 1fr; }
   .event-schedule-fields { grid-template-columns: 1fr; }
   .event-reward-row { grid-template-columns: minmax(58px, .7fr) minmax(76px, 1.2fr) minmax(55px, .75fr); gap: 6px; padding: 7px; }
+  .loot-select-fields { grid-template-columns: 1fr; }
+  .loot-row { grid-template-columns: repeat(3, minmax(58px, 1fr)); gap: 6px; padding: 7px; }
+  .loot-row strong { grid-column: 1 / -1; }
   .results-list { max-height: 350px; }
   .profile-panel { min-height: 280px; }
   .empty-profile { min-height: 280px; }
@@ -278,3 +303,4 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+

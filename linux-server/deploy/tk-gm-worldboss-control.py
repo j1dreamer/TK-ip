@@ -14,9 +14,15 @@ import stat
 import subprocess
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
-CONFIG = Path("/opt/loltk/Server/servermanager/config/worldboss.xml")
+CONFIG_DIR = Path("/opt/loltk/Server/servermanager/config")
+CONFIG = CONFIG_DIR / "worldboss.xml"
+DROP_CONFIG = CONFIG_DIR / "drop.xml"
+TURNTABLE_CONFIG = CONFIG_DIR / "turntable.xml"
+TURNTABLE_ITEM_CONFIG = CONFIG_DIR / "turntableitem.xml"
 ITEM_IDS = Path("/opt/loltk/linux-server/gm_web/item-ids.json")
+HERO_CATALOG = Path("/opt/loltk/linux-server/gm_web/hero-catalog-vi.json")
 SERVICE = "ttyx-wine-core.service"
 VN_UTC_OFFSET_HOURS = 7
 BOSS_IDS = {1, 2, 3, 6}
@@ -25,6 +31,8 @@ MAX_INPUT = 64 * 1024
 MAX_AMOUNT = 2_147_483_647
 MAX_STACK = 32_767
 MAX_ITEM_ID = 65_535
+MAX_POOL_ROWS = 128
+CHEST_GROUP_IDS = set(range(10, 33))
 
 
 class RequestError(Exception):
@@ -162,6 +170,18 @@ def load_item_ids() -> set[int]:
     return ids
 
 
+def load_hero_ids() -> set[int]:
+    try:
+        values = json.loads(HERO_CATALOG.read_text(encoding="utf-8"))
+        ids = {int(hero["id"]) for hero in values
+               if isinstance(hero, dict) and isinstance(hero.get("id"), int)}
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise RequestError("Vietnamese hero catalog is unavailable") from exc
+    if not ids:
+        raise RequestError("Vietnamese hero catalog is empty")
+    return ids
+
+
 def service_active() -> bool:
     result = subprocess.run(["systemctl", "is-active", "--quiet", SERVICE],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -169,18 +189,18 @@ def service_active() -> bool:
     return result.returncode == 0
 
 
-def save_atomically(text: str) -> str:
-    current_stat = CONFIG.stat()
+def save_atomically(path: Path, text: str) -> str:
+    current_stat = path.stat()
     ttyx_uid = pwd.getpwnam("ttyx").pw_uid
     ttyx_gid = grp.getgrnam("ttyx").gr_gid
     if current_stat.st_uid != ttyx_uid or current_stat.st_gid != ttyx_gid:
-        raise RequestError("Worldboss config owner changed; refusing to write")
+        raise RequestError("Config owner changed; refusing to write")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-    backup = CONFIG.with_name(CONFIG.name + ".bak-gm-" + stamp)
-    shutil.copy2(CONFIG, backup)
+    backup = path.with_name(path.name + ".bak-gm-" + stamp)
+    shutil.copy2(path, backup)
     os.chown(backup, current_stat.st_uid, current_stat.st_gid)
     os.chmod(backup, stat.S_IMODE(current_stat.st_mode))
-    temporary = CONFIG.with_name(CONFIG.name + ".tmp-gm-" + stamp)
+    temporary = path.with_name(path.name + ".tmp-gm-" + stamp)
     try:
         with temporary.open("xb") as stream:
             stream.write(text.encode("utf-8"))
@@ -188,8 +208,8 @@ def save_atomically(text: str) -> str:
             os.fsync(stream.fileno())
         os.chown(temporary, current_stat.st_uid, current_stat.st_gid)
         os.chmod(temporary, stat.S_IMODE(current_stat.st_mode))
-        os.replace(temporary, CONFIG)
-        dir_fd = os.open(CONFIG.parent, os.O_RDONLY)
+        os.replace(temporary, path)
+        dir_fd = os.open(path.parent, os.O_RDONLY)
         try:
             os.fsync(dir_fd)
         finally:
@@ -277,6 +297,334 @@ def update_schedule(text: str, boss_id: int, open_time: str, close_time: str) ->
     return text[:match.start()] + tag + text[match.end():]
 
 
+def active_group_matches(text: str) -> list[re.Match[str]]:
+    comments = comment_ranges(text)
+    return [match for match in re.finditer(r"<a\b[^>]*>[\s\S]*?</a>", text)
+            if not is_commented(match.start(), comments)]
+
+
+def group_match(text: str, group_id: int) -> re.Match[str]:
+    matches = [match for match in active_group_matches(text)
+               if attr(match.group(0).split(">", 1)[0] + ">", "id") == str(group_id)]
+    if len(matches) != 1:
+        raise RequestError(f"Expected one active drop group {group_id}")
+    return matches[0]
+
+
+def group_label(block: str, fallback: str) -> str:
+    for comment in re.findall(r"<!--[\s\S]*?-->", block):
+        value = re.sub(r"^<!--|-->$", "", comment).strip()
+        value = " ".join(value.split())
+        if value:
+            return value[:120]
+    return fallback
+
+
+def group_rows(block: str) -> list[dict]:
+    comments = comment_ranges(block)
+    rows = []
+    for match in re.finditer(r"<drop\b[^>]*>", block):
+        if is_commented(match.start(), comments):
+            continue
+        tag = match.group(0)
+        rate, kind, value = attr(tag, "rate"), attr(tag, "t"), attr(tag, "x")
+        if rate is None or kind is None or value is None:
+            raise RequestError("A drop row is missing rate, type or value")
+        try:
+            rows.append({"rate": int(rate), "type": int(kind), "x": int(value),
+                         "y": int(attr(tag, "y")) if attr(tag, "y") is not None else None,
+                         "icon": int(attr(tag, "icon")) if attr(tag, "icon") is not None else None,
+                         "desc": attr(tag, "desc")})
+        except ValueError as exc:
+            raise RequestError("A drop row contains a non-numeric value") from exc
+    if not rows or len(rows) > MAX_POOL_ROWS:
+        raise RequestError("Drop group has no rows or too many rows to edit safely")
+    return rows
+
+
+def turntable_references(turntable_text: str) -> tuple[dict[int, dict], set[int], set[int]]:
+    comments = comment_ranges(turntable_text)
+    tables: dict[int, dict] = {}
+    display_ids: set[int] = set()
+    pool_ids: set[int] = set()
+    for match in re.finditer(r"<tb\b[^>]*>", turntable_text):
+        if is_commented(match.start(), comments):
+            continue
+        tag = match.group(0)
+        raw_id = attr(tag, "id")
+        if raw_id is None or not raw_id.isdigit():
+            raise RequestError("A turntable entry has an invalid id")
+        table_id = int(raw_id)
+        display = attr(tag, "dg")
+        if display is None or not display.isdigit():
+            raise RequestError(f"Turntable {table_id} is missing its display group")
+        display_id = int(display)
+        display_ids.add(display_id)
+        pools = []
+        for key in ("dg1", "dg2", "dg3", "dg4", "dgjp1", "dgjp2", "dgjp3", "dgjp4"):
+            value = attr(tag, key)
+            if value is not None:
+                if not value.isdigit():
+                    raise RequestError(f"Turntable {table_id} has an invalid {key} group")
+                pool_id = int(value)
+                pools.append(pool_id)
+                pool_ids.add(pool_id)
+        tables[table_id] = {"id": table_id, "display_group": display_id, "pool_groups": pools}
+    if not tables:
+        raise RequestError("No active turntable definitions were found")
+    return tables, display_ids, pool_ids
+
+
+def loot_index() -> dict:
+    drop_text = DROP_CONFIG.read_bytes().decode("utf-8")
+    wheel_text = TURNTABLE_ITEM_CONFIG.read_bytes().decode("utf-8")
+    turntable_text = TURNTABLE_CONFIG.read_bytes().decode("utf-8")
+    ElementTree.fromstring(drop_text)
+    ElementTree.fromstring(wheel_text)
+    ElementTree.fromstring(turntable_text)
+
+    chest_groups = []
+    drop_ids = {int(attr(match.group(0).split(">", 1)[0] + ">", "id"))
+                for match in active_group_matches(drop_text)
+                if (attr(match.group(0).split(">", 1)[0] + ">", "id") or "").isdigit()}
+    for group_id in sorted(CHEST_GROUP_IDS & drop_ids):
+        block = group_match(drop_text, group_id).group(0)
+        rows = group_rows(block)
+        chest_groups.append({"file": "drop", "id": group_id,
+                             "label": group_label(block, f"Nhóm rương {group_id}"),
+                             "row_count": len(rows), "rate_total": sum(row["rate"] for row in rows),
+                             "role": "chest", "editable": True})
+
+    tables, display_ids, pool_ids = turntable_references(turntable_text)
+    wheel_ids = {int(attr(match.group(0).split(">", 1)[0] + ">", "id"))
+                 for match in active_group_matches(wheel_text)
+                 if (attr(match.group(0).split(">", 1)[0] + ">", "id") or "").isdigit()}
+    if not (display_ids | pool_ids).issubset(wheel_ids):
+        raise RequestError("Turntable config points to a missing reward group")
+
+    display_labels: dict[int, str] = {}
+    display_context: dict[int, list[int]] = {}
+    for table_id, table in tables.items():
+        display = table["display_group"]
+        display_block = group_match(wheel_text, display).group(0)
+        group_name = group_label(display_block, f"Nhóm hiển thị {display}")
+        table["label"] = group_name
+        display_context.setdefault(display, []).append(table_id)
+        for row in group_rows(display_block):
+            if row["type"] == 34 and row["x"] in wheel_ids and row.get("desc"):
+                display_labels.setdefault(row["x"], row["desc"][:120])
+
+    reachable = set(display_ids | pool_ids)
+    pending = list(reachable)
+    while pending:
+        group_id = pending.pop()
+        for row in group_rows(group_match(wheel_text, group_id).group(0)):
+            if row["type"] == 34 and row["x"] in wheel_ids and row["x"] not in reachable:
+                reachable.add(row["x"])
+                pending.append(row["x"])
+
+    wheel_groups = []
+    for group_id in sorted(reachable):
+        block = group_match(wheel_text, group_id).group(0)
+        rows = group_rows(block)
+        if group_id in display_ids:
+            role = "display"
+            table_ids = display_context.get(group_id, [])
+            title = f"Hiển thị vòng {','.join(map(str, table_ids))} · nhóm {group_id}"
+        elif group_id in pool_ids:
+            role = "pool"
+            table_ids = sorted(table_id for table_id, table in tables.items()
+                               if group_id in table["pool_groups"])
+            title = f"Vòng {','.join(map(str, table_ids))} · nhóm tỉ lệ {group_id}"
+        else:
+            role = "reward"
+            table_ids = []
+            title = f"Vật phẩm vòng quay · nhóm {group_id}"
+            if group_id in display_labels:
+                title += f" · {display_labels[group_id]}"
+        comment = group_label(block, "")
+        if comment and role != "reward":
+            title += f" · {comment}"
+        wheel_groups.append({"file": "turntableitem", "id": group_id,
+                             "label": title[:180], "row_count": len(rows),
+                             "rate_total": sum(row["rate"] for row in rows),
+                             "role": role, "editable": True, "table_ids": table_ids})
+
+    wheel_tables = [{"id": table_id, "label": f"Vòng {table_id} · {table['label']}"}
+                    for table_id, table in sorted(tables.items())]
+    return {"ok": True, "chest_groups": chest_groups,
+            "wheel_groups": wheel_groups, "wheel_tables": wheel_tables,
+            "game_core_active": service_active()}
+
+
+def allowed_loot_group(file_key: object, group_id: object) -> tuple[Path, str, str]:
+    if isinstance(group_id, bool) or not isinstance(group_id, int):
+        raise RequestError("Select a valid reward group")
+    if file_key == "drop":
+        if group_id not in CHEST_GROUP_IDS:
+            raise RequestError("Only the configured chest draw groups can be edited")
+        path = DROP_CONFIG
+        text = path.read_bytes().decode("utf-8")
+        if not any(int(attr(m.group(0).split(">", 1)[0] + ">", "id")) == group_id
+                   for m in active_group_matches(text)
+                   if (attr(m.group(0).split(">", 1)[0] + ">", "id") or "").isdigit()):
+            raise RequestError("That chest group is not active")
+        return path, text, "chest"
+    if file_key == "turntableitem":
+        index = loot_index()
+        group = next((item for item in index["wheel_groups"] if item["id"] == group_id), None)
+        if group is None:
+            raise RequestError("That wheel reward group is not connected to an active wheel")
+        return TURNTABLE_ITEM_CONFIG, TURNTABLE_ITEM_CONFIG.read_bytes().decode("utf-8"), group["role"]
+    raise RequestError("Select a supported loot config")
+
+
+def loot_group_read(file_key: object, group_id: object) -> dict:
+    path, text, role = allowed_loot_group(file_key, group_id)
+    block = group_match(text, int(group_id)).group(0)
+    label = group_label(block, f"Nhóm {group_id}")
+    if file_key == "turntableitem":
+        meta = next((item for item in loot_index()["wheel_groups"]
+                     if item["id"] == int(group_id)), None)
+        if meta is not None:
+            label = meta["label"]
+    return {"ok": True, "file": file_key, "id": int(group_id),
+            "label": label, "role": role,
+            "rows": group_rows(block),
+            "rate_total": sum(row["rate"] for row in group_rows(block)),
+            "game_core_active": service_active()}
+
+
+def validate_loot_update(file_key: object, group_id: object, updates: object) -> tuple[Path, str, str, list[dict]]:
+    path, current, role = allowed_loot_group(file_key, group_id)
+    block = group_match(current, int(group_id)).group(0)
+    original = group_rows(block)
+    if not isinstance(updates, list) or len(updates) != len(original):
+        raise RequestError("Keep every configured row in the selected reward group")
+    if len(updates) > MAX_POOL_ROWS:
+        raise RequestError("Reward group contains too many rows to edit")
+    normalized = []
+    seen = set()
+    item_ids = None
+    hero_ids = None
+    for entry in updates:
+        if not isinstance(entry, dict):
+            raise RequestError("Reward row is invalid")
+        index = entry.get("index")
+        if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < len(original) or index in seen:
+            raise RequestError("Reward row index is invalid or repeated")
+        seen.add(index)
+        before = original[index]
+        if role == "display":
+            if (entry.get("rate") != before["rate"] or entry.get("type") != before["type"]
+                    or entry.get("x") != before["x"] or entry.get("y") != before["y"]):
+                raise RequestError("Display-only wheel rows cannot change their prize or rate")
+            icon = entry.get("icon")
+            desc = entry.get("desc")
+            if (isinstance(icon, bool) or not isinstance(icon, int) or not 0 <= icon <= MAX_ITEM_ID
+                    or not isinstance(desc, str) or len(desc) > 120 or any(ord(ch) < 32 for ch in desc)):
+                raise RequestError("Enter a valid wheel icon and description")
+            normalized.append({"index": index, "icon": icon, "desc": desc})
+            continue
+
+        rate, value, kind = entry.get("rate"), entry.get("x"), entry.get("type")
+        if kind != before["type"]:
+            raise RequestError("Reward type cannot be changed in place")
+        if (isinstance(rate, bool) or not isinstance(rate, int) or not 0 <= rate <= MAX_AMOUNT
+                or isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_AMOUNT):
+            raise RequestError("Rate and reward value must be valid non-negative numbers")
+        if kind == 7:
+            if item_ids is None:
+                item_ids = load_item_ids()
+            if value not in item_ids:
+                raise RequestError("Choose an item from the game item catalog")
+        elif kind == 8:
+            if hero_ids is None:
+                hero_ids = load_hero_ids()
+            if value not in hero_ids:
+                raise RequestError("Choose a hero from the game hero catalog")
+        if before["y"] is None:
+            if entry.get("y") is not None:
+                raise RequestError("This reward type has no quantity field")
+            quantity = None
+        else:
+            quantity = entry.get("y")
+            if (isinstance(quantity, bool) or not isinstance(quantity, int)
+                    or not 0 <= quantity <= MAX_AMOUNT):
+                raise RequestError("Quantity or level is invalid")
+            if kind == 7 and not 1 <= quantity <= MAX_STACK:
+                raise RequestError("Item quantity must be from 1 to 32767")
+        if kind == 34:
+            try:
+                group_match(current, value)
+            except RequestError as exc:
+                raise RequestError("Nested reward group must exist in the selected config") from exc
+        normalized.append({"index": index, "rate": rate, "type": kind,
+                           "x": value, "y": quantity})
+    if seen != set(range(len(original))):
+        raise RequestError("Include each existing reward row exactly once")
+    if role != "display" and sum(row["rate"] for row in normalized) != sum(row["rate"] for row in original):
+        raise RequestError("Keep the group's total rate unchanged when redistributing chances")
+    return path, current, role, normalized
+
+
+def apply_loot_update(current: str, group_id: int, role: str, updates: list[dict]) -> str:
+    match = group_match(current, group_id)
+    block = match.group(0)
+    comments = comment_ranges(block)
+    index = 0
+
+    def update_row(row_match: re.Match[str]) -> str:
+        nonlocal index
+        if is_commented(row_match.start(), comments):
+            return row_match.group(0)
+        if index >= len(updates):
+            raise RequestError("Reward group changed while applying edits")
+        values = updates[index]
+        tag = row_match.group(0)
+        index += 1
+        if role == "display":
+            tag = set_attr(tag, "icon", str(values["icon"]))
+            return set_attr(tag, "desc", values["desc"])
+        tag = set_attr(tag, "rate", str(values["rate"]))
+        tag = set_attr(tag, "x", str(values["x"]))
+        if values["y"] is not None:
+            tag = set_attr(tag, "y", str(values["y"]))
+        return tag
+
+    updated = re.sub(r"<drop\b[^>]*>", update_row, block)
+    if index != len(updates):
+        raise RequestError("Reward group changed while applying edits")
+    result = current[:match.start()] + updated + current[match.end():]
+    try:
+        ElementTree.fromstring(result)
+    except ElementTree.ParseError as exc:
+        raise RequestError("Generated reward XML is invalid") from exc
+    return result
+
+
+def update_loot(request: dict) -> dict:
+    file_key = request.get("file")
+    group_id = request.get("group_id")
+    restart_now = request.get("restart_now")
+    if not isinstance(restart_now, bool):
+        raise RequestError("Restart choice must be explicit")
+    path, current, role, normalized = validate_loot_update(
+        file_key, group_id, request.get("rows"))
+    updated = apply_loot_update(current, int(group_id), role, normalized)
+    backup = save_atomically(path, updated)
+    if restart_now:
+        active = restart_core()
+        message = ("Đã lưu và khởi động lại game core." if active else
+                   "Đã lưu cấu hình; game core chưa khởi động lại. Có thể bấm Áp dụng để thử lại.")
+    else:
+        active = service_active()
+        message = "Đã lưu cấu hình. Cần khởi động lại game core để áp dụng."
+    return {"ok": True, "saved": True, "backup": backup,
+            "restart_now": restart_now, "game_core_active": active,
+            "message": message}
+
+
 def restart_core() -> bool:
     try:
         restart = subprocess.run(["systemctl", "restart", SERVICE],
@@ -291,6 +639,15 @@ def main() -> int:
     try:
         request = read_request()
         action = request.get("action")
+        if action == "loot_index":
+            reply(**loot_index())
+            return 0
+        if action == "loot_group_read":
+            reply(**loot_group_read(request.get("file"), request.get("group_id")))
+            return 0
+        if action == "loot_update":
+            reply(**update_loot(request))
+            return 0
         if action not in {"read", "update", "restart"}:
             raise RequestError("Unsupported action")
         text = CONFIG.read_bytes().decode("utf-8")
@@ -317,7 +674,7 @@ def main() -> int:
         updated = update_schedule(updated, boss_id, open_time, close_time)
         # Re-parse the generated XML declarations before persisting.
         read_configuration(updated)
-        backup = save_atomically(updated)
+        backup = save_atomically(CONFIG, updated)
         if restart_now:
             active = restart_core()
             message = ("Đã lưu và khởi động lại game core." if active else
@@ -332,7 +689,7 @@ def main() -> int:
         reply(ok=False, message=str(exc))
         return 1
     except Exception as exc:  # Keep paths and exception details out of the admin response.
-        reply(ok=False, message="Không đọc hoặc ghi được cấu hình world boss.")
+        reply(ok=False, message="Không đọc hoặc ghi được cấu hình game.")
         return 1
 
 

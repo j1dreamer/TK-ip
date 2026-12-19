@@ -330,21 +330,21 @@ def _worldboss_helper(payload: dict) -> dict:
                     break
                 total += len(chunk)
                 if total > MAX_WORLD_BOSS_RESPONSE:
-                    raise RuntimeError("Worldboss helper response is too large")
+                    raise RuntimeError("Game config helper response is too large")
                 chunks.append(chunk)
         response = b"".join(chunks)
     except (OSError, socket.timeout) as exc:
-        LOG.warning("worldboss helper unavailable (%s)", type(exc).__name__)
-        raise RuntimeError("Không kết nối được trình quản lý sự kiện.") from exc
+        LOG.warning("game config helper unavailable (%s)", type(exc).__name__)
+        raise RuntimeError("Không kết nối được trình quản lý cấu hình game.") from exc
     try:
         result = json.loads(response.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
-        LOG.error("worldboss helper returned invalid output")
-        raise RuntimeError("Trình quản lý sự kiện trả kết quả không hợp lệ.")
+        LOG.error("game config helper returned invalid output")
+        raise RuntimeError("Trình quản lý cấu hình game trả kết quả không hợp lệ.")
     if not isinstance(result, dict) or not result.get("ok"):
         message = result.get("message") if isinstance(result, dict) else None
-        LOG.warning("worldboss helper refused request")
-        raise RuntimeError(message or "Không thể cập nhật cấu hình sự kiện.")
+        LOG.warning("game config helper refused request")
+        raise RuntimeError(message or "Không thể cập nhật cấu hình game.")
     return result
 
 
@@ -917,6 +917,47 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     self._send_json(200, result)
                 except RuntimeError as exc:
                     self._send_json(503, {"error": str(exc)})
+            elif target.path == "/gm/api/loot-config":
+                if sessions.get(self._cookie_token()) is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                session = sessions.get(self._cookie_token())
+                if not api_limiter.allow(f"loot-read:{session[0]}", 60, 60):
+                    self._send_json(429, {"error": "Reward config read rate limit reached"})
+                    return
+                params = parse_qs(target.query, keep_blank_values=True)
+                file_key = params.get("file", [""])[0]
+                raw_group_id = params.get("id", [""])[0]
+                if raw_group_id and not raw_group_id.isdigit():
+                    self._send_json(400, {"error": "Invalid reward group"})
+                    return
+                try:
+                    if raw_group_id:
+                        result = _worldboss_helper({
+                            "action": "loot_group_read", "file": file_key,
+                            "group_id": int(raw_group_id),
+                        })
+                        hero_names = {int(hero["id"]): hero["name"] for hero in hero_catalog}
+                        for row in result.get("rows", []):
+                            kind = int(row["type"])
+                            value = int(row["x"])
+                            if kind == 7:
+                                row["reward_name"] = item_names.get(value, f"Vật phẩm #{value}")
+                            elif kind == 8:
+                                row["reward_name"] = hero_names.get(value, f"Tướng #{value}")
+                            elif kind == 34:
+                                row["reward_name"] = f"Nhóm phần thưởng #{value}"
+                            elif kind == 4:
+                                row["reward_name"] = f"Kim cương × {value}"
+                            elif kind == 1:
+                                row["reward_name"] = f"Vàng × {value}"
+                            else:
+                                row["reward_name"] = f"Loại {kind} · {value}"
+                    else:
+                        result = _worldboss_helper({"action": "loot_index"})
+                    self._send_json(200, result)
+                except RuntimeError as exc:
+                    self._send_json(503, {"error": str(exc)})
             elif target.path == "/gm/api/hero-equipment":
                 if sessions.get(self._cookie_token()) is None:
                     self._send_json(401, {"error": "Login required"})
@@ -1067,7 +1108,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
         def do_POST(self):
             target = urlsplit(self.path)
             if target.path not in ("/gm/api/login", "/gm/api/logout", "/gm/api/gift-codes",
-                                   "/gm/api/worldboss") and not re.fullmatch(
+                                   "/gm/api/worldboss", "/gm/api/loot-config") and not re.fullmatch(
                                        r"/gm/api/player/[0-9]+/heroes", target.path):
                 self._send_json(404, {"error": "Not found"})
                 return
@@ -1351,6 +1392,38 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     LOG.info("gm_audit admin=%s worldboss_action=%s boss_id=%s restart=%s",
                              session[1], action, payload.get("boss_id", "all"),
                              bool(payload.get("restart_now")) or action == "restart")
+                    self._send_json(200, result)
+                except RuntimeError as exc:
+                    self._send_json(503, {"error": str(exc)})
+                return
+            if target.path == "/gm/api/loot-config":
+                if not api_limiter.allow(f"loot-update:{session[1]}", 20, 3600):
+                    self._send_json(429, {"error": "Reward config change limit reached"})
+                    return
+                action = data.get("action")
+                if action == "update":
+                    restart_now = data.get("restart_now")
+                    if not isinstance(restart_now, bool):
+                        self._send_json(400, {"error": "Restart choice must be explicit"})
+                        return
+                    payload = {
+                        "action": "loot_update",
+                        "file": data.get("file"),
+                        "group_id": data.get("group_id"),
+                        "rows": data.get("rows"),
+                        "restart_now": restart_now,
+                    }
+                elif action == "restart":
+                    payload = {"action": "restart"}
+                else:
+                    self._send_json(400, {"error": "Unsupported reward config action"})
+                    return
+                try:
+                    result = _worldboss_helper(payload)
+                    LOG.info("gm_audit admin=%s loot_action=%s file=%s group_id=%s restart=%s",
+                             session[1], action, data.get("file", "-"),
+                             data.get("group_id", "-"),
+                             bool(data.get("restart_now")) or action == "restart")
                     self._send_json(200, result)
                 except RuntimeError as exc:
                     self._send_json(503, {"error": str(exc)})

@@ -64,6 +64,7 @@
         <button class="gm-tab is-active" type="button" data-view="players">Người chơi</button>
         <button class="gm-tab" type="button" data-view="gift-codes">Mã quà tặng</button>
         <button class="gm-tab" type="button" data-view="events">Sự kiện</button>
+        <button class="gm-tab" type="button" data-view="loot">Rương & vòng quay</button>
       </nav>
 
       <div id="players-view">
@@ -207,6 +208,47 @@
           <button class="button button-primary" type="submit">Lưu lịch và phần thưởng</button>
           <button id="worldboss-apply" class="button button-quiet" type="button">Áp dụng cấu hình đã lưu (restart)</button>
           <p id="worldboss-status" class="muted" role="status">Đang tải cấu hình sự kiện…</p>
+        </form>
+      </section>
+      <section id="loot-view" class="loot-view is-hidden" aria-labelledby="loot-title">
+        <div class="gift-intro">
+          <p class="section-kicker">Kho thưởng máy chủ</p>
+          <h2 id="loot-title">Rương và vòng quay may mắn</h2>
+          <p>Thay vật phẩm, số lượng và tỉ lệ trong các nhóm đang được game sử dụng. Các nhóm hiển thị của vòng quay cho phép sửa biểu tượng và mô tả.</p>
+          <p class="event-warning">Lưu cấu hình chưa áp dụng vào game cho đến khi khởi động lại game core. Restart sẽ ngắt người chơi đang online.</p>
+        </div>
+        <section class="panel loot-config-panel" aria-labelledby="loot-config-title">
+          <div class="panel-heading"><div><p class="section-kicker">Cấu hình</p><h3 id="loot-config-title">Chọn nhóm thưởng</h3></div></div>
+          <div class="loot-select-fields">
+            <label for="loot-file">Loại nội dung</label>
+            <select id="loot-file">
+              <option value="drop">Rương / rút thường</option>
+              <option value="turntableitem">Vòng quay may mắn</option>
+            </select>
+            <label for="loot-group">Nhóm thưởng</label>
+            <select id="loot-group"><option value="">Đang tải…</option></select>
+          </div>
+          <p id="loot-group-note" class="muted loot-group-note" role="status">Đang tải danh sách nhóm thưởng…</p>
+          <div id="loot-item-picker" class="loot-item-picker is-hidden">
+            <label for="loot-item-search">Tìm vật phẩm để gán cho dòng đang chọn</label>
+            <input id="loot-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên hoặc ID vật phẩm">
+            <div id="loot-item-matches" class="gift-item-matches" role="listbox" aria-label="Kết quả vật phẩm"></div>
+          </div>
+        </section>
+        <section class="panel loot-rows-panel" aria-labelledby="loot-rows-title">
+          <div class="panel-heading"><div><p class="section-kicker">Phần thưởng trong nhóm</p><h3 id="loot-rows-title">Các dòng rút</h3></div></div>
+          <div id="loot-rows" class="loot-rows" aria-live="polite">
+            <div class="empty-state">Chọn một nhóm để xem phần thưởng.</div>
+          </div>
+        </section>
+        <form id="loot-save-form" class="event-save-form loot-save-form">
+          <label class="event-restart-choice" for="loot-restart">
+            <input id="loot-restart" type="checkbox">
+            Khởi động lại game core sau khi lưu để áp dụng ngay
+          </label>
+          <button class="button button-primary" type="submit">Lưu nhóm thưởng</button>
+          <button id="loot-apply" class="button button-quiet" type="button">Áp dụng cấu hình đã lưu (restart)</button>
+          <p id="loot-status" class="muted" role="status">Chọn nhóm rương hoặc vòng quay.</p>
         </form>
       </section>
       <footer class="page-footer"><span>Truyền Kỳ · Quản trị riêng</span><span>Thay đổi được ghi vào nhật ký máy chủ.</span></footer>
