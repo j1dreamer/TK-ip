@@ -539,9 +539,15 @@
       panel.className = 'panel event-reward-panel';
       const heading = document.createElement('div');
       heading.className = 'panel-heading';
+      const headingCopy = document.createElement('div');
+      headingCopy.className = 'event-reward-heading';
       const title = document.createElement('h3');
       title.textContent = template.label;
-      heading.append(title);
+      const description = document.createElement('p');
+      description.className = 'event-reward-description';
+      description.textContent = template.description || '';
+      headingCopy.append(title, description);
+      heading.append(headingCopy);
       const list = document.createElement('div');
       list.className = 'event-reward-list';
       for (const reward of template.rows || []) {
@@ -550,7 +556,8 @@
         row.dataset.templateId = String(template.id);
         row.dataset.rankrange = reward.rankrange;
         const rank = document.createElement('strong');
-        rank.textContent = `Hạng ${reward.rankrange}`;
+        const [rankStart, rankEnd] = String(reward.rankrange).split(',').map(Number);
+        rank.textContent = rankStart === rankEnd ? `Hạng ${rankStart}` : `Hạng ${rankStart}–${rankEnd}`;
         const goldField = document.createElement('div'); goldField.className = 'event-reward-field';
         const goldLabel = document.createElement('label');
         goldLabel.textContent = 'Vàng';
@@ -577,6 +584,26 @@
         quantity.value = String(reward.quantity); quantity.dataset.rewardField = 'quantity';
         quantityField.append(quantityLabel, quantity);
         row.append(rank, goldField, itemField, quantityField);
+        if (reward.bonus_rewards?.length) {
+          const bonusField = document.createElement('div');
+          bonusField.className = 'event-reward-bonus';
+          const bonusLabel = document.createElement('small');
+          bonusLabel.textContent = 'Quà kèm theo';
+          const bonusList = document.createElement('div');
+          bonusList.className = 'event-reward-badges';
+          for (const bonus of reward.bonus_rewards) {
+            const badge = document.createElement('span');
+            badge.className = 'event-reward-badge';
+            if (bonus.type === 7) {
+              badge.textContent = `${bonus.item_name || `Vật phẩm #${bonus.x}`} × ${bonus.y}`;
+            } else {
+              badge.textContent = bonus.label || `Quà loại ${bonus.type} · mã ${bonus.x} × ${bonus.y}`;
+            }
+            bonusList.append(badge);
+          }
+          bonusField.append(bonusLabel, bonusList);
+          row.append(bonusField);
+        }
         list.append(row);
       }
       panel.append(heading, list);

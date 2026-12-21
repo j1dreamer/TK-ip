@@ -174,8 +174,8 @@
         <div class="gift-intro">
           <p class="section-kicker">Lịch sự kiện máy chủ</p>
           <h2 id="event-title">Boss thế giới</h2>
-          <p>Chỉnh lịch Baron và Người Đá theo giờ Việt Nam. Khung giờ có thể qua nửa đêm ở Việt Nam nếu sau khi đổi vẫn nằm trong cùng một ngày UTC. Phần thưởng bên dưới chỉ áp dụng cho Baron.</p>
-          <p class="event-warning">Giờ đóng chỉ được ghi vào cấu hình. Nếu boss vẫn mở khi hết giờ mà không có lượt đánh, cần sửa module sự kiện trong game core; trang GM chỉ sửa lịch và mẫu thưởng.</p>
+          <p>Chỉnh lịch Baron và Người Đá theo giờ Việt Nam. Khung giờ có thể qua nửa đêm ở Việt Nam nếu sau khi đổi vẫn nằm trong cùng một ngày UTC. Cả ba độ khó Baron dùng chung hai mẫu quà bên dưới.</p>
+          <p class="event-warning">Lịch chỉ lưu giờ mở và đóng vào cấu hình. Việc game core tự đóng boss khi hết giờ, kể cả lúc không có người đánh, không do trang GM xử lý.</p>
         </div>
         <section class="panel event-schedule-panel" aria-labelledby="event-schedule-title">
           <div class="panel-heading"><div><p class="section-kicker">Giờ Việt Nam</p><h3 id="event-schedule-title">Lịch boss thế giới</h3></div></div>
@@ -187,9 +187,9 @@
               <option value="3">Độ khó III · Cấp 65+</option>
               <option value="6">Người Đá Cổ Đại · Cấp 35+</option>
             </select>
-            <label for="worldboss-open">Giờ mở mỗi ngày</label>
+            <label for="worldboss-open">Giờ mở (giờ Việt Nam)</label>
             <input id="worldboss-open" type="time" required>
-            <label for="worldboss-close">Giờ đóng mỗi ngày</label>
+            <label for="worldboss-close">Giờ đóng (giờ Việt Nam)</label>
             <input id="worldboss-close" type="time" required>
           </div>
           <div class="event-item-search" id="worldboss-reward-search">

@@ -134,16 +134,26 @@ items to the gift bundle, subject to the existing 12-item limit. It does not
 inspect the player's equipped items or automatically promote a hero. Confirm
 high item IDs in game before distributing them widely.
 
-The `Sự kiện` tab edits the existing Baron IDs 1–3 and stone boss ID 6 schedules; reward editing is limited to Baron templates
-0–1 in `/opt/loltk/Server/servermanager/config/worldboss.xml`. Schedule inputs
-are Vietnam local time (UTC+7); the helper converts them to the XML's UTC
-`hHH;nMM` daily format, independent of the VPS timezone. The converted UTC window must stay within one UTC day; its Vietnam-time display may cross midnight (for example, 16:00–00:00 is 09:00–17:00 UTC). Gold and item ID/quantity are the only reward attributes
+The `Sự kiện` tab edits the existing Baron IDs 1–3 and stone boss ID 6
+schedules; reward editing is limited to Baron templates 0–1 in
+`/opt/loltk/Server/servermanager/config/worldboss.xml`. All three Baron
+difficulties share these two templates: template 0 is used while Baron is
+alive, and template 1 is used after Baron is defeated. Each
+configured rank band receives its displayed gold and primary item, plus the
+preserved bonus rewards (wheel turns and, on the kill template, Baron chests).
+The UI shows these bonus rewards but only edits gold and the primary item
+ID/quantity. Schedule inputs are Vietnam local time (UTC+7); the helper
+converts them to the XML's UTC `hHH;nMM` daily format, independent of the VPS
+timezone. The converted UTC window must stay within one UTC day; its
+Vietnam-time display may cross midnight (for example, 16:00–00:00 is
+09:00–17:00 UTC). Gold and item ID/quantity are the only reward attributes
 changed; other XML attributes and comments are retained. Item IDs must exist in
 the Vietnamese client catalog. Each save creates a `worldboss.xml.bak-gm-*`
 copy and preserves the original file owner and mode. The editor writes the
-schedule and reward templates only. If the boss stays open after closing time
-when no player entered, fixing that runtime behavior requires the game-core
-event module; this repo does not contain that module.
+schedule and reward templates only. It does not close a live boss at the end of
+the configured window. If the boss stays open after closing time when no player
+entered, fixing that runtime behavior requires the game-core event module; this
+repo does not contain that module.
 
 The helper accepts only JSON over standard input, hard-codes the event, chest,
 and wheel config files, the item and hero catalogs, allowed IDs, and systemd

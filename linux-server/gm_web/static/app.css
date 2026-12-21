@@ -192,12 +192,18 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .event-reward-templates { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
 .event-reward-panel .panel-heading { min-height: 52px; }
 .event-reward-panel .panel-heading h3 { margin: 0; font: 500 18px/1.2 var(--serif); }
+.event-reward-heading { display: grid; gap: 4px; min-width: 0; }
+.event-reward-description { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .event-reward-list { display: grid; gap: 8px; padding: 12px; }
 .event-reward-row { display: grid; grid-template-columns: minmax(70px, .7fr) minmax(95px, 1.2fr) minmax(65px, .75fr); align-items: start; gap: 8px; padding: 9px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 4px; }
 .event-reward-row strong { grid-column: 1 / -1; color: var(--brass-bright); font-size: 11px; }
 .event-reward-field { display: grid; gap: 4px; min-width: 0; }
 .event-reward-row label { color: var(--muted); font-size: 9px; }
 .event-reward-row input { height: 33px; font-size: 11px; }
+.event-reward-bonus { display: grid; grid-column: 1 / -1; gap: 5px; padding-top: 7px; border-top: 1px solid var(--line-soft); }
+.event-reward-bonus > small { color: var(--muted); font-size: 9px; }
+.event-reward-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.event-reward-badge { padding: 4px 6px; color: #d8e0dc; background: rgba(84, 132, 103, .16); border: 1px solid rgba(110, 163, 128, .3); border-radius: 3px; font-size: 9px; line-height: 1.25; }
 .event-item-name { color: var(--quiet); font-size: 9px; overflow-wrap: anywhere; }
 .event-save-form { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px; background: var(--ink-raised); border: 1px solid var(--line); border-radius: 7px; }
 .event-restart-choice { display: flex; flex: 1 1 100%; align-items: center; gap: 9px; color: #f0c38d; font-size: 11px; }

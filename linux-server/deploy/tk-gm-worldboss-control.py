@@ -22,6 +22,7 @@ DROP_CONFIG = CONFIG_DIR / "drop.xml"
 TURNTABLE_CONFIG = CONFIG_DIR / "turntable.xml"
 TURNTABLE_ITEM_CONFIG = CONFIG_DIR / "turntableitem.xml"
 ITEM_IDS = Path("/opt/loltk/linux-server/gm_web/item-ids.json")
+ITEM_CATALOG = Path("/opt/loltk/linux-server/gm_web/item-catalog-vi.json")
 HERO_CATALOG = Path("/opt/loltk/linux-server/gm_web/hero-catalog-vi.json")
 SERVICE = "ttyx-wine-core.service"
 VN_UTC_OFFSET_HOURS = 7
@@ -163,8 +164,19 @@ def reward_rows(text: str, template_id: int) -> tuple[re.Match[str], list[dict]]
         if (not rank or attr(tag, "g0") != "1" or attr(tag, "g1") != "7"
                 or gold is None or item_id is None or quantity is None):
             raise RequestError(f"Reward template {template_id} contains an unsupported reward row")
+        bonus_rewards = []
+        for index in range(2, 12):
+            reward_type = attr(tag, f"g{index}")
+            if reward_type is None:
+                continue
+            reward_x = attr(tag, f"g{index}x")
+            reward_y = attr(tag, f"g{index}y")
+            if reward_x is None or reward_y is None:
+                raise RequestError(f"Reward template {template_id} contains an incomplete bonus reward")
+            bonus_rewards.append({"type": int(reward_type), "x": int(reward_x), "y": int(reward_y)})
         rows.append({"rankrange": rank, "gold": int(gold),
-                     "item_id": int(item_id), "quantity": int(quantity)})
+                     "item_id": int(item_id), "quantity": int(quantity),
+                     "bonus_rewards": bonus_rewards})
     if not rows:
         raise RequestError(f"Reward template {template_id} has no editable rows")
     if len({row["rankrange"] for row in rows}) != len(rows):
@@ -184,11 +196,31 @@ def read_configuration(text: str) -> dict:
         bosses.append({"id": boss_id, "open_time": utc_to_vietnam_time(opening),
                        "close_time": utc_to_vietnam_time(closing),
                        "name": "Người Đá Cổ Đại" if boss_id == 6 else f"Nashi Baron · độ khó {boss_id}"})
+    try:
+        item_names = {
+            int(item_id): str(item.get("name") or f"Vật phẩm #{item_id}")
+            for item_id, item in json.loads(ITEM_CATALOG.read_text(encoding="utf-8")).items()
+        }
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        raise RequestError("Vietnamese item catalog is unavailable") from exc
     templates = []
     for template_id in sorted(REWARD_TEMPLATE_IDS):
         _block, rows = reward_rows(text, template_id)
+        for row in rows:
+            row["item_name"] = item_names.get(row["item_id"], f"Vật phẩm #{row['item_id']}")
+            for bonus in row["bonus_rewards"]:
+                if bonus["type"] == 7:
+                    bonus["item_name"] = item_names.get(bonus["x"], f"Vật phẩm #{bonus['x']}")
+                elif bonus["type"] == 43:
+                    bonus["label"] = f"Lượt quay loại {bonus['x']} × {bonus['y']}"
+                else:
+                    bonus["label"] = f"Quà loại {bonus['type']} · mã {bonus['x']} × {bonus['y']}"
         templates.append({"id": template_id,
-                          "label": "Thưởng xếp hạng" if template_id == 0 else "Thưởng khi hạ Baron",
+                          "label": ("Baron chưa bị hạ · mẫu quà #0" if template_id == 0
+                                    else "Baron bị hạ · mẫu quà #1"),
+                          "description": ("Nhánh thưởng khi Baron còn sống; mỗi dòng áp dụng theo hạng gây sát thương."
+                                          if template_id == 0 else
+                                          "Nhánh thưởng sau khi Baron chết; mỗi dòng áp dụng theo hạng gây sát thương."),
                           "rows": rows})
     return {"ok": True, "timezone": "Asia/Ho_Chi_Minh (UTC+7)", "bosses": bosses,
             "templates": templates,
