@@ -65,6 +65,7 @@
         <button class="gm-tab" type="button" data-view="gift-codes">Mã quà tặng</button>
         <button class="gm-tab" type="button" data-view="events">Sự kiện</button>
         <button class="gm-tab" type="button" data-view="loot">Rương & vòng quay</button>
+        <button class="gm-tab" type="button" data-view="shops">Cửa hàng</button>
       </nav>
 
       <div id="players-view">
@@ -275,6 +276,38 @@
           <button class="button button-primary" type="submit">Lưu nhóm thưởng</button>
           <button id="loot-apply" class="button button-quiet" type="button">Áp dụng cấu hình đã lưu (restart)</button>
           <p id="loot-status" class="muted" role="status">Chọn nhóm rương hoặc vòng quay.</p>
+        </form>
+      </section>
+      <section id="shops-view" class="shops-view is-hidden" aria-labelledby="shops-title">
+        <div class="gift-intro">
+          <p class="section-kicker">Danh mục cửa hàng</p>
+          <h2 id="shops-title">Cửa hàng trong game</h2>
+          <p>Chọn shop, chọn nhóm hàng rồi chỉnh món, tỉ lệ xuất hiện, số lượng và giá ngay trên từng thẻ.</p>
+          <p class="event-warning">Lưu cấu hình chưa áp dụng vào game cho đến khi khởi động lại game core. Restart sẽ ngắt người chơi đang online.</p>
+        </div>
+        <section class="panel shop-browser-panel" aria-labelledby="shop-browser-title">
+          <div class="panel-heading"><div><p class="section-kicker">Chọn cửa hàng</p><h3 id="shop-browser-title">Nhóm hàng theo cấp VIP</h3></div></div>
+          <div id="shop-kind-list" class="shop-kind-list" role="group" aria-label="Các cửa hàng"></div>
+          <div id="shop-group-list" class="shop-group-list" role="group" aria-label="Nhóm hàng trong cửa hàng"></div>
+          <p id="shop-group-note" class="muted shop-group-note" role="status">Đang tải danh sách cửa hàng…</p>
+        </section>
+        <section class="panel shop-rows-panel" aria-labelledby="shop-rows-title">
+          <div class="panel-heading"><div><p class="section-kicker">Danh sách hàng</p><h3 id="shop-rows-title">Chọn một nhóm hàng</h3></div></div>
+          <div id="shop-rows" class="shop-rows" aria-live="polite"><div class="empty-state">Chọn cửa hàng và nhóm hàng để bắt đầu.</div></div>
+          <div id="shop-item-picker" class="shop-item-picker is-hidden">
+            <label id="shop-catalog-label" for="shop-item-search">Tìm vật phẩm hoặc tướng</label>
+            <input id="shop-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên hoặc ID">
+            <div id="shop-item-matches" class="shop-catalog-grid" role="listbox" aria-label="Kết quả vật phẩm và tướng"></div>
+          </div>
+        </section>
+        <form id="shop-save-form" class="event-save-form shop-save-form">
+          <label class="event-restart-choice" for="shop-restart">
+            <input id="shop-restart" type="checkbox">
+            Khởi động lại game core sau khi lưu để áp dụng ngay
+          </label>
+          <button class="button button-primary" type="submit">Lưu nhóm hàng</button>
+          <button id="shop-apply" class="button button-quiet" type="button">Áp dụng cấu hình đã lưu (restart)</button>
+          <p id="shop-status" class="muted" role="status">Chọn một cửa hàng và nhóm hàng.</p>
         </form>
       </section>
       <footer class="page-footer"><span>Truyền Kỳ · Quản trị riêng</span><span>Thay đổi được ghi vào nhật ký máy chủ.</span></footer>
