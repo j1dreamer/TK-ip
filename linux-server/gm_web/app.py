@@ -478,6 +478,22 @@ def make_db_connector(options_file: str, mysql_socket: str):
     return connect
 
 
+def player_online_status(last_login, last_logout) -> str:
+    """Infer online state from the game's last-login/last-logout timestamps."""
+    try:
+        login_time = int(last_login or 0)
+        logout_time = int(last_logout or 0)
+    except (TypeError, ValueError):
+        return "unknown"
+    if login_time < 0 or logout_time < 0 or (login_time == 0 and logout_time == 0):
+        return "unknown"
+    if login_time > logout_time:
+        return "online"
+    if logout_time > login_time:
+        return "offline"
+    return "unknown"
+
+
 def upgrade_player_hero_evolve(connect_db, player_id: int, hero_ids: set[int],
                                action: str, hero_id: int | None = None) -> dict:
     """Advance owned heroes to their highest configured EV, preserving other fields."""
@@ -501,10 +517,11 @@ def upgrade_player_hero_evolve(connect_db, player_id: int, hero_ids: set[int],
                 player = cursor.fetchone()
                 if player is None:
                     raise LookupError("Player not found")
-                last_login = int(player.get("LAST_LOGIN") or 0)
-                last_logout = int(player.get("LAST_LOGOUT") or 0)
-                if last_login > 0 and last_login >= last_logout:
-                    raise RuntimeError("Player appears online; log them out before upgrading a hero")
+                online_status = player_online_status(
+                    player.get("LAST_LOGIN"), player.get("LAST_LOGOUT"))
+                if online_status != "offline":
+                    raise RuntimeError(
+                        "Player is online or the login/logout timestamps cannot confirm they are offline")
                 columns = ",".join(("SLOT", *PET_UPDATE_FIELDS))
                 cursor.execute(
                     f"SELECT {columns} FROM hp_game_head.t_player_pet WHERE PLAYER_ID=%s",
@@ -1194,9 +1211,10 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     with connect_db() as db:
                         with db.cursor() as cursor:
                             cursor.execute(
-                                "SELECT PLAYER_ID FROM hp_game_head.t_player "
+                                "SELECT PLAYER_ID,LV,LAST_LOGIN,LAST_LOGOUT FROM hp_game_head.t_player "
                                 "WHERE PLAYER_ID=%s LIMIT 1", (player_id,))
-                            if cursor.fetchone() is None:
+                            player_row = cursor.fetchone()
+                            if player_row is None:
                                 self._send_json(404, {"error": "Player not found"})
                                 return
                             cursor.execute(
@@ -1208,11 +1226,9 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                                           if row.get("SLOT") is not None
                                           and int(row["SLOT"]) in hero_ids}
                             owned = set(owned_rows)
-                            cursor.execute(
-                                "SELECT LV FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
-                                (player_id,))
-                            player_row = cursor.fetchone()
                             player_level = int(player_row["LV"] or 1) if player_row else 1
+                            online_status = player_online_status(
+                                player_row.get("LAST_LOGIN"), player_row.get("LAST_LOGOUT"))
                             cursor.execute(
                                 "SELECT hero_id,status FROM hp_gm_head.tk_hero_grant "
                                 "WHERE player_id=%s", (player_id,))
@@ -1246,6 +1262,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                         "owned": len(owned), "pending": len(pending),
                         "missing": len(hero_catalog) - len(owned | pending),
                         "player_level": player_level,
+                        "online_status": online_status,
                     })
                 except Exception:
                     LOG.exception("GM hero roster lookup failed player_id=%s", player_id)
@@ -1351,6 +1368,9 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     except ValueError as exc:
                         self._send_json(400, {"error": str(exc)})
                     except RuntimeError as exc:
+                        LOG.warning(
+                            "gm_audit admin=%s player_id=%s hero_evolve_action=%s outcome=blocked detail=%s",
+                            session[1], player_id, hero_action, str(exc))
                         self._send_json(409, {"error": str(exc)})
                     except Exception:
                         LOG.exception("GM hero evolve upgrade failed player_id=%s", player_id)
