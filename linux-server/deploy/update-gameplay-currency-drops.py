@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Raise configured gameplay gold and diamond quantities by 25x.
+"""Raise gameplay gold quantities by 2.5x and diamonds by 250x.
 
 The script is deliberately limited to reward quantities in drop.xml,
 turntableitem.xml, and worldboss.xml. It does not change purchase prices,
@@ -20,15 +20,18 @@ from pathlib import Path
 
 
 DEFAULT_CONFIG_DIR = Path("/opt/loltk/Server/servermanager/config")
-MULTIPLIER = 25
-MARKER = "tk-gameplay-currency-drop-x25-v1"
+GOLD_NUMERATOR = 5
+GOLD_DENOMINATOR = 2
+DIAMOND_MULTIPLIER = 250
+LEGACY_MARKER = "tk-gameplay-currency-drop-x25-v1"
+MARKER = "tk-gameplay-currency-gold-2p5-diamond-250-v2"
 CONFIG_FILES = ("drop.xml", "turntableitem.xml", "worldboss.xml")
 EXPEDITION_GROUPS = {
     1000: (20, 10, 10),
     1001: (40, 20, 10),
     1002: (40, 20, 10),
 }
-EXPEDITION_DIAMOND_AMOUNTS = (25, 50, 75)
+EXPEDITION_DIAMOND_AMOUNTS = (250, 500, 750)
 
 
 class ConfigError(Exception):
@@ -69,7 +72,15 @@ def currency_type(tag: str, type_attribute: str) -> str | None:
     return value if value in {"1", "4"} else None
 
 
-def scale_drop_quantities(text: str) -> tuple[str, int]:
+def scaled_currency_amount(amount: int, reward_type: str, from_legacy: bool) -> int:
+    if reward_type == "1":
+        if from_legacy:
+            return (amount + 5) // 10
+        return (amount * GOLD_NUMERATOR + 1) // GOLD_DENOMINATOR
+    return amount * 10 if from_legacy else amount * DIAMOND_MULTIPLIER
+
+
+def scale_drop_quantities(text: str, from_legacy: bool = False) -> tuple[str, int]:
     ranges = comment_ranges(text)
     matches = list(re.finditer(r"<drop\b[^>]*?/?>", text))
     changes: list[tuple[int, int, str]] = []
@@ -82,7 +93,8 @@ def scale_drop_quantities(text: str) -> tuple[str, int]:
         raw_amount = attribute(tag, "x")
         if raw_amount is None or not raw_amount.isdigit():
             raise ConfigError("A gold/diamond drop has an invalid x amount")
-        changes.append((match.start(), match.end(), set_attribute(tag, "x", int(raw_amount) * MULTIPLIER)))
+        new_amount = scaled_currency_amount(int(raw_amount), currency_type(tag, "t") or "0", from_legacy)
+        changes.append((match.start(), match.end(), set_attribute(tag, "x", new_amount)))
     for start, end, replacement in reversed(changes):
         text = text[:start] + replacement + text[end:]
     return text, len(changes)
@@ -165,7 +177,7 @@ def add_expedition_diamonds(text: str) -> tuple[str, int]:
     return text, len(EXPEDITION_GROUPS) * len(EXPEDITION_DIAMOND_AMOUNTS)
 
 
-def scale_worldboss(text: str) -> tuple[str, int]:
+def scale_worldboss(text: str, from_legacy: bool = False) -> tuple[str, int]:
     comments = comment_ranges(text)
     changes: list[tuple[int, int, str]] = []
     row_count = 0
@@ -182,7 +194,7 @@ def scale_worldboss(text: str) -> tuple[str, int]:
             raw_amount = attribute(tag, amount_key)
             if raw_amount is None or not raw_amount.isdigit():
                 raise ConfigError(f"World boss currency reward is missing {amount_key}")
-            tag = set_attribute(tag, amount_key, int(raw_amount) * MULTIPLIER)
+            tag = set_attribute(tag, amount_key, scaled_currency_amount(int(raw_amount), reward_type, from_legacy))
             changed = True
         if changed:
             row_count += 1
@@ -202,6 +214,7 @@ def add_marker(text: str) -> str:
 def transform_config(name: str, text: str) -> tuple[str, dict[str, int]]:
     if MARKER in text:
         return text, {"already_applied": 1}
+    from_legacy = LEGACY_MARKER in text
     try:
         ET.fromstring(text)
     except ET.ParseError as exc:
@@ -209,16 +222,20 @@ def transform_config(name: str, text: str) -> tuple[str, dict[str, int]]:
 
     summary: dict[str, int] = {}
     if name == "drop.xml":
-        text, summary["currency_rows_scaled"] = scale_drop_quantities(text)
-        text, summary["expedition_diamond_rows_added"] = add_expedition_diamonds(text)
+        text, summary["currency_rows_adjusted"] = scale_drop_quantities(text, from_legacy)
+        if not from_legacy:
+            text, summary["expedition_diamond_rows_added"] = add_expedition_diamonds(text)
     elif name == "turntableitem.xml":
-        text, summary["currency_rows_scaled"] = scale_drop_quantities(text)
+        text, summary["currency_rows_adjusted"] = scale_drop_quantities(text, from_legacy)
     elif name == "worldboss.xml":
-        text, summary["boss_reward_rows_scaled"] = scale_worldboss(text)
+        text, summary["boss_reward_rows_adjusted"] = scale_worldboss(text, from_legacy)
     else:
         raise ConfigError(f"Unsupported config file: {name}")
 
-    text = add_marker(text)
+    if from_legacy:
+        text = text.replace(LEGACY_MARKER, MARKER)
+    else:
+        text = add_marker(text)
     try:
         ET.fromstring(text)
     except ET.ParseError as exc:
@@ -229,7 +246,7 @@ def transform_config(name: str, text: str) -> tuple[str, dict[str, int]]:
 def write_atomically(path: Path, text: str) -> str:
     current_stat = path.stat()
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-    backup = path.with_name(f"{path.name}.bak-currency-x25-{stamp}")
+    backup = path.with_name(f"{path.name}.bak-currency-gold2p5-diamond250-{stamp}")
     shutil.copy2(path, backup)
     temporary_path: Path | None = None
     try:

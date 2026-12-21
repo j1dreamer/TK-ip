@@ -199,12 +199,13 @@ the separate apply button later.
 
 ## Gameplay currency drops
 
-`linux-server/deploy/update-gameplay-currency-drops.py` raises gold and
-diamond quantities by 25x in the active `drop.xml`, `turntableitem.xml`, and
-`worldboss.xml` reward tables. It leaves existing drop rates unchanged. It
-also adds 25/50/75-diamond rewards to the three Ice King expedition chest
-groups (`1000`–`1002`), keeping each group's total rate at 10,000 and leaving
-hero summon rates unchanged. The script first prints a dry-run summary; pass
+`linux-server/deploy/update-gameplay-currency-drops.py` sets gameplay gold to
+2.5x and diamonds to 250x their original quantities in the active `drop.xml`,
+`turntableitem.xml`, and `worldboss.xml` reward tables. For example, a 6,000
+gold drop becomes 15,000, and Ice King hard expedition chests drop 250/500/750
+diamonds. It leaves existing drop rates unchanged. The three Ice King
+expedition chest groups (`1000`–`1002`) keep a total rate of 10,000 and hero
+summon rates unchanged. The script first prints a dry-run summary; pass
 `--apply` to save the three files with timestamped backups. Restart
 `ttyx-wine-core.service` after applying the changes so the game core reloads
 the reward tables.
