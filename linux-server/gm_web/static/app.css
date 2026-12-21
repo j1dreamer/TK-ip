@@ -243,6 +243,21 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .loot-group-card.is-selected strong { color: var(--brass-bright); }
 .loot-group-card:disabled { cursor: not-allowed; opacity: .64; }
 .loot-group-note { margin: 0; padding: 9px 16px 14px; font-size: 10px; }
+.wheel-settings-panel { grid-column: 1 / -1; min-width: 0; overflow: hidden; }
+.wheel-settings-intro { margin: 0; padding: 0 16px 10px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.wheel-mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; padding: 4px 16px 14px; }
+.wheel-mode-card { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 10px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 5px; }
+.wheel-mode-card p { margin: 0; color: #cad3d8; font-size: 10px; line-height: 1.4; }
+.wheel-mode-card > small { color: var(--quiet); font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
+.wheel-mode-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wheel-mode-card-heading strong { color: var(--brass-bright); font-size: 11px; }
+.wheel-mode-state { flex: 0 0 auto; padding: 3px 6px; color: #a8d7b2; background: rgba(76, 142, 93, .13); border: 1px solid rgba(76, 142, 93, .3); border-radius: 3px; font-size: 8px; }
+.wheel-mode-state.is-closed { color: #f0b2a4; background: rgba(170, 74, 60, .12); border-color: rgba(170, 74, 60, .28); }
+.wheel-mode-window { padding-top: 5px; border-top: 1px solid var(--line-soft); }
+.wheel-schedule-form { border-width: 1px 0 0; border-radius: 0; }
+.wheel-schedule-fields { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; width: 100%; }
+.wheel-schedule-fields label { color: var(--muted); font-size: 10px; }
+.wheel-schedule-fields input { min-width: 0; height: 36px; padding: 0 8px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; font-size: 11px; }
 .loot-item-picker { display: grid; gap: 8px; padding: 0 16px 16px; }
 .loot-item-picker label { align-self: center; color: #c4d0d8; font-size: 11px; font-weight: 600; }
 .loot-row input { width: 100%; min-width: 0; height: 36px; padding: 0 8px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
@@ -328,6 +343,8 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .loot-source-switch { grid-template-columns: 1fr; padding: 11px 12px 8px; }
   .loot-category-tabs { padding: 4px 12px 11px; }
   .loot-group-browser { padding: 10px 12px 0; }
+  .wheel-mode-cards { grid-template-columns: 1fr; padding: 4px 12px 12px; }
+  .wheel-schedule-fields { grid-template-columns: 1fr; }
   .loot-group-list { grid-template-columns: 1fr; max-height: 260px; }
   .loot-group-card > small { min-height: 0; }
   .loot-group-note { padding: 8px 12px 12px; }

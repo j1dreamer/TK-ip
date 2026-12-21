@@ -812,6 +812,92 @@
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
+    renderWheelSettings();
+  }
+
+  function wheelInputDate(value) {
+    const match = String(value || '').match(/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})(?::\d{2})?$/);
+    return match ? `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}` : '';
+  }
+
+  function wheelWindowDates(value) {
+    const [startDate, startTime, endDate, endTime] = String(value || '').split(' ');
+    return {
+      start: wheelInputDate(`${startDate || ''} ${startTime || ''}`),
+      end: wheelInputDate(`${endDate || ''} ${endTime || ''}`),
+    };
+  }
+
+  function wheelDisplayWindow(value) {
+    const window = wheelWindowDates(value);
+    const format = (dateTime) => {
+      const [date, time] = dateTime.split('T');
+      const [year, month, day] = date.split('-');
+      return `${day}/${month}/${year} ${time}`;
+    };
+    return window.start && window.end
+      ? `${format(window.start)} – ${format(window.end)}`
+      : 'Không giới hạn';
+  }
+
+  function renderWheelSettings() {
+    const panel = document.getElementById('wheel-settings-panel');
+    panel.classList.toggle('is-hidden', selectedLootFile !== 'turntableitem');
+    const cards = document.getElementById('wheel-mode-cards');
+    cards.replaceChildren();
+    const wheels = lootConfig?.wheel_tables || [];
+    const ticketLabels = {5: 'Vé đồng', 6: 'Vé bạc', 9: 'Vé sự kiện'};
+    const eventWheel = wheels.find((wheel) => Number(wheel.id) === 4);
+    for (const wheel of wheels) {
+      const card = document.createElement('article');
+      card.className = 'wheel-mode-card';
+      const heading = document.createElement('div');
+      heading.className = 'wheel-mode-card-heading';
+      const title = document.createElement('strong');
+      title.textContent = wheel.category_label || `Vòng quay ${wheel.id}`;
+      const state = document.createElement('span');
+      state.className = `wheel-mode-state${wheel.id === 4 && wheel.wheel_open !== true ? ' is-closed' : ''}`;
+      state.textContent = Number(wheel.id) !== 4 ? 'Có cấu hình' : (wheel.wheel_open ? 'Đang mở' : 'Đang đóng');
+      heading.append(title, state);
+      const ticket = document.createElement('p');
+      const ticketLabel = ticketLabels[Number(wheel.ticket_token_id)] || 'Vé quay';
+      ticket.textContent = `${ticketLabel}: x1 = 1 vé · x10 = 10 vé · pool vé #${wheel.ticket_pool_group ?? '—'}`;
+      const diamond = document.createElement('p');
+      const cost = Number(wheel.diamond_cost_per_draw);
+      const costX10 = Number(wheel.diamond_cost_x10);
+      diamond.textContent = Number.isSafeInteger(cost) && Number.isSafeInteger(costX10)
+        ? `Kim cương: x1 ${cost.toLocaleString('vi-VN')} · x10 ${costX10.toLocaleString('vi-VN')} · pool theo số lượt #${(wheel.diamond_pool_groups || []).join(' / ') || '—'}`
+        : 'Kim cương: chưa có cấu hình giá';
+      const requirement = document.createElement('small');
+      requirement.textContent = `Mở từ cấp ${wheel.min_level}.`;
+      const jackpot = document.createElement('small');
+      jackpot.textContent = wheel.jackpot_enabled
+        ? `Jackpot bật · pool #${(wheel.jackpot_pool_groups || []).join(' / ') || '—'}`
+        : 'Jackpot tắt';
+      if (wheel.count_cut?.length) {
+        diamond.textContent += ` · mốc ${wheel.count_cut.join(' / ')}`;
+      }
+      card.append(heading, ticket, diamond, requirement, jackpot);
+      if (Number(wheel.id) === 4) {
+        const windowText = document.createElement('small');
+        windowText.className = 'wheel-mode-window';
+        windowText.textContent = `Lịch quay: ${wheelDisplayWindow(wheel.time_window)}`;
+        card.append(windowText);
+      }
+      cards.append(card);
+    }
+    if (eventWheel) {
+      const eventWindow = wheelWindowDates(eventWheel.time_window);
+      document.getElementById('wheel-start').value = eventWindow.start;
+      document.getElementById('wheel-end').value = eventWindow.end;
+      document.getElementById('wheel-settings-status').textContent = eventWheel.wheel_open
+        ? `Vòng quay sự kiện đang mở. Lịch client hiển thị: ${wheelDisplayWindow(eventWheel.showtime_window)}.`
+        : `Vòng quay sự kiện đang đóng vì lịch hiện tại đã hết hạn hoặc chưa bắt đầu. Vé sự kiện: TOKEN_9.`;
+    } else {
+      document.getElementById('wheel-start').value = '';
+      document.getElementById('wheel-end').value = '';
+      document.getElementById('wheel-settings-status').textContent = 'Không tìm thấy cấu hình vòng quay sự kiện.';
+    }
   }
 
   function renderLootCategoryOptions(preferredCategory = '') {
@@ -1181,6 +1267,37 @@
     }
   }
 
+  async function submitWheelSchedule(event) {
+    event.preventDefault();
+    const startTime = document.getElementById('wheel-start').value;
+    const endTime = document.getElementById('wheel-end').value;
+    const restartNow = document.getElementById('wheel-restart').checked;
+    const status = document.getElementById('wheel-settings-status');
+    const button = document.querySelector('#wheel-schedule-form button[type="submit"]');
+    if (!startTime || !endTime || new Date(startTime).getTime() >= new Date(endTime).getTime()) {
+      showToast('Giờ đóng vòng quay sự kiện phải sau giờ mở.', true);
+      return;
+    }
+    if (restartNow && !window.confirm('Khởi động lại game core? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
+    button.disabled = true;
+    status.textContent = 'Đang lưu lịch vòng quay sự kiện…';
+    try {
+      const result = await api('/gm/api/loot-config', {
+        method: 'POST',
+        body: JSON.stringify({action: 'wheel_schedule', wheel_id: 4,
+          start_time: startTime, end_time: endTime, restart_now: restartNow}),
+      });
+      await loadLootIndex();
+      status.textContent = result.message || 'Đã lưu lịch vòng quay sự kiện.';
+      showToast(result.message || 'Đã lưu lịch vòng quay sự kiện.');
+    } catch (error) {
+      status.textContent = error.message;
+      showToast(error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     loginError.textContent = '';
@@ -1398,6 +1515,7 @@
     event.preventDefault();
     submitLoot('update');
   });
+  document.getElementById('wheel-schedule-form').addEventListener('submit', submitWheelSchedule);
   document.getElementById('loot-apply').addEventListener('click', () => submitLoot('restart'));
 
   giftForm.addEventListener('submit', async (event) => {

@@ -49,6 +49,7 @@ LOOT_CATEGORY_LABELS = {
     "other": "Vòng quay khác",
 }
 WHEEL_TABLE_CATEGORIES = {0: "bronze", 1: "silver", 4: "activity"}
+WHEEL_TICKET_TOKENS = {0: 5, 1: 6, 4: 9}
 LEGACY_LABEL_TRANSLATIONS = (
     ("卖钱专用", "Dùng để bán lấy vàng"),
     ("随机抽到紫色装备", "Ngẫu nhiên nhận trang bị tím"),
@@ -141,6 +142,19 @@ def vietnam_time_to_utc(value: object) -> str:
     hour, minute = map(int, value.split(":"))
     utc_hour = (hour - VN_UTC_OFFSET_HOURS) % 24
     return f"h{utc_hour:02d};n{minute:02d}"
+
+
+def wheel_window_open(value: str) -> bool | None:
+    parts = value.split()
+    if len(parts) != 4:
+        return None
+    try:
+        opening = dt.datetime.strptime(" ".join(parts[:2]), "%Y/%m/%d %H:%M:%S")
+        closing = dt.datetime.strptime(" ".join(parts[2:]), "%Y/%m/%d %H:%M:%S")
+    except ValueError:
+        return None
+    now = dt.datetime.now()
+    return opening <= now <= closing
 
 
 def reward_rows(text: str, template_id: int) -> tuple[re.Match[str], list[dict]]:
@@ -527,6 +541,7 @@ def turntable_references(turntable_text: str) -> tuple[dict[int, dict], set[int]
         display_id = int(display)
         display_ids.add(display_id)
         pools = []
+        pools_by_mode = {}
         for key in ("dg1", "dg2", "dg3", "dg4", "dgjp1", "dgjp2", "dgjp3", "dgjp4"):
             value = attr(tag, key)
             if value is not None:
@@ -534,9 +549,31 @@ def turntable_references(turntable_text: str) -> tuple[dict[int, dict], set[int]
                     raise RequestError(f"Turntable {table_id} has an invalid {key} group")
                 pool_id = int(value)
                 pools.append(pool_id)
+                pools_by_mode[key] = pool_id
                 pool_ids.add(pool_id)
-        tables[table_id] = {"id": table_id, "display_group": display_id,
-                            "pool_groups": pools, "time_window": attr(tag, "time") or ""}
+        raw_level = attr(tag, "lv")
+        raw_cost_type = attr(tag, "cost")
+        raw_cost = attr(tag, "costx")
+        if (raw_level is None or not raw_level.isdigit() or raw_cost_type is None
+                or not raw_cost_type.isdigit() or raw_cost is None or not raw_cost.isdigit()):
+            raise RequestError(f"Turntable {table_id} has invalid level or spin cost")
+        raw_jackpot_enabled = attr(tag, "jpenable")
+        raw_countcut = attr(tag, "countcut") or ""
+        if raw_jackpot_enabled not in {"0", "1"}:
+            raise RequestError(f"Turntable {table_id} has an invalid jackpot setting")
+        count_cut = raw_countcut.split(",") if raw_countcut else []
+        if any(not value.isdigit() or int(value) < 1 for value in count_cut):
+            raise RequestError(f"Turntable {table_id} has invalid draw-count thresholds")
+        tables[table_id] = {
+            "id": table_id, "display_group": display_id, "pool_groups": pools,
+            "pools_by_mode": pools_by_mode,
+            "time_window": attr(tag, "time") or "",
+            "showtime_window": attr(tag, "showtime") or "",
+            "min_level": int(raw_level), "cost_type": int(raw_cost_type),
+            "cost": int(raw_cost),
+            "count_cut": [int(value) for value in count_cut],
+            "jackpot_enabled": raw_jackpot_enabled == "1",
+        }
     if not tables:
         raise RequestError("No active turntable definitions were found")
     return tables, display_ids, pool_ids
@@ -657,7 +694,23 @@ def loot_index() -> dict:
     wheel_tables = [{"id": table_id, "category": table["category"],
                      "category_label": table["category_label"],
                      "label": f"{table['category_label']} · vòng {table_id} · {table['label']}" +
-                     (f" · lịch {table['time_window']}" if table["time_window"] else "")}
+                     (f" · lịch {table['time_window']}" if table["time_window"] else ""),
+                     "min_level": table["min_level"],
+                     "ticket_token_id": WHEEL_TICKET_TOKENS.get(table_id),
+                     "ticket_pool_group": table["pools_by_mode"].get("dg1"),
+                     "diamond_pool_groups": [table["pools_by_mode"][key]
+                                              for key in ("dg2", "dg3", "dg4")
+                                              if key in table["pools_by_mode"]],
+                     "diamond_cost_per_draw": table["cost"] if table["cost_type"] == 4 else None,
+                     "diamond_cost_x10": table["cost"] * 10 if table["cost_type"] == 4 else None,
+                     "count_cut": table["count_cut"],
+                     "jackpot_enabled": table["jackpot_enabled"],
+                     "jackpot_pool_groups": [table["pools_by_mode"][key]
+                                             for key in ("dgjp1", "dgjp2", "dgjp3", "dgjp4")
+                                             if key in table["pools_by_mode"]],
+                     "time_window": table["time_window"],
+                     "showtime_window": table["showtime_window"],
+                     "wheel_open": wheel_window_open(table["time_window"])}
                     for table_id, table in sorted(tables.items())]
     return {"ok": True, "chest_groups": chest_groups,
             "wheel_groups": wheel_groups, "wheel_tables": wheel_tables,
@@ -832,6 +885,53 @@ def update_loot(request: dict) -> dict:
             "message": message}
 
 
+def wheel_schedule_value(value: object, field: str) -> tuple[dt.datetime, str]:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", value):
+        raise RequestError(f"Enter a valid event-wheel {field} date and time")
+    try:
+        parsed = dt.datetime.strptime(value, "%Y-%m-%dT%H:%M")
+    except ValueError as exc:
+        raise RequestError(f"Enter a valid event-wheel {field} date and time") from exc
+    if not 2000 <= parsed.year <= 2100:
+        raise RequestError("Event-wheel dates must be between 2000 and 2100")
+    return parsed, parsed.strftime("%Y/%m/%d %H:%M:00")
+
+
+def update_wheel_schedule(request: dict) -> dict:
+    if request.get("wheel_id") != 4:
+        raise RequestError("Only the event wheel has an editable schedule")
+    restart_now = request.get("restart_now")
+    if not isinstance(restart_now, bool):
+        raise RequestError("Restart choice must be explicit")
+    start, start_value = wheel_schedule_value(request.get("start_time"), "start")
+    end, end_value = wheel_schedule_value(request.get("end_time"), "end")
+    if start >= end:
+        raise RequestError("Event-wheel end time must be after its start time")
+
+    current = TURNTABLE_CONFIG.read_bytes().decode("utf-8")
+    match = matching_tag(current, "tb", "id", "4")
+    tag = match.group(0)
+    updated_tag = set_attr(tag, "time", f"{start_value} {end_value}")
+    updated_tag = set_attr(updated_tag, "showtime", f"{start_value} {end_value}")
+    updated = current[:match.start()] + updated_tag + current[match.end():]
+    try:
+        ElementTree.fromstring(updated)
+    except ElementTree.ParseError as exc:
+        raise RequestError("Generated event-wheel XML is invalid") from exc
+
+    backup = save_atomically(TURNTABLE_CONFIG, updated)
+    if restart_now:
+        active = restart_core()
+        message = ("Đã lưu lịch và khởi động lại game core." if active else
+                   "Đã lưu lịch; game core chưa khởi động lại. Có thể bấm Áp dụng để thử lại.")
+    else:
+        active = service_active()
+        message = "Đã lưu lịch vòng quay sự kiện. Cần khởi động lại game core để áp dụng."
+    return {"ok": True, "saved": True, "backup": backup,
+            "restart_now": restart_now, "game_core_active": active,
+            "message": message}
+
+
 def restart_core() -> bool:
     try:
         restart = subprocess.run(["systemctl", "restart", SERVICE],
@@ -854,6 +954,9 @@ def main() -> int:
             return 0
         if action == "loot_update":
             reply(**update_loot(request))
+            return 0
+        if action == "wheel_schedule_update":
+            reply(**update_wheel_schedule(request))
             return 0
         if action not in {"read", "update", "restart"}:
             raise RequestError("Unsupported action")

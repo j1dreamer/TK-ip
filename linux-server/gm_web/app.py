@@ -1416,6 +1416,18 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                         "rows": data.get("rows"),
                         "restart_now": restart_now,
                     }
+                elif action == "wheel_schedule":
+                    restart_now = data.get("restart_now")
+                    if not isinstance(restart_now, bool):
+                        self._send_json(400, {"error": "Restart choice must be explicit"})
+                        return
+                    payload = {
+                        "action": "wheel_schedule_update",
+                        "wheel_id": data.get("wheel_id"),
+                        "start_time": data.get("start_time"),
+                        "end_time": data.get("end_time"),
+                        "restart_now": restart_now,
+                    }
                 elif action == "restart":
                     payload = {"action": "restart"}
                 else:
@@ -1423,9 +1435,9 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     return
                 try:
                     result = _worldboss_helper(payload)
-                    LOG.info("gm_audit admin=%s loot_action=%s file=%s group_id=%s restart=%s",
+                    LOG.info("gm_audit admin=%s loot_action=%s file=%s group_id=%s wheel_id=%s restart=%s",
                              session[1], action, data.get("file", "-"),
-                             data.get("group_id", "-"),
+                             data.get("group_id", "-"), data.get("wheel_id", "-"),
                              bool(data.get("restart_now")) or action == "restart")
                     self._send_json(200, result)
                 except RuntimeError as exc:

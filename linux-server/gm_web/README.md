@@ -179,13 +179,16 @@ The `Rương & vòng quay` tab reads the chest draw groups 10–32 from
 and `dgjp1`–`dgjp4` references in `turntable.xml` into `turntableitem.xml`. It
 also includes nested wheel reward groups reachable from those pools. The page
 shows the three chest categories and configured wheel types as visible filters,
-then lists each pool with its row count and rate total. For each
-reward row, it can change the configured value and quantity or hero level; item
-and hero IDs must exist in the installed catalogs. Pool row counts and total
-rates stay fixed, and reward types cannot be changed. Wheel display groups allow
-editing the icon and label shown to players. Time-limited wheel pools display
-their configured `time` window; editing a pool does not activate a wheel whose
-configured window has expired.
+then lists each pool with its row count and rate total. For each reward row, it
+can change the configured value and quantity or hero level; item and hero IDs
+must exist in the installed catalogs. Pool row counts and total rates stay
+fixed, and reward types cannot be changed. Wheel display groups allow editing
+the icon and label shown to players. The wheel panel separates ticket x1/x10
+from diamond x1/x10, shows the ticket pool (`dg1`), paid-draw pools (`dg2`–`dg4`)
+and their configured draw-count thresholds, and lists jackpot pools when jackpot
+is enabled. Ticket draws use one ticket per pull; diamond x10 is ten times the
+configured per-pull cost. The event-wheel start/end schedule updates both `time`
+and `showtime`, so an expired event wheel can be opened from the GM page.
 
 Each opening uses the one drop group selected by its configured draw mode and
 condition, such as a normal draw or a first-draw/ten-draw guarantee. Groups are

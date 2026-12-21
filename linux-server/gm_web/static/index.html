@@ -237,6 +237,25 @@
           </div>
           <p id="loot-group-note" class="muted loot-group-note" role="status">Đang tải danh sách nhóm thưởng…</p>
         </section>
+        <section id="wheel-settings-panel" class="panel wheel-settings-panel is-hidden" aria-labelledby="wheel-settings-title">
+          <div class="panel-heading"><div><p class="section-kicker">Lượt quay</p><h3 id="wheel-settings-title">Vé quay, kim cương và lịch sự kiện</h3></div></div>
+          <p class="wheel-settings-intro">Quay bằng vé dùng một vé cho mỗi lượt; x10 dùng mười vé. Quay kim cương lấy giá x1 trong cấu hình, x10 bằng mười lần giá đó.</p>
+          <div id="wheel-mode-cards" class="wheel-mode-cards" aria-live="polite"></div>
+          <form id="wheel-schedule-form" class="event-save-form wheel-schedule-form">
+            <div class="wheel-schedule-fields">
+              <label for="wheel-start">Vòng quay sự kiện mở từ · giờ server</label>
+              <input id="wheel-start" type="datetime-local" required>
+              <label for="wheel-end">Đóng lúc · giờ server</label>
+              <input id="wheel-end" type="datetime-local" required>
+            </div>
+            <label class="event-restart-choice" for="wheel-restart">
+              <input id="wheel-restart" type="checkbox">
+              Khởi động lại game core sau khi lưu để áp dụng ngay
+            </label>
+            <button class="button button-primary" type="submit">Lưu lịch vòng quay sự kiện</button>
+            <p id="wheel-settings-status" class="muted" role="status">Đang tải cấu hình vòng quay…</p>
+          </form>
+        </section>
         <section class="panel loot-rows-panel" aria-labelledby="loot-rows-title">
           <div class="panel-heading"><div><p class="section-kicker">Danh sách gacha</p><h3 id="loot-rows-title">Phần thưởng trong nhóm</h3></div></div>
           <div id="loot-rows" class="loot-rows" aria-live="polite">
