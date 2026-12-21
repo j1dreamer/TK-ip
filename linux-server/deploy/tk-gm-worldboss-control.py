@@ -323,8 +323,9 @@ def update_schedule(text: str, boss_id: int, open_time: str, close_time: str) ->
         raise RequestError("Only configured world bosses can be edited")
     opening = vietnam_time_to_utc(open_time)
     closing = vietnam_time_to_utc(close_time)
-    if close_time <= open_time or closing <= opening:
-        raise RequestError("Keep the daily schedule within the same Vietnam and UTC day")
+    # The game stores a UTC daily window; its Vietnam-time display may cross midnight.
+    if closing <= opening:
+        raise RequestError("The converted schedule must stay within one UTC day")
     match = matching_tag(text, "worldboss", "id", str(boss_id))
     tag = match.group(0)
     desc = f"Mỗi ngày {open_time}-{close_time} (giờ Việt Nam)"
