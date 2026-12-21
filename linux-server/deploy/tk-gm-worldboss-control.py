@@ -184,6 +184,49 @@ def reward_rows(text: str, template_id: int) -> tuple[re.Match[str], list[dict]]
     return block, rows
 
 
+def read_only_reward_rows(text: str, template_id: int, item_names: dict[int, str]) -> list[dict]:
+    comments = comment_ranges(text)
+    blocks = [match for match in re.finditer(r"<rewardtemplate\b[^>]*>[\s\S]*?</rewardtemplate>", text)
+              if not is_commented(match.start(), comments)
+              and attr(match.group(0).split(">", 1)[0] + ">", "id") == str(template_id)]
+    if len(blocks) != 1:
+        raise RequestError(f"Expected one active reward template {template_id}")
+    block = blocks[0].group(0)
+    block_comments = comment_ranges(block)
+    rows = []
+    for match in re.finditer(r"<r\b[^>]*>", block):
+        if is_commented(match.start(), block_comments):
+            continue
+        tag = match.group(0)
+        rank = attr(tag, "rankrange")
+        if not rank:
+            raise RequestError(f"Reward template {template_id} contains a row without a rank range")
+        display_rewards = []
+        for index in range(12):
+            reward_type = attr(tag, f"g{index}")
+            if reward_type is None:
+                continue
+            reward_x = attr(tag, f"g{index}x")
+            reward_y = attr(tag, f"g{index}y")
+            if reward_type == "1" and reward_x is not None:
+                display_rewards.append({"label": f"Vàng × {int(reward_x):,}"})
+            elif reward_type == "7" and reward_x is not None and reward_y is not None:
+                name = item_names.get(int(reward_x), f"Vật phẩm #{reward_x}")
+                display_rewards.append({"label": f"{name} × {int(reward_y)}"})
+            elif reward_type == "43" and reward_x is not None and reward_y is not None:
+                display_rewards.append({"label": f"Lượt quay loại {int(reward_x)} × {int(reward_y)}"})
+            else:
+                value = f" · mã {reward_x}" if reward_x is not None else ""
+                amount = f" × {reward_y}" if reward_y is not None else ""
+                display_rewards.append({"label": f"Quà loại {reward_type}{value}{amount}"})
+        if not display_rewards:
+            raise RequestError(f"Reward template {template_id} contains an empty reward row")
+        rows.append({"rankrange": rank, "display_rewards": display_rewards})
+    if not rows:
+        raise RequestError(f"Reward template {template_id} has no displayable rows")
+    return rows
+
+
 def read_configuration(text: str) -> dict:
     bosses = []
     for boss_id in sorted(BOSS_IDS):
@@ -221,6 +264,17 @@ def read_configuration(text: str) -> dict:
                           "description": ("Nhánh thưởng khi Baron còn sống; mỗi dòng áp dụng theo hạng gây sát thương."
                                           if template_id == 0 else
                                           "Nhánh thưởng sau khi Baron chết; mỗi dòng áp dụng theo hạng gây sát thương."),
+                          "editable": True,
+                          "rows": rows})
+    for template_id in (6, 7):
+        rows = read_only_reward_rows(text, template_id, item_names)
+        templates.append({"id": template_id,
+                          "label": ("Người Đá chưa bị hạ · mẫu quà #6" if template_id == 6
+                                    else "Người Đá bị hạ · mẫu quà #7"),
+                          "description": ("Nhánh thưởng khi Người Đá còn sống; mỗi dòng áp dụng theo hạng gây sát thương."
+                                          if template_id == 6 else
+                                          "Nhánh thưởng sau khi Người Đá chết; mỗi dòng áp dụng theo hạng gây sát thương."),
+                          "editable": False,
                           "rows": rows})
     return {"ok": True, "timezone": "Asia/Ho_Chi_Minh (UTC+7)", "bosses": bosses,
             "templates": templates,

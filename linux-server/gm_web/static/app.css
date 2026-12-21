@@ -196,6 +196,7 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .event-reward-description { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .event-reward-list { display: grid; gap: 8px; padding: 12px; }
 .event-reward-row { display: grid; grid-template-columns: minmax(70px, .7fr) minmax(95px, 1.2fr) minmax(65px, .75fr); align-items: start; gap: 8px; padding: 9px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 4px; }
+.event-reward-readonly { grid-template-columns: minmax(0, 1fr); }
 .event-reward-row strong { grid-column: 1 / -1; color: var(--brass-bright); font-size: 11px; }
 .event-reward-field { display: grid; gap: 4px; min-width: 0; }
 .event-reward-row label { color: var(--muted); font-size: 9px; }

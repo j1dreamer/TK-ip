@@ -522,7 +522,6 @@
   function renderWorldbossSchedule() {
     const selected = Number(document.getElementById('worldboss-id').value);
     const isStone = selected === 6;
-    document.getElementById('worldboss-rewards').classList.toggle('is-hidden', isStone);
     document.getElementById('worldboss-reward-search').classList.toggle('is-hidden', isStone);
     document.querySelector('#worldboss-form button[type="submit"]').textContent = isStone ? 'Lưu lịch Người Đá' : 'Lưu lịch và phần thưởng Baron';
     const boss = worldbossConfig?.bosses?.find((entry) => Number(entry.id) === selected);
@@ -534,7 +533,9 @@
   function renderWorldbossRewards() {
     const target = document.getElementById('worldboss-rewards');
     target.replaceChildren();
-    for (const template of worldbossConfig?.templates || []) {
+    const isStone = Number(document.getElementById('worldboss-id').value) === 6;
+    const visibleTemplateIds = isStone ? new Set([6, 7]) : new Set([0, 1]);
+    for (const template of (worldbossConfig?.templates || []).filter((entry) => visibleTemplateIds.has(Number(entry.id)))) {
       const panel = document.createElement('section');
       panel.className = 'panel event-reward-panel';
       const heading = document.createElement('div');
@@ -558,6 +559,25 @@
         const rank = document.createElement('strong');
         const [rankStart, rankEnd] = String(reward.rankrange).split(',').map(Number);
         rank.textContent = rankStart === rankEnd ? `Hạng ${rankStart}` : `Hạng ${rankStart}–${rankEnd}`;
+        if (!template.editable) {
+          row.classList.add('event-reward-readonly');
+          const bonusField = document.createElement('div');
+          bonusField.className = 'event-reward-bonus';
+          const bonusLabel = document.createElement('small');
+          bonusLabel.textContent = 'Phần thưởng';
+          const bonusList = document.createElement('div');
+          bonusList.className = 'event-reward-badges';
+          for (const item of reward.display_rewards || []) {
+            const badge = document.createElement('span');
+            badge.className = 'event-reward-badge';
+            badge.textContent = item.label;
+            bonusList.append(badge);
+          }
+          bonusField.append(bonusLabel, bonusList);
+          row.append(rank, bonusField);
+          list.append(row);
+          continue;
+        }
         const goldField = document.createElement('div'); goldField.className = 'event-reward-field';
         const goldLabel = document.createElement('label');
         goldLabel.textContent = 'Vàng';
@@ -676,12 +696,14 @@
     } else {
       const openTime = document.getElementById('worldboss-open').value;
       const closeTime = document.getElementById('worldboss-close').value;
-      const rows = [...document.querySelectorAll('.event-reward-row')].map((row) => ({
+      const rows = [...document.querySelectorAll('.event-reward-row')]
+        .filter((row) => row.querySelector('[data-reward-field="gold"]'))
+        .map((row) => ({
         template_id: Number(row.dataset.templateId), rankrange: row.dataset.rankrange,
         gold: Number(row.querySelector('[data-reward-field="gold"]').value),
         item_id: Number(row.querySelector('[data-reward-field="item_id"]').value),
         quantity: Number(row.querySelector('[data-reward-field="quantity"]').value),
-      }));
+        }));
       if (!openTime || !closeTime || rows.some((row) => Object.values(row).some((value) => typeof value === 'number' && !Number.isSafeInteger(value)))) {
         showToast('Kiểm tra lại giờ và các số trong phần thưởng.', true);
         return;
@@ -1340,7 +1362,10 @@
     giftCodeCount.disabled = Boolean(event.currentTarget.value.trim());
   });
 
-  document.getElementById('worldboss-id').addEventListener('change', renderWorldbossSchedule);
+  document.getElementById('worldboss-id').addEventListener('change', () => {
+    renderWorldbossSchedule();
+    renderWorldbossRewards();
+  });
   document.getElementById('event-item-search').addEventListener('input', (event) => {
     clearTimeout(worldbossItemSearchTimer);
     const query = event.currentTarget.value;

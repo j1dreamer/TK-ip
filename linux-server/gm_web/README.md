@@ -136,13 +136,16 @@ high item IDs in game before distributing them widely.
 
 The `Sự kiện` tab edits the existing Baron IDs 1–3 and stone boss ID 6
 schedules; reward editing is limited to Baron templates 0–1 in
-`/opt/loltk/Server/servermanager/config/worldboss.xml`. All three Baron
-difficulties share these two templates: template 0 is used while Baron is
-alive, and template 1 is used after Baron is defeated. Each
-configured rank band receives its displayed gold and primary item, plus the
-preserved bonus rewards (wheel turns and, on the kill template, Baron chests).
-The UI shows these bonus rewards but only edits gold and the primary item
-ID/quantity. Schedule inputs are Vietnam local time (UTC+7); the helper
+`/opt/loltk/Server/servermanager/config/worldboss.xml`. It also displays stone
+boss templates 6–7 as read-only. All three Baron difficulties share templates
+0–1: template 0 is used while Baron is alive, and template 1 is used after
+Baron is defeated. Stone boss uses templates 6–7 for the same alive/dead
+branches. Each
+configured Baron rank band receives its displayed gold and primary item, plus
+the preserved bonus rewards (wheel turns and, on the kill template, Baron
+chests). The UI shows these bonus rewards but only edits gold and the primary
+item ID/quantity. Stone rows show all configured gold, items and wheel turns as
+read-only. Schedule inputs are Vietnam local time (UTC+7); the helper
 converts them to the XML's UTC `hHH;nMM` daily format, independent of the VPS
 timezone. The converted UTC window must stay within one UTC day; its
 Vietnam-time display may cross midnight (for example, 16:00–00:00 is
@@ -193,6 +196,18 @@ Every save creates a timestamped backup beside the edited XML and preserves its
 owner and mode. The game core reads these settings at startup; choose the restart
 option to apply immediately, which disconnects online players, or save and use
 the separate apply button later.
+
+## Gameplay currency drops
+
+`linux-server/deploy/update-gameplay-currency-drops.py` raises gold and
+diamond quantities by 25x in the active `drop.xml`, `turntableitem.xml`, and
+`worldboss.xml` reward tables. It leaves existing drop rates unchanged. It
+also adds 25/50/75-diamond rewards to the three Ice King expedition chest
+groups (`1000`–`1002`), keeping each group's total rate at 10,000 and leaving
+hero summon rates unchanged. The script first prints a dry-run summary; pass
+`--apply` to save the three files with timestamped backups. Restart
+`ttyx-wine-core.service` after applying the changes so the game core reloads
+the reward tables.
 
 ## Update an installed portal
 
