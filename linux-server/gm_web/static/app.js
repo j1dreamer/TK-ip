@@ -1295,6 +1295,7 @@
   }
 
   const shopKindFallbacks = {
+    0: 'Shop thường',
     3: 'Shop Xếp Hạng', 4: 'Shop Băng Vương', 7: 'Shop Đỉnh Cao',
   };
 
