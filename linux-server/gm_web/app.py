@@ -1428,6 +1428,17 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                         "end_time": data.get("end_time"),
                         "restart_now": restart_now,
                     }
+                elif action == "hero_rate_reduce":
+                    restart_now = data.get("restart_now")
+                    if not isinstance(restart_now, bool):
+                        self._send_json(400, {"error": "Restart choice must be explicit"})
+                        return
+                    preview_only = data.get("preview_only", False)
+                    if not isinstance(preview_only, bool):
+                        self._send_json(400, {"error": "Preview choice must be explicit"})
+                        return
+                    payload = {"action": "hero_rate_reduce", "restart_now": restart_now,
+                               "preview_only": preview_only}
                 elif action == "restart":
                     payload = {"action": "restart"}
                 else:
