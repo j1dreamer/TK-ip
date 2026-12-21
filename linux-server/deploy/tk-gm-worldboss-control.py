@@ -44,12 +44,11 @@ LOOT_CATEGORY_LABELS = {
     "diamond": "Rương kim cương",
     "bronze": "Vòng quay đồng",
     "silver": "Vòng quay bạc",
-    "activity": "Vòng quay hoạt động",
+    "activity": "Vòng quay sự kiện",
     "mixed": "Nhiều loại vòng quay",
     "other": "Vòng quay khác",
 }
 WHEEL_TABLE_CATEGORIES = {0: "bronze", 1: "silver", 4: "activity"}
-WHEEL_TICKET_TOKENS = {0: 5, 1: 6, 4: 9}
 LEGACY_LABEL_TRANSLATIONS = (
     ("卖钱专用", "Dùng để bán lấy vàng"),
     ("随机抽到紫色装备", "Ngẫu nhiên nhận trang bị tím"),
@@ -57,7 +56,7 @@ LEGACY_LABEL_TRANSLATIONS = (
     ("随机抽到橙色装备残卷", "Ngẫu nhiên nhận mảnh bản vẽ trang bị cam"),
     ("可顶替部分英雄魂石", "Có thể thay thế một phần mảnh tướng"),
     ("英雄升级专用", "Dùng để tăng kinh nghiệm tướng"),
-    ("附魔专用", "Dùng để cường hoá"),
+    ("附魔专用", "Dùng để nâng cấp"),
     ("第3～n次", "từ lần 3"), ("第3-n次", "từ lần 3"),
     ("前10次", "10 lần đầu"), ("前3次", "3 lần đầu"),
     ("第2次", "lần 2"), ("第1次", "lần 1"),
@@ -153,8 +152,24 @@ def wheel_window_open(value: str) -> bool | None:
         closing = dt.datetime.strptime(" ".join(parts[2:]), "%Y/%m/%d %H:%M:%S")
     except ValueError:
         return None
-    now = dt.datetime.now()
+    opening = opening.replace(tzinfo=dt.timezone.utc)
+    closing = closing.replace(tzinfo=dt.timezone.utc)
+    now = dt.datetime.now(dt.timezone.utc)
     return opening <= now <= closing
+
+
+def wheel_window_to_vietnam(value: str) -> str:
+    """Convert the game's UTC wheel window to the Vietnam-time admin display."""
+    parts = value.split()
+    if len(parts) != 4:
+        return value
+    try:
+        opening = dt.datetime.strptime(" ".join(parts[:2]), "%Y/%m/%d %H:%M:%S")
+        closing = dt.datetime.strptime(" ".join(parts[2:]), "%Y/%m/%d %H:%M:%S")
+    except ValueError:
+        return value
+    offset = dt.timedelta(hours=VN_UTC_OFFSET_HOURS)
+    return f"{(opening + offset):%Y/%m/%d %H:%M:%S} {(closing + offset):%Y/%m/%d %H:%M:%S}"
 
 
 def reward_rows(text: str, template_id: int) -> tuple[re.Match[str], list[dict]]:
@@ -567,7 +582,8 @@ def turntable_references(turntable_text: str) -> tuple[dict[int, dict], set[int]
         tables[table_id] = {
             "id": table_id, "display_group": display_id, "pool_groups": pools,
             "pools_by_mode": pools_by_mode,
-            "time_window": attr(tag, "time") or "",
+            "time_window_utc": attr(tag, "time") or "",
+            "time_window": wheel_window_to_vietnam(attr(tag, "time") or ""),
             "showtime_window": attr(tag, "showtime") or "",
             "min_level": int(raw_level), "cost_type": int(raw_cost_type),
             "cost": int(raw_cost),
@@ -696,8 +712,7 @@ def loot_index() -> dict:
                      "label": f"{table['category_label']} · vòng {table_id} · {table['label']}" +
                      (f" · lịch {table['time_window']}" if table["time_window"] else ""),
                      "min_level": table["min_level"],
-                     "ticket_token_id": WHEEL_TICKET_TOKENS.get(table_id),
-                     "ticket_pool_group": table["pools_by_mode"].get("dg1"),
+                     "free_spin_pool_group": table["pools_by_mode"].get("dg1"),
                      "diamond_pool_groups": [table["pools_by_mode"][key]
                                               for key in ("dg2", "dg3", "dg4")
                                               if key in table["pools_by_mode"]],
@@ -710,7 +725,7 @@ def loot_index() -> dict:
                                              if key in table["pools_by_mode"]],
                      "time_window": table["time_window"],
                      "showtime_window": table["showtime_window"],
-                     "wheel_open": wheel_window_open(table["time_window"])}
+                     "wheel_open": wheel_window_open(table["time_window_utc"])}
                     for table_id, table in sorted(tables.items())]
     return {"ok": True, "chest_groups": chest_groups,
             "wheel_groups": wheel_groups, "wheel_tables": wheel_tables,
@@ -885,6 +900,206 @@ def update_loot(request: dict) -> dict:
             "message": message}
 
 
+def reachable_group_data(text: str, roots: set[int], excluded: set[int] | None = None) -> dict[int, tuple[list[dict], str | None]]:
+    """Read each active group reachable through t=34 once, keeping unsafe groups visible."""
+    excluded = excluded or set()
+    active_ids = set()
+    for match in active_group_matches(text):
+        raw_id = attr(match.group(0).split(">", 1)[0] + ">", "id")
+        if raw_id and raw_id.isdigit():
+            active_ids.add(int(raw_id))
+    missing = (roots - excluded) - active_ids
+    if missing:
+        raise RequestError("A configured reward pool points to a missing group")
+    pending = sorted(roots - excluded, reverse=True)
+    groups: dict[int, tuple[list[dict], str | None]] = {}
+    while pending:
+        group_id = pending.pop()
+        if group_id in groups or group_id in excluded:
+            continue
+        block = group_match(text, group_id).group(0)
+        rows, issue = safe_indexed_group_rows(block)
+        groups[group_id] = (rows, issue)
+        # Oversized groups still return parsed rows, so their nested groups can
+        # be reported too. Malformed groups are skipped safely.
+        for row in rows:
+            child_id = row["x"]
+            if row["type"] == 34 and child_id in active_ids and child_id not in excluded:
+                if child_id not in groups:
+                    pending.append(child_id)
+    return groups
+
+
+def allocate_weighted_rate(total: int, weights: list[tuple[int, int]]) -> dict[int, int]:
+    """Allocate an integer total proportionally, using row order to break ties."""
+    weight_total = sum(weight for _index, weight in weights)
+    if total < 0 or weight_total <= 0:
+        raise RequestError("A reward group has no positive rate to redistribute")
+    result: dict[int, int] = {}
+    remainders = []
+    for index, weight in weights:
+        value, remainder = divmod(total * weight, weight_total)
+        result[index] = value
+        remainders.append((remainder, index))
+    remaining = total - sum(result.values())
+    for _remainder, index in sorted(remainders, key=lambda pair: (-pair[0], pair[1]))[:remaining]:
+        result[index] += 1
+    return result
+
+
+def halve_hero_rates(text: str, groups: dict[int, tuple[list[dict], str | None]],
+                     file_key: str) -> tuple[str, list[dict], list[dict]]:
+    new_rates: dict[int, list[int]] = {}
+    changed = []
+    skipped = []
+    for group_id, (rows, issue) in sorted(groups.items()):
+        hero_indexes = [index for index, row in enumerate(rows) if row["type"] == 8]
+        if not hero_indexes:
+            if issue:
+                skipped.append({"file": file_key, "id": group_id, "reason": issue})
+            continue
+        if issue:
+            skipped.append({"file": file_key, "id": group_id, "reason": issue})
+            continue
+        if any(not 0 <= row["rate"] <= MAX_AMOUNT for row in rows):
+            skipped.append({"file": file_key, "id": group_id,
+                            "reason": "A reward rate is outside the safe range"})
+            continue
+        hero_total = sum(rows[index]["rate"] for index in hero_indexes)
+        nonhero_indexes = [index for index, row in enumerate(rows) if row["type"] != 8]
+        nonhero_weights = [(index, rows[index]["rate"]) for index in nonhero_indexes]
+        if hero_total <= 0:
+            skipped.append({"file": file_key, "id": group_id,
+                            "reason": "Hero reward rows have no positive rate"})
+            continue
+        nonhero_total = sum(weight for _index, weight in nonhero_weights)
+        if nonhero_total <= 0:
+            skipped.append({"file": file_key, "id": group_id,
+                            "reason": "No positive non-hero rate is available for redistribution"})
+            continue
+
+        # Keep the closest whole-number half (rounding up); move the rest to
+        # non-hero rows in proportion to their existing rates.
+        new_hero_total = (hero_total + 1) // 2
+        removed = hero_total - new_hero_total
+        updated = [row["rate"] for row in rows]
+        updated_hero = allocate_weighted_rate(
+            new_hero_total, [(index, rows[index]["rate"]) for index in hero_indexes])
+        updated_nonhero = allocate_weighted_rate(
+            nonhero_total + removed, nonhero_weights)
+        for index, rate in updated_hero.items():
+            updated[index] = rate
+        for index, rate in updated_nonhero.items():
+            updated[index] = rate
+        if any(rate > MAX_AMOUNT for rate in updated):
+            skipped.append({"file": file_key, "id": group_id,
+                            "reason": "Redistribution would exceed the safe row-rate limit"})
+            continue
+        old_total = sum(row["rate"] for row in rows)
+        if sum(updated) != old_total:
+            raise RequestError("Internal rate redistribution did not preserve the pool total")
+        new_rates[group_id] = updated
+        changed.append({"file": file_key, "id": group_id, "hero_rows": len(hero_indexes),
+                        "old_hero_rate": hero_total, "new_hero_rate": new_hero_total,
+                        "rate_total": old_total})
+
+    if not new_rates:
+        return text, changed, skipped
+
+    replacements = []
+    for group_id, rates in new_rates.items():
+        match = group_match(text, group_id)
+        block = match.group(0)
+        comments = comment_ranges(block)
+        index = 0
+
+        def update_row(row_match: re.Match[str]) -> str:
+            nonlocal index
+            if is_commented(row_match.start(), comments):
+                return row_match.group(0)
+            if index >= len(rates):
+                raise RequestError("Reward group changed while applying the rate reduction")
+            tag = set_attr(row_match.group(0), "rate", str(rates[index]))
+            index += 1
+            return tag
+
+        updated_block = re.sub(r"<drop\b[^>]*>", update_row, block)
+        if index != len(rates):
+            raise RequestError("Reward group changed while applying the rate reduction")
+        replacements.append((match.start(), match.end(), updated_block))
+    updated_text = text
+    for start, end, replacement in sorted(replacements, reverse=True):
+        updated_text = updated_text[:start] + replacement + updated_text[end:]
+    try:
+        ElementTree.fromstring(updated_text)
+    except ElementTree.ParseError as exc:
+        raise RequestError("Generated reward XML is invalid") from exc
+    return updated_text, changed, skipped
+
+
+def update_hero_rates(request: dict) -> dict:
+    restart_now = request.get("restart_now")
+    if not isinstance(restart_now, bool):
+        raise RequestError("Restart choice must be explicit")
+    preview_only = request.get("preview_only", False)
+    if not isinstance(preview_only, bool):
+        raise RequestError("Preview choice must be explicit")
+    if preview_only and restart_now:
+        raise RequestError("Preview cannot restart the game core")
+
+    drop_text = DROP_CONFIG.read_bytes().decode("utf-8")
+    wheel_text = TURNTABLE_ITEM_CONFIG.read_bytes().decode("utf-8")
+    turntable_text = TURNTABLE_CONFIG.read_bytes().decode("utf-8")
+    ElementTree.fromstring(drop_text)
+    ElementTree.fromstring(wheel_text)
+    ElementTree.fromstring(turntable_text)
+
+    drop_group_ids = {int(attr(match.group(0).split(">", 1)[0] + ">", "id"))
+                      for match in active_group_matches(drop_text)
+                      if (attr(match.group(0).split(">", 1)[0] + ">", "id") or "").isdigit()
+                      and int(attr(match.group(0).split(">", 1)[0] + ">", "id")) in CHEST_GROUP_IDS}
+    _tables, display_ids, pool_ids = turntable_references(turntable_text)
+    drop_groups = reachable_group_data(drop_text, drop_group_ids)
+    wheel_groups = reachable_group_data(wheel_text, pool_ids, display_ids)
+
+    updated_drop, drop_changes, drop_skipped = halve_hero_rates(drop_text, drop_groups, "drop")
+    updated_wheel, wheel_changes, wheel_skipped = halve_hero_rates(
+        wheel_text, wheel_groups, "turntableitem")
+    changes = drop_changes + wheel_changes
+    skipped = drop_skipped + wheel_skipped
+    if not changes:
+        return {"ok": False, "saved": False, "changed_groups": [],
+                "skipped_groups": skipped,
+                "message": "Không tìm thấy nhóm có tướng trực tiếp để giảm tỉ lệ an toàn."}
+
+    summary = {"changed_groups": changes,
+               "changed_group_count": len(changes),
+               "changed_hero_rows": sum(group["hero_rows"] for group in changes),
+               "removed_rate": sum(group["old_hero_rate"] - group["new_hero_rate"] for group in changes),
+               "skipped_groups": skipped}
+    if preview_only:
+        return {"ok": True, "saved": False, "preview": True, **summary,
+                "message": f"Bản xem trước: sẽ giảm tỉ lệ tướng trong {len(changes)} nhóm; "
+                           f"bỏ qua {len(skipped)} nhóm không an toàn."}
+
+    backups = []
+    if updated_drop != drop_text:
+        backups.append({"file": "drop", "name": save_atomically(DROP_CONFIG, updated_drop)})
+    if updated_wheel != wheel_text:
+        backups.append({"file": "turntableitem", "name": save_atomically(TURNTABLE_ITEM_CONFIG, updated_wheel)})
+
+    if restart_now:
+        active = restart_core()
+        message = ("Đã giảm một nửa tỉ lệ rơi tướng trực tiếp và khởi động lại game core."
+                   if active else "Đã lưu tỉ lệ mới; game core chưa khởi động lại. Có thể bấm Áp dụng để thử lại.")
+    else:
+        active = service_active()
+        message = "Đã giảm một nửa tỉ lệ rơi tướng trực tiếp. Cần khởi động lại game core để áp dụng."
+    return {"ok": True, "saved": True, **summary, "backups": backups,
+            "restart_now": restart_now, "game_core_active": active,
+            "message": message}
+
+
 def wheel_schedule_value(value: object, field: str) -> tuple[dt.datetime, str]:
     if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", value):
         raise RequestError(f"Enter a valid event-wheel {field} date and time")
@@ -894,7 +1109,10 @@ def wheel_schedule_value(value: object, field: str) -> tuple[dt.datetime, str]:
         raise RequestError(f"Enter a valid event-wheel {field} date and time") from exc
     if not 2000 <= parsed.year <= 2100:
         raise RequestError("Event-wheel dates must be between 2000 and 2100")
-    return parsed, parsed.strftime("%Y/%m/%d %H:%M:00")
+    utc_value = parsed - dt.timedelta(hours=VN_UTC_OFFSET_HOURS)
+    if not 2000 <= utc_value.year <= 2100:
+        raise RequestError("Converted event-wheel dates must be between 2000 and 2100")
+    return parsed, utc_value.strftime("%Y/%m/%d %H:%M:00")
 
 
 def update_wheel_schedule(request: dict) -> dict:
@@ -912,7 +1130,9 @@ def update_wheel_schedule(request: dict) -> dict:
     match = matching_tag(current, "tb", "id", "4")
     tag = match.group(0)
     updated_tag = set_attr(tag, "time", f"{start_value} {end_value}")
-    updated_tag = set_attr(updated_tag, "showtime", f"{start_value} {end_value}")
+    showtime_value = (start.strftime("%Y/%m/%d %H:%M:00") + " "
+                      + end.strftime("%Y/%m/%d %H:%M:00"))
+    updated_tag = set_attr(updated_tag, "showtime", showtime_value)
     updated = current[:match.start()] + updated_tag + current[match.end():]
     try:
         ElementTree.fromstring(updated)
@@ -926,7 +1146,7 @@ def update_wheel_schedule(request: dict) -> dict:
                    "Đã lưu lịch; game core chưa khởi động lại. Có thể bấm Áp dụng để thử lại.")
     else:
         active = service_active()
-        message = "Đã lưu lịch vòng quay sự kiện. Cần khởi động lại game core để áp dụng."
+        message = "Đã lưu lịch theo giờ Việt Nam (UTC+7). Cần khởi động lại game core để áp dụng."
     return {"ok": True, "saved": True, "backup": backup,
             "restart_now": restart_now, "game_core_active": active,
             "message": message}
@@ -954,6 +1174,9 @@ def main() -> int:
             return 0
         if action == "loot_update":
             reply(**update_loot(request))
+            return 0
+        if action == "hero_rate_reduce":
+            reply(**update_hero_rates(request))
             return 0
         if action == "wheel_schedule_update":
             reply(**update_wheel_schedule(request))
