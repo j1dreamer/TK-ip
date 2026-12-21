@@ -691,7 +691,7 @@
     }
     let body;
     if (action === 'restart') {
-      if (!window.confirm('Khởi động lại game core? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
+      if (!window.confirm('Khởi động lại máy chủ game? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
       body = { action: 'restart' };
     } else {
       const openTime = document.getElementById('worldboss-open').value;
@@ -777,12 +777,12 @@
   function lootGroupTitle(file, group) {
     const category = lootCategoryForGroup(file, group);
     if (file === 'drop') return `${lootCategoryLabel(file, category)} · nhóm ${group.id}`;
-    const role = ({display: 'Nội dung hiển thị', pool: 'Nhóm tỉ lệ', reward: 'Phần thưởng'})[group.role] || 'Nhóm thưởng';
+    const role = ({display: 'Danh sách hiện trên vòng quay', pool: 'Bảng tỉ lệ', reward: 'Nhóm quà'})[group.role] || 'Nhóm thưởng';
     const tableNames = (group.table_ids || []).map((id) => {
       const wheelName = ({0: 'đồng', 1: 'bạc', 4: 'sự kiện'})[Number(id)] || 'khác';
       return `${wheelName} ${id}`;
     });
-    const linkedTable = tableNames.length ? ` · vòng ${tableNames.join(', ')}` : '';
+    const linkedTable = tableNames.length ? ` · loại vòng quay: ${tableNames.join(', ')}` : '';
     return `${lootCategoryLabel(file, category)} · ${role}${linkedTable} · nhóm ${group.id}`;
   }
 
@@ -790,11 +790,11 @@
     const reason = String(group.edit_reason || '');
     const translations = {
       'Drop group has no rows': 'Nhóm không có dòng thưởng.',
-      'Group exceeds the safe editor row limit': 'Nhóm vượt quá 512 dòng nên đang khóa chỉnh sửa an toàn.',
-      'A drop row is missing rate, type or value': 'Có dòng thưởng thiếu tỉ lệ hoặc dữ liệu.',
-      'A drop row contains a non-numeric value': 'Có dòng thưởng chứa giá trị không phải số.',
+      'Group exceeds the safe editor row limit': 'Nhóm có hơn 512 dòng nên chưa thể chỉnh sửa.',
+      'A drop row is missing rate, type or value': 'Có dòng quà thiếu tỉ lệ hoặc dữ liệu.',
+      'A drop row contains a non-numeric value': 'Có dòng quà chứa dữ liệu không phải số.',
     };
-    return translations[reason] || (reason ? `Lý do: ${reason}` : 'Nhóm này chưa hỗ trợ chỉnh sửa an toàn.');
+    return translations[reason] || 'Nhóm này chưa thể chỉnh sửa.';
   }
 
   function lootGroupsForFile(file) {
@@ -846,7 +846,6 @@
     const cards = document.getElementById('wheel-mode-cards');
     cards.replaceChildren();
     const wheels = lootConfig?.wheel_tables || [];
-    const ticketLabels = {5: 'Vé đồng', 6: 'Vé bạc', 9: 'Vé sự kiện'};
     const eventWheel = wheels.find((wheel) => Number(wheel.id) === 4);
     for (const wheel of wheels) {
       const card = document.createElement('article');
@@ -859,25 +858,24 @@
       state.className = `wheel-mode-state${wheel.id === 4 && wheel.wheel_open !== true ? ' is-closed' : ''}`;
       state.textContent = Number(wheel.id) !== 4 ? 'Có cấu hình' : (wheel.wheel_open ? 'Đang mở' : 'Đang đóng');
       heading.append(title, state);
-      const ticket = document.createElement('p');
-      const ticketLabel = ticketLabels[Number(wheel.ticket_token_id)] || 'Vé quay';
-      ticket.textContent = `${ticketLabel}: x1 = 1 vé · x10 = 10 vé · pool vé #${wheel.ticket_pool_group ?? '—'}`;
+      const freeSpin = document.createElement('p');
+      freeSpin.textContent = `Lượt miễn phí · nhóm #${wheel.free_spin_pool_group ?? '—'}`;
       const diamond = document.createElement('p');
       const cost = Number(wheel.diamond_cost_per_draw);
       const costX10 = Number(wheel.diamond_cost_x10);
       diamond.textContent = Number.isSafeInteger(cost) && Number.isSafeInteger(costX10)
-        ? `Kim cương: x1 ${cost.toLocaleString('vi-VN')} · x10 ${costX10.toLocaleString('vi-VN')} · pool theo số lượt #${(wheel.diamond_pool_groups || []).join(' / ') || '—'}`
+        ? `Kim cương: x1 ${cost.toLocaleString('vi-VN')} · x10 ${costX10.toLocaleString('vi-VN')} · nhóm quà theo số lượt #${(wheel.diamond_pool_groups || []).join(' / ') || '—'}`
         : 'Kim cương: chưa có cấu hình giá';
       const requirement = document.createElement('small');
       requirement.textContent = `Mở từ cấp ${wheel.min_level}.`;
       const jackpot = document.createElement('small');
       jackpot.textContent = wheel.jackpot_enabled
-        ? `Jackpot bật · pool #${(wheel.jackpot_pool_groups || []).join(' / ') || '—'}`
-        : 'Jackpot tắt';
+        ? `Giải thưởng lớn đang bật · nhóm #${(wheel.jackpot_pool_groups || []).join(' / ') || '—'}`
+        : 'Giải thưởng lớn đang tắt';
       if (wheel.count_cut?.length) {
-        diamond.textContent += ` · mốc ${wheel.count_cut.join(' / ')}`;
+        diamond.textContent += ` · mốc lượt ${wheel.count_cut.join(' / ')}`;
       }
-      card.append(heading, ticket, diamond, requirement, jackpot);
+      card.append(heading, freeSpin, diamond, requirement, jackpot);
       if (Number(wheel.id) === 4) {
         const windowText = document.createElement('small');
         windowText.className = 'wheel-mode-window';
@@ -891,8 +889,8 @@
       document.getElementById('wheel-start').value = eventWindow.start;
       document.getElementById('wheel-end').value = eventWindow.end;
       document.getElementById('wheel-settings-status').textContent = eventWheel.wheel_open
-        ? `Vòng quay sự kiện đang mở. Lịch client hiển thị: ${wheelDisplayWindow(eventWheel.showtime_window)}.`
-        : `Vòng quay sự kiện đang đóng vì lịch hiện tại đã hết hạn hoặc chưa bắt đầu. Vé sự kiện: TOKEN_9.`;
+        ? `Vòng quay sự kiện đang mở. Lịch hiển thị trong game: ${wheelDisplayWindow(eventWheel.showtime_window)}.`
+        : 'Vòng quay sự kiện đang đóng vì chưa đến giờ mở hoặc lịch đã hết hạn.';
     } else {
       document.getElementById('wheel-start').value = '';
       document.getElementById('wheel-end').value = '';
@@ -940,16 +938,16 @@
     });
   }
 
-  async function loadLootIndex() {
+  async function loadLootIndex(preferredCategory = '', preferredGroup = '') {
     const status = document.getElementById('loot-status');
-    status.textContent = 'Đang tải nhóm rương và vòng quay…';
+    status.textContent = 'Đang tải danh sách rương và vòng quay…';
     try {
       lootConfig = await api('/gm/api/loot-config');
       lootLoaded = true;
       renderLootSourceButtons();
-      renderLootCategoryOptions();
-      renderLootGroupOptions();
-      status.textContent = `${lootConfig.game_core_active ? 'Game core đang chạy.' : 'Game core hiện không chạy.'} Thay đổi cấu hình cần restart để áp dụng.`;
+      renderLootCategoryOptions(preferredCategory);
+      renderLootGroupOptions(preferredGroup);
+      status.textContent = `${lootConfig.game_core_active ? 'Máy chủ game đang chạy.' : 'Máy chủ game hiện không chạy.'} Khởi động lại máy chủ để áp dụng thay đổi.`;
     } catch (error) {
       lootLoaded = false;
       document.getElementById('loot-group-note').textContent = error.message;
@@ -975,17 +973,17 @@
       button.title = disabled ? reason : lootGroupTitle(file, group);
       button.setAttribute('aria-pressed', 'false');
       const name = document.createElement('strong');
-      name.textContent = file === 'drop' ? `Nhóm rương ${group.id}` : `${({display: 'Hiển thị', pool: 'Tỉ lệ', reward: 'Quà'})[group.role] || 'Pool'} ${group.id}`;
+      name.textContent = file === 'drop' ? `Nhóm rương ${group.id}` : `${({display: 'Danh sách hiển thị', pool: 'Bảng tỉ lệ', reward: 'Nhóm quà'})[group.role] || 'Nhóm thưởng'} ${group.id}`;
       const details = document.createElement('small');
       details.textContent = lootGroupTitle(file, group);
       const counts = document.createElement('span');
       counts.className = 'loot-group-card-stats';
-      counts.textContent = `${group.row_count} dòng · tổng tỉ lệ ${group.rate_total}`;
+      counts.textContent = `${group.row_count} mục · tổng tỉ lệ nhận ${group.rate_total}`;
       button.append(name, details, counts);
       if (disabled) {
         const lock = document.createElement('small');
         lock.className = 'loot-group-card-lock';
-        lock.textContent = 'Đang khóa chỉnh sửa an toàn';
+        lock.textContent = 'Chưa thể chỉnh sửa';
         button.append(lock);
       }
       button.addEventListener('click', () => {
@@ -1014,8 +1012,8 @@
       const note = blocked
         ? `Nhóm đang hiển thị nhưng chưa hỗ trợ chỉnh sửa an toàn. ${lootEditReason(blocked)}`
         : file === 'drop'
-          ? 'Loại rương này chưa có pool đang hoạt động trong cấu hình.'
-          : 'Chưa tìm thấy nhóm vòng quay đang hoạt động trong mục này.';
+          ? 'Loại rương này chưa có nhóm quà đang hoạt động trong cấu hình.'
+          : 'Chưa tìm thấy nhóm quà vòng quay đang hoạt động trong mục này.';
       document.getElementById('loot-group-note').textContent = note;
     }
   }
@@ -1041,7 +1039,7 @@
 
   function lootTypeName(type) {
     return ({1: 'Vàng', 2: 'Thức ăn', 3: 'Điểm tình bạn', 4: 'Kim cương',
-      5: 'Cấp độ', 6: 'Kinh nghiệm', 7: 'Vật phẩm', 8: 'Tướng', 9: 'Nhiệm vụ',
+      5: 'Cấp người chơi', 6: 'Kinh nghiệm', 7: 'Đồ dùng', 8: 'Tướng', 9: 'Nhiệm vụ',
       34: 'Nhóm thưởng phụ', 43: 'Điểm vòng quay'})[type] || `Loại phần thưởng ${type}`;
   }
 
@@ -1114,15 +1112,15 @@
         return input;
       };
 
-      addField('Tỉ lệ', 'rate', row.rate, {disabled: displayOnly});
-      const xLabel = row.type === 7 ? 'Vật phẩm ID' : row.type === 8 ? 'Tướng ID' :
-        row.type === 34 ? 'Nhóm ID' : row.type === 4 ? 'Số kim cương' :
-          row.type === 1 ? 'Số vàng' : 'Giá trị x';
+      addField('Tỉ lệ nhận', 'rate', row.rate, {disabled: displayOnly});
+      const xLabel = row.type === 7 ? 'Mã đồ' : row.type === 8 ? 'Mã tướng' :
+        row.type === 34 ? 'Mã nhóm quà' : row.type === 4 ? 'Số kim cương' :
+          row.type === 1 ? 'Số vàng' : row.type === 3 ? 'Số điểm' : 'Số lượng';
       addField(xLabel, 'x', row.x, {disabled: displayOnly});
       if (row.y !== null) addField(row.type === 8 ? 'Cấp tướng (y)' : 'Số lượng (y)', 'y', row.y, {disabled: displayOnly});
       if (displayOnly) {
         addField('Icon hiển thị', 'icon', row.icon, {text: false});
-        addField('Mô tả trên vòng', 'desc', row.desc || '', {text: true, full: true});
+        addField('Mô tả trên vòng quay', 'desc', row.desc || '', {text: true, full: true});
       }
       card.addEventListener('click', () => {
         activeLootRow = index;
@@ -1220,10 +1218,10 @@
     if (!lootLoaded) { showToast('Chưa tải được cấu hình rương và vòng quay.', true); return; }
     let body;
     if (action === 'restart') {
-      if (!window.confirm('Khởi động lại game core? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
+      if (!window.confirm('Khởi động lại máy chủ game? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
       body = {action: 'restart'};
     } else {
-      if (!lootGroupData) { showToast('Chọn một nhóm thưởng trước.', true); return; }
+      if (!lootGroupData) { showToast('Hãy chọn một nhóm quà trước.', true); return; }
       const displayOnly = lootGroupData.role === 'display';
       const rows = [...document.querySelectorAll('#loot-rows .loot-row')].map((card) => {
         const value = (field) => card.querySelector(`[data-field="${field}"]`)?.value;
@@ -1240,7 +1238,7 @@
       });
       const numberValues = rows.flatMap((row) => [row.rate, row.x, row.y, row.icon].filter((value) => value !== null));
       if (numberValues.some((value) => !Number.isSafeInteger(value))) {
-        showToast('Kiểm tra lại rate, ID, số lượng và icon.', true);
+        showToast('Kiểm tra lại tỉ lệ nhận, mã, số lượng và biểu tượng.', true);
         return;
       }
       body = {action: 'update', file: lootGroupData.file, group_id: lootGroupData.id,
@@ -1249,7 +1247,7 @@
     const savedFile = body.file;
     const savedGroupId = String(body.group_id);
     saveButton.disabled = true; applyButton.disabled = true;
-    status.textContent = action === 'restart' ? 'Đang khởi động lại game core…' : 'Đang lưu nhóm thưởng…';
+      status.textContent = action === 'restart' ? 'Đang khởi động lại máy chủ game…' : 'Đang lưu nhóm quà…';
     try {
       const result = await api('/gm/api/loot-config', {method: 'POST', body: JSON.stringify(body)});
       status.textContent = result.message || 'Đã cập nhật cấu hình.';
@@ -1267,6 +1265,51 @@
     }
   }
 
+  async function reduceHeroRates() {
+    const status = document.getElementById('loot-status');
+    const button = document.getElementById('loot-hero-rate-reduce');
+    const saveButton = document.querySelector('#loot-save-form button[type="submit"]');
+    const applyButton = document.getElementById('loot-apply');
+    if (!lootLoaded) { showToast('Chưa tải được cấu hình rương và vòng quay.', true); return; }
+    const restartNow = document.getElementById('loot-restart').checked;
+    const restartNote = restartNow
+      ? ' Máy chủ game sẽ khởi động lại sau khi điều chỉnh.'
+      : ' Máy chủ game sẽ không khởi động lại; hãy áp dụng cấu hình sau.';
+    if (!window.confirm(
+      `Giảm một nửa tỉ lệ nhận tướng trực tiếp trong các nhóm rương và vòng quay đang dùng? Tỉ lệ được chuyển sang các phần quà khác để giữ nguyên tổng; mảnh tướng không đổi.${restartNote}`
+    )) return;
+    button.disabled = true;
+    saveButton.disabled = true;
+    applyButton.disabled = true;
+    status.textContent = 'Đang điều chỉnh tỉ lệ nhận tướng…';
+    try {
+      const result = await api('/gm/api/loot-config', {
+        method: 'POST',
+        body: JSON.stringify({action: 'hero_rate_reduce', restart_now: restartNow}),
+      });
+      const changedGroups = Number(result.changed_group_count ?? result.changed_groups?.length ?? 0);
+      const changedRows = Number(result.changed_hero_rows ?? 0);
+      const skippedGroups = Number(result.skipped_groups?.length ?? 0);
+      const summary = `${result.message || 'Đã điều chỉnh tỉ lệ nhận tướng.'} Cập nhật ${changedGroups} nhóm, ${changedRows} mục tướng; bỏ qua ${skippedGroups} nhóm.`;
+      if (result.saved) {
+        const category = selectedLootCategory;
+        const group = selectedLootGroupId;
+        lootGroupData = null;
+        await loadLootIndex(category, group);
+      }
+      status.textContent = summary;
+      showToast(summary);
+      if (typeof result.game_core_active === 'boolean' && lootConfig) lootConfig.game_core_active = result.game_core_active;
+    } catch (error) {
+      status.textContent = error.message;
+      showToast(error.message, true);
+    } finally {
+      button.disabled = false;
+      saveButton.disabled = false;
+      applyButton.disabled = false;
+    }
+  }
+
   async function submitWheelSchedule(event) {
     event.preventDefault();
     const startTime = document.getElementById('wheel-start').value;
@@ -1278,7 +1321,7 @@
       showToast('Giờ đóng vòng quay sự kiện phải sau giờ mở.', true);
       return;
     }
-    if (restartNow && !window.confirm('Khởi động lại game core? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
+    if (restartNow && !window.confirm('Khởi động lại máy chủ game? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
     button.disabled = true;
     status.textContent = 'Đang lưu lịch vòng quay sự kiện…';
     try {
@@ -1517,6 +1560,7 @@
   });
   document.getElementById('wheel-schedule-form').addEventListener('submit', submitWheelSchedule);
   document.getElementById('loot-apply').addEventListener('click', () => submitLoot('restart'));
+  document.getElementById('loot-hero-rate-reduce').addEventListener('click', reduceHeroRates);
 
   giftForm.addEventListener('submit', async (event) => {
     event.preventDefault();
