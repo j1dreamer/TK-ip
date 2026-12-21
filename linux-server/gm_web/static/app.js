@@ -37,6 +37,15 @@
   let lootItemCatalog = null;
   let lootHeroCatalog = null;
   let activeLootRow = null;
+  let shopsConfig = null;
+  let shopsLoaded = false;
+  let selectedShopId = null;
+  let selectedShopGroupId = '';
+  let shopGroupData = null;
+  let shopSearchTimer = null;
+  let shopItemCatalog = null;
+  let shopHeroCatalog = null;
+  let activeShopRow = null;
   let toastTimer = null;
 
   const fields = [
@@ -62,6 +71,25 @@
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(body.error || `Yêu cầu lỗi (${response.status})`);
     return body;
+  }
+
+  function gameIcon(iconId, className, fallback = '✦') {
+    const frame = document.createElement('span');
+    frame.className = className;
+    frame.setAttribute('aria-hidden', 'true');
+    const numericId = Number(iconId);
+    if (Number.isInteger(numericId) && numericId > 0) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 64 64');
+      svg.classList.add('game-icon-visual');
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', `/gm/assets/game-icons.svg#game-icon-${numericId}`);
+      svg.append(use);
+      frame.append(svg);
+    } else {
+      frame.textContent = fallback;
+    }
+    return frame;
   }
 
   function showToast(message, isError = false) {
@@ -472,6 +500,7 @@
         option.type = 'button';
         option.className = 'gift-item-match';
         option.setAttribute('role', 'option');
+        option.append(gameIcon(item.icon_id, 'gift-item-icon'));
         const label = document.createElement('span');
         label.textContent = `#${item.item_id} · ${item.name}`;
         option.append(label);
@@ -658,7 +687,9 @@
       for (const item of result.items || []) {
         const option = document.createElement('button');
         option.type = 'button'; option.className = 'gift-item-match'; option.setAttribute('role', 'option');
-        option.textContent = `#${item.item_id} · ${item.name}`;
+        option.append(gameIcon(item.icon_id, 'gift-item-icon'));
+        const label = document.createElement('span'); label.textContent = `#${item.item_id} · ${item.name}`;
+        option.append(label);
         option.addEventListener('click', () => {
           if (!activeEventItemInput?.isConnected) {
             showToast('Chọn ô ID vật phẩm của một phần thưởng trước.', true);
@@ -1081,10 +1112,7 @@
 
       const heading = document.createElement('div');
       heading.className = 'loot-row-heading';
-      const icon = document.createElement('span');
-      icon.className = `loot-entry-icon is-type-${row.type}`;
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = lootRowGlyph(row.type);
+      const icon = gameIcon(row.icon_id, `loot-entry-icon is-type-${row.type}`, lootRowGlyph(row.type));
       heading.append(icon);
 
       const title = document.createElement('strong');
@@ -1175,10 +1203,7 @@
         option.className = 'loot-catalog-card';
         option.setAttribute('role', 'option');
         option.setAttribute('aria-label', `${entry.name}, ID ${id}`);
-        const icon = document.createElement('span');
-        icon.className = `loot-catalog-icon${isHero ? ' is-hero' : ''}`;
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = isHero ? '⚔' : '✦';
+        const icon = gameIcon(entry.icon_id, `loot-catalog-icon${isHero ? ' is-hero' : ''}`, isHero ? '⚔' : '✦');
         const name = document.createElement('span');
         name.className = 'loot-catalog-name';
         name.textContent = entry.name;
@@ -1194,6 +1219,8 @@
             return;
           }
           input.value = String(id);
+          const rowIcon = card.querySelector('.loot-entry-icon');
+          rowIcon?.replaceWith(gameIcon(entry.icon_id, `loot-entry-icon is-type-${expectedType}`, isHero ? '⚔' : '✦'));
           const title = card.querySelector('strong');
           if (title) title.textContent = `${Number(activeLootRow) + 1}. ${entry.name}`;
           card.dataset.selectedCatalogName = entry.name;
@@ -1259,6 +1286,232 @@
       }
       if (typeof result.game_core_active === 'boolean' && lootConfig) lootConfig.game_core_active = result.game_core_active;
       showToast(result.message || 'Đã cập nhật cấu hình.');
+    } catch (error) {
+      status.textContent = error.message;
+      showToast(error.message, true);
+    } finally {
+      saveButton.disabled = false; applyButton.disabled = false;
+    }
+  }
+
+  const shopKindFallbacks = {
+    3: 'Shop Xếp Hạng', 4: 'Shop Băng Vương', 7: 'Shop Đỉnh Cao',
+  };
+
+  async function loadShopIndex() {
+    const note = document.getElementById('shop-group-note');
+    note.textContent = 'Đang đọc cấu hình shop…';
+    try {
+      shopsConfig = await api('/gm/api/shop-config');
+      shopsLoaded = true;
+      if (!selectedShopId || !shopsConfig.shops.some((shop) => Number(shop.id) === Number(selectedShopId))) {
+        selectedShopId = Number(shopsConfig.shops[0]?.id || 3);
+      }
+      renderShopBrowser();
+      note.textContent = shopsConfig.game_core_active
+        ? 'Đã đọc các nhóm hàng từ cấu hình game.'
+        : 'Đã đọc cấu hình; game core hiện đang tắt.';
+      const firstGroup = shopsConfig.shops.find((shop) => Number(shop.id) === Number(selectedShopId))?.groups || [];
+      const valid = firstGroup.find((group) => group.editable !== false);
+      if (valid && (!shopGroupData || Number(shopGroupData.id) !== Number(valid.id))) await loadShopGroup(valid.id);
+    } catch (error) {
+      shopsLoaded = false;
+      note.textContent = error.message;
+      showToast(error.message, true);
+    }
+  }
+
+  function renderShopBrowser() {
+    if (!shopsConfig) return;
+    const kinds = document.getElementById('shop-kind-list');
+    const groups = document.getElementById('shop-group-list');
+    kinds.replaceChildren();
+    groups.replaceChildren();
+    for (const shop of shopsConfig.shops || []) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `shop-kind-button${Number(shop.id) === Number(selectedShopId) ? ' is-active' : ''}`;
+      button.textContent = shop.label || shopKindFallbacks[shop.id] || `Shop ${shop.id}`;
+      button.setAttribute('aria-pressed', String(Number(shop.id) === Number(selectedShopId)));
+      button.addEventListener('click', () => {
+        selectedShopId = Number(shop.id);
+        selectedShopGroupId = '';
+        shopGroupData = null;
+        renderShopBrowser();
+        document.getElementById('shop-rows').replaceChildren();
+        const empty = document.createElement('div'); empty.className = 'empty-state';
+        empty.textContent = 'Chọn một nhóm hàng để xem và chỉnh sửa.';
+        document.getElementById('shop-rows').append(empty);
+        document.getElementById('shop-rows-title').textContent = 'Chọn một nhóm hàng';
+      });
+      kinds.append(button);
+    }
+    const shop = (shopsConfig.shops || []).find((item) => Number(item.id) === Number(selectedShopId));
+    const list = shop?.groups || [];
+    if (!list.length) {
+      const empty = document.createElement('p'); empty.className = 'muted shop-no-groups';
+      empty.textContent = 'Shop này chưa có nhóm hàng khả dụng trong mall.xml.';
+      groups.append(empty);
+    }
+    for (const group of list) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `shop-group-button${String(group.id) === String(selectedShopGroupId) ? ' is-active' : ''}`;
+      button.disabled = group.editable === false;
+      const title = document.createElement('strong'); title.textContent = `Nhóm ${group.id}`;
+      const detail = document.createElement('small');
+      const levels = (group.vip_levels || []).map((value) => value.replace('vip', 'VIP ')).join(', ');
+      detail.textContent = `${group.row_count} món${levels ? ` · ${levels}` : ''}${group.edit_reason ? ` · ${group.edit_reason}` : ''}`;
+      button.append(title, detail);
+      button.addEventListener('click', () => loadShopGroup(group.id));
+      groups.append(button);
+    }
+  }
+
+  async function loadShopGroup(groupId) {
+    const note = document.getElementById('shop-group-note');
+    note.textContent = `Đang tải nhóm ${groupId}…`;
+    selectedShopGroupId = String(groupId);
+    try {
+      shopGroupData = await api(`/gm/api/shop-config?id=${encodeURIComponent(groupId)}`);
+      renderShopBrowser();
+      renderShopRows();
+      note.textContent = `${shopGroupData.rows.length} món trong nhóm ${groupId}.`;
+      document.getElementById('shop-status').textContent = `Đang chỉnh ${shopGroupData.label} · nhóm ${groupId}.`;
+    } catch (error) {
+      shopGroupData = null;
+      document.getElementById('shop-rows').replaceChildren();
+      note.textContent = error.message;
+      showToast(error.message, true);
+    }
+  }
+
+  function renderShopRows() {
+    const target = document.getElementById('shop-rows');
+    target.replaceChildren();
+    if (!shopGroupData) return;
+    document.getElementById('shop-rows-title').textContent = `${shopGroupData.label} · nhóm ${shopGroupData.id}`;
+    for (const [index, row] of shopGroupData.rows.entries()) {
+      const card = document.createElement('article');
+      card.className = 'shop-row';
+      card.dataset.index = String(index);
+      card.dataset.type = String(row.type);
+      card.dataset.cost = String(row.cost);
+      const heading = document.createElement('div'); heading.className = 'shop-row-heading';
+      const icon = gameIcon(row.icon_id, `shop-game-icon is-type-${row.type}`, row.type === 8 ? '⚔' : (row.type === 7 ? '✦' : '•'));
+      const titleWrap = document.createElement('div'); titleWrap.className = 'shop-row-title-wrap';
+      const title = document.createElement('strong'); title.className = 'shop-row-title';
+      title.textContent = row.reward_name || `${row.type === 8 ? 'Tướng' : 'Vật phẩm'} #${row.x}`;
+      titleWrap.append(title);
+      const sub = document.createElement('small'); sub.className = 'shop-row-subtitle';
+      sub.textContent = `${row.type === 8 ? 'Tướng' : (row.type === 7 ? 'Vật phẩm' : `Loại ${row.type}`)} · ID ${row.x}`;
+      titleWrap.append(sub);
+      heading.append(icon, titleWrap);
+      card.append(heading);
+
+      const addNumber = (label, key, value, min = 0, max = 2147483647) => {
+        const wrap = document.createElement('label'); wrap.className = 'shop-field';
+        const caption = document.createElement('span'); caption.textContent = label;
+        const input = document.createElement('input'); input.type = 'number';
+        input.min = String(min); input.max = String(max); input.step = '1';
+        input.value = String(value); input.dataset.field = key; input.inputMode = 'numeric';
+        wrap.append(caption, input); card.append(wrap);
+      };
+      const prizeWrap = document.createElement('div'); prizeWrap.className = 'shop-field shop-prize-field';
+      const prizeCaption = document.createElement('span'); prizeCaption.textContent = row.type === 8 ? 'ID tướng' : 'ID vật phẩm';
+      const prizeControl = document.createElement('div'); prizeControl.className = 'shop-prize-control';
+      const prizeInput = document.createElement('input'); prizeInput.type = 'number';
+      prizeInput.min = '0'; prizeInput.max = '65535'; prizeInput.value = String(row.x);
+      prizeInput.dataset.field = 'x'; prizeInput.inputMode = 'numeric';
+      const pick = document.createElement('button'); pick.type = 'button'; pick.className = 'shop-pick-button';
+      pick.textContent = 'Chọn quà'; pick.dataset.index = String(index);
+      pick.disabled = ![7, 8].includes(Number(row.type));
+      prizeControl.append(prizeInput, pick); prizeWrap.append(prizeCaption, prizeControl); card.append(prizeWrap);
+      addNumber(row.type === 8 ? 'Số sao' : 'Số lượng', 'y', row.y, 0, row.type === 8 ? 255 : 32767);
+      addNumber('Tỉ lệ', 'rate', row.rate);
+      addNumber('Tồn kho', 'count', row.count, 0, 32767);
+      const currency = document.createElement('div'); currency.className = 'shop-currency-note';
+      currency.textContent = `Giá · ${row.currency_name || `loại tiền ${row.cost}`}`;
+      card.append(currency);
+      addNumber('Giá', 'costx', row.costx);
+      target.append(card);
+    }
+    document.getElementById('shop-item-picker').classList.add('is-hidden');
+  }
+
+  async function loadShopCatalog(type, query = '') {
+    const target = document.getElementById('shop-item-matches');
+    target.replaceChildren();
+    const hero = Number(type) === 8;
+    try {
+      let entries;
+      if (hero) {
+        if (!shopHeroCatalog) shopHeroCatalog = (await api('/gm/api/hero-equipment')).heroes;
+        entries = shopHeroCatalog;
+      } else {
+        const data = await api(`/gm/api/item-catalog?q=${encodeURIComponent(query)}`);
+        entries = data.items;
+      }
+      const folded = String(query || '').trim().toLocaleLowerCase();
+      if (hero && folded) entries = entries.filter((entry) => String(entry.id).includes(folded) || entry.name.toLocaleLowerCase().includes(folded));
+      for (const entry of entries.slice(0, 120)) {
+        const button = document.createElement('button'); button.type = 'button';
+        button.className = 'shop-catalog-card'; button.setAttribute('role', 'option');
+        const badge = gameIcon(entry.icon_id, `shop-catalog-icon${hero ? ' is-hero' : ''}`, hero ? '⚔' : '✦');
+        const name = document.createElement('strong'); name.textContent = entry.name;
+        const id = document.createElement('small'); id.textContent = `#${hero ? entry.id : entry.item_id}`;
+        button.append(badge, name, id);
+        button.addEventListener('click', () => {
+          const card = document.querySelector(`.shop-row[data-index="${activeShopRow}"]`);
+          if (!card) return;
+          const pickedId = hero ? entry.id : entry.item_id;
+          card.querySelector('[data-field="x"]').value = String(pickedId);
+          const rowIcon = card.querySelector('.shop-game-icon');
+          rowIcon?.replaceWith(gameIcon(entry.icon_id, `shop-game-icon is-type-${hero ? 8 : 7}`, hero ? '⚔' : '✦'));
+          card.querySelector('.shop-row-title').textContent = entry.name;
+          card.querySelector('.shop-row-subtitle').textContent = `${hero ? 'Tướng' : 'Vật phẩm'} · ID ${pickedId}`;
+          document.getElementById('shop-item-picker').classList.add('is-hidden');
+        });
+        target.append(button);
+      }
+      if (!entries.length) {
+        const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = 'Không tìm thấy kết quả.';
+        target.append(empty);
+      }
+    } catch (error) {
+      const message = document.createElement('p'); message.className = 'muted'; message.textContent = error.message;
+      target.append(message);
+    }
+  }
+
+  async function submitShop(action) {
+    const status = document.getElementById('shop-status');
+    const saveButton = document.querySelector('#shop-save-form button[type="submit"]');
+    const applyButton = document.getElementById('shop-apply');
+    if (!shopsLoaded) { showToast('Chưa tải được cấu hình cửa hàng.', true); return; }
+    const restartNow = action === 'restart' || document.getElementById('shop-restart').checked;
+    if (restartNow && !window.confirm('Khởi động lại game core? Người đang chơi hoặc ở trong trận sẽ bị ngắt kết nối.')) return;
+    let body;
+    if (action === 'restart') body = {action: 'restart'};
+    else {
+      if (!shopGroupData) { showToast('Chọn một nhóm hàng trước.', true); return; }
+      const rows = [...document.querySelectorAll('#shop-rows .shop-row')].map((card) => {
+        const value = (key) => Number(card.querySelector(`[data-field="${key}"]`)?.value);
+        return {index: Number(card.dataset.index), type: Number(card.dataset.type), cost: Number(card.dataset.cost),
+          x: value('x'), y: value('y'), rate: value('rate'), count: value('count'), costx: value('costx')};
+      });
+      if (rows.some((row) => Object.values(row).some((value) => !Number.isSafeInteger(value)))) {
+        showToast('Kiểm tra lại ID quà, tỉ lệ, số lượng, tồn kho và giá.', true); return;
+      }
+      body = {action: 'update', group_id: Number(shopGroupData.id), rows, restart_now: restartNow};
+    }
+    saveButton.disabled = true; applyButton.disabled = true;
+    status.textContent = action === 'restart' ? 'Đang khởi động lại game core…' : 'Đang lưu nhóm hàng…';
+    try {
+      const result = await api('/gm/api/shop-config', {method: 'POST', body: JSON.stringify(body)});
+      status.textContent = result.message || 'Đã cập nhật cấu hình shop.';
+      if (result.saved && body.group_id) await loadShopGroup(body.group_id);
+      showToast(result.message || 'Đã cập nhật cấu hình shop.');
     } catch (error) {
       status.textContent = error.message;
       showToast(error.message, true);
@@ -1352,23 +1605,27 @@
   const giftView = document.getElementById('gift-codes-view');
   const eventView = document.getElementById('events-view');
   const lootView = document.getElementById('loot-view');
+  const shopsView = document.getElementById('shops-view');
   document.querySelectorAll('.gm-tab').forEach((tab) => tab.addEventListener('click', () => {
     const isGift = tab.dataset.view === 'gift-codes';
     const isEvents = tab.dataset.view === 'events';
     const isLoot = tab.dataset.view === 'loot';
+    const isShops = tab.dataset.view === 'shops';
     document.querySelectorAll('.gm-tab').forEach((item) => item.classList.toggle('is-active', item === tab));
-    playerView.classList.toggle('is-hidden', isGift || isEvents || isLoot);
+    playerView.classList.toggle('is-hidden', isGift || isEvents || isLoot || isShops);
     giftView.classList.toggle('is-hidden', !isGift);
     eventView.classList.toggle('is-hidden', !isEvents);
     lootView.classList.toggle('is-hidden', !isLoot);
+    shopsView.classList.toggle('is-hidden', !isShops);
     document.getElementById('page-title').textContent = isGift ? 'Mã quà tặng' :
-      (isEvents ? 'Sự kiện' : (isLoot ? 'Rương & vòng quay' : 'Người chơi'));
+      (isEvents ? 'Sự kiện' : (isLoot ? 'Rương & vòng quay' : (isShops ? 'Cửa hàng' : 'Người chơi')));
     if (isGift) {
       loadItemCatalog();
       loadGiftHistory();
     }
     if (isEvents && !worldbossLoaded) loadWorldboss();
     if (isLoot && !lootLoaded) loadLootIndex();
+    if (isShops && !shopsLoaded) loadShopIndex();
   }));
 
   const giftForm = document.getElementById('gift-form');
@@ -1517,6 +1774,32 @@
   });
   document.getElementById('wheel-schedule-form').addEventListener('submit', submitWheelSchedule);
   document.getElementById('loot-apply').addEventListener('click', () => submitLoot('restart'));
+  document.getElementById('shop-save-form').addEventListener('submit', (event) => {
+    event.preventDefault(); submitShop('update');
+  });
+  document.getElementById('shop-apply').addEventListener('click', () => submitShop('restart'));
+  document.getElementById('shop-item-search').addEventListener('input', (event) => {
+    clearTimeout(shopSearchTimer);
+    const row = shopGroupData?.rows?.[Number(activeShopRow)];
+    if (!row) return;
+    const query = event.currentTarget.value;
+    shopSearchTimer = setTimeout(() => loadShopCatalog(row.type, query), 160);
+  });
+  document.getElementById('shop-rows').addEventListener('click', (event) => {
+    const button = event.target.closest('.shop-pick-button');
+    if (!button) return;
+    activeShopRow = Number(button.dataset.index);
+    const row = shopGroupData?.rows?.[activeShopRow];
+    if (!row) return;
+    const picker = document.getElementById('shop-item-picker');
+    picker.classList.remove('is-hidden');
+    const search = document.getElementById('shop-item-search');
+    search.value = '';
+    document.getElementById('shop-catalog-label').textContent = row.type === 8
+      ? 'Chọn tướng trong danh sách' : 'Chọn vật phẩm trong danh sách';
+    loadShopCatalog(row.type, '');
+    picker.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  });
 
   giftForm.addEventListener('submit', async (event) => {
     event.preventDefault();
