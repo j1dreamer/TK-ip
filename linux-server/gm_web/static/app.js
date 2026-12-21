@@ -231,12 +231,31 @@
     heroHeading.append(heroTitle, heroCounts);
     const heroList = document.createElement('div');
     heroList.className = 'hero-grant-list';
+    const evolveTools = document.createElement('div');
+    evolveTools.className = 'hero-evolve-tools';
+    const evolveSelect = document.createElement('select');
+    evolveSelect.className = 'hero-evolve-select';
+    evolveSelect.setAttribute('aria-label', 'Chọn tướng để nâng phẩm');
+    const evolveButton = document.createElement('button');
+    evolveButton.type = 'button';
+    evolveButton.className = 'button button-secondary';
+    evolveButton.textContent = 'Nâng phẩm tướng này';
+    evolveButton.disabled = true;
+    const evolveAllButton = document.createElement('button');
+    evolveAllButton.type = 'button';
+    evolveAllButton.className = 'button button-secondary';
+    evolveAllButton.textContent = 'Nâng tất cả tướng đang có';
+    evolveAllButton.disabled = true;
+    const evolveHint = document.createElement('small');
+    evolveHint.className = 'hero-evolve-hint';
+    evolveHint.textContent = 'Nâng EV đến bậc cao nhất trong cấu hình game; giữ nguyên cấp, sao, đồ, kỹ năng và skin. Tướng phải offline.';
+    evolveTools.append(evolveSelect, evolveButton, evolveAllButton, evolveHint);
     const heroAction = document.createElement('button');
     heroAction.type = 'button';
-    heroAction.className = 'button button-primary';
+    heroAction.className = 'button button-primary hero-grant-action';
     heroAction.textContent = 'Đang tải…';
     heroAction.disabled = true;
-    heroPanel.append(heroHeading, heroList, heroAction);
+    heroPanel.append(heroHeading, heroList, evolveTools, heroAction);
 
     const editTitle = document.createElement('div');
     editTitle.className = 'edit-title';
@@ -294,7 +313,10 @@
   async function loadHeroRoster(playerId, panel) {
     const counts = panel.querySelector('.hero-grant-counts');
     const list = panel.querySelector('.hero-grant-list');
-    const button = panel.querySelector('button');
+    const button = panel.querySelector('.hero-grant-action');
+    const evolveSelect = panel.querySelector('.hero-evolve-select');
+    const evolveButton = panel.querySelector('.hero-evolve-tools .button-secondary');
+    const evolveAllButton = panel.querySelectorAll('.hero-evolve-tools .button-secondary')[1];
     try {
       const result = await api(`/gm/api/player/${encodeURIComponent(playerId)}/heroes`);
       if (!panel.isConnected) return;
@@ -306,6 +328,62 @@
         item.textContent = hero.name;
         list.append(item);
       }
+      const ownedHeroes = (result.heroes || []).filter(hero => hero.status === 'owned');
+      const upgradeable = ownedHeroes.filter(hero => Number.isInteger(Number(hero.max_evolve))
+        && Number(hero.evolve || 0) < Number(hero.max_evolve));
+      evolveSelect.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = ownedHeroes.length ? 'Chọn tướng đã sở hữu' : 'Chưa có tướng để nâng';
+      evolveSelect.append(placeholder);
+      for (const hero of ownedHeroes) {
+        const option = document.createElement('option');
+        option.value = String(hero.id);
+        const current = Number(hero.evolve || 0);
+        const cap = Number(hero.max_evolve);
+        option.textContent = Number.isInteger(cap)
+          ? `${hero.name} · EV ${current} → ${cap}`
+          : `${hero.name} · chưa có bậc EV trong cấu hình`;
+        option.disabled = !Number.isInteger(cap) || current >= cap;
+        evolveSelect.append(option);
+      }
+      evolveButton.disabled = upgradeable.length === 0;
+      evolveButton.textContent = 'Nâng phẩm tướng này';
+      evolveAllButton.disabled = upgradeable.length === 0;
+      evolveAllButton.textContent = upgradeable.length
+        ? `Nâng tất cả tướng đang có (${upgradeable.length})`
+        : 'Đã ở bậc EV tối đa';
+      evolveSelect.onchange = () => {
+        const chosen = ownedHeroes.find(hero => String(hero.id) === evolveSelect.value);
+        evolveButton.disabled = !chosen || !Number.isInteger(Number(chosen.max_evolve))
+          || Number(chosen.evolve || 0) >= Number(chosen.max_evolve);
+      };
+      const runEvolve = async (payload, promptText, pendingButton) => {
+        if (!window.confirm(promptText)) return;
+        evolveButton.disabled = true;
+        evolveAllButton.disabled = true;
+        pendingButton.textContent = 'Đang nâng…';
+        try {
+          const changed = await api(`/gm/api/player/${encodeURIComponent(playerId)}/heroes`, {
+            method: 'POST', body: JSON.stringify({ ...payload, confirm: true }),
+          });
+          showToast(`Đã nâng ${changed.upgraded.length} tướng lên bậc EV tối đa; bỏ qua ${changed.skipped}.`);
+          await loadHeroRoster(playerId, panel);
+        } catch (error) {
+          showToast(error.message, true);
+          await loadHeroRoster(playerId, panel);
+        }
+      };
+      evolveButton.onclick = () => {
+        const hero = ownedHeroes.find(item => String(item.id) === evolveSelect.value);
+        if (!hero) return;
+        runEvolve({ action: 'upgrade_one', hero_id: hero.id },
+          `Nâng ${hero.name} từ EV ${Number(hero.evolve || 0)} lên EV ${hero.max_evolve}? Chỉ thao tác khi người chơi đã thoát game.`,
+          evolveButton);
+      };
+      evolveAllButton.onclick = () => runEvolve({ action: 'upgrade_all' },
+        `Nâng ${upgradeable.length} tướng đang sở hữu lên bậc EV tối đa? Chỉ thao tác khi người chơi đã thoát game.`,
+        evolveAllButton);
       if (result.missing > 0) {
         button.disabled = false;
         button.textContent = `Gửi ${result.missing} tướng còn thiếu`;
@@ -335,6 +413,9 @@
       counts.textContent = 'Không tải được danh sách tướng.';
       button.disabled = true;
       button.textContent = 'Roster chưa sẵn sàng';
+      evolveSelect.disabled = true;
+      evolveButton.disabled = true;
+      evolveAllButton.disabled = true;
       showToast(error.message, true);
     }
   }
