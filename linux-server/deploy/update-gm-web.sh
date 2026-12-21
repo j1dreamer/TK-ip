@@ -33,9 +33,10 @@ mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHER
 game_mail_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='T_MAIL' AND COLUMN_NAME IN ('MailID','RecverID','SenderName','Title','SendTime','Content','Attach0','AttachNum0','Attach1','AttachNum1','Attach2','AttachNum2','Attach3','AttachNum3','Attach4','AttachNum4','Attach5','AttachNum5','Attach6','AttachNum6','Attach7','AttachNum7','Attach8','AttachNum8','Attach9','AttachNum9','Attach10','AttachNum10','Attach11','AttachNum11')")
 gift_procedure=$(db_query -e "SELECT COUNT(*) FROM information_schema.routines WHERE ROUTINE_SCHEMA='hp_game_head' AND ROUTINE_NAME='P_CREATE_MAIL_WEB2' AND ROUTINE_TYPE='PROCEDURE'")
 skillpoint_column=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_player' AND COLUMN_NAME='SKILLPOINT' AND DATA_TYPE='smallint'")
-pet_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_player_pet' AND COLUMN_NAME IN ('PLAYER_ID','SLOT')")
-if [ "$mail_columns" != 30 ] || [ "$game_mail_columns" != 30 ] || [ "$gift_procedure" != 1 ] || [ "$skillpoint_column" != 1 ] || [ "$pet_columns" != 2 ]; then
-    echo 'The game mail schema, gift procedure, or SMALLINT skill point field is missing; GM update stopped.' >&2
+pet_columns=$(db_query -e "SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='hp_game_head' AND TABLE_NAME='t_player_pet' AND COLUMN_NAME IN ('PLAYER_ID','SLOT','LV','EXP','EVOLVE','STAR','EQUIP','SKILL0','SKILL1','SKILL2','SKILL3','ENCHANT0','ENCHANT1','ENCHANT2','ENCHANT3','ENCHANT4','ENCHANT5','CURSKIN','SKIN0','SKIN1','SKIN2','SKIN3')")
+pet_update_procedure=$(db_query -e "SELECT COUNT(*) FROM information_schema.routines WHERE ROUTINE_SCHEMA='hp_game_head' AND ROUTINE_NAME='P_UPDATE_PET2' AND ROUTINE_TYPE='PROCEDURE'")
+if [ "$mail_columns" != 30 ] || [ "$game_mail_columns" != 30 ] || [ "$gift_procedure" != 1 ] || [ "$skillpoint_column" != 1 ] || [ "$pet_columns" != 22 ] || [ "$pet_update_procedure" != 1 ]; then
+    echo 'The game mail schema, pet columns, P_UPDATE_PET2 procedure, or SMALLINT skill point field is missing; GM update stopped.' >&2
     exit 1
 fi
 
@@ -96,11 +97,12 @@ db_query -e "GRANT SELECT,INSERT,UPDATE ON hp_gm_head.tk_gift_code TO '$MYSQL_US
 GRANT SELECT,INSERT,UPDATE ON hp_gm_head.tk_gift_claim TO '$MYSQL_USER'@'localhost';
 GRANT SELECT,INSERT,UPDATE,DELETE ON hp_gm_head.tk_hero_grant TO '$MYSQL_USER'@'localhost';
 GRANT SELECT (ACCOUNT) ON hp_account_head.t_mall_account TO '$MYSQL_USER'@'localhost';
-GRANT SELECT (PLAYER_ID,SLOT) ON hp_game_head.t_player_pet TO '$MYSQL_USER'@'localhost';
+GRANT SELECT (PLAYER_ID,SLOT,LV,EXP,EVOLVE,STAR,EQUIP,SKILL0,SKILL1,SKILL2,SKILL3,ENCHANT0,ENCHANT1,ENCHANT2,ENCHANT3,ENCHANT4,ENCHANT5,CURSKIN,SKIN0,SKIN1,SKIN2,SKIN3) ON hp_game_head.t_player_pet TO '$MYSQL_USER'@'localhost';
 GRANT SELECT (MailID,RecverID,SenderName,Title,SendTime,Content,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11) ON hp_game_head.T_MAIL_WEB TO '$MYSQL_USER'@'localhost';
 GRANT SELECT (MailID,RecverID,SenderName,Title,SendTime,Content,Attach0,AttachNum0,Attach1,AttachNum1,Attach2,AttachNum2,Attach3,AttachNum3,Attach4,AttachNum4,Attach5,AttachNum5,Attach6,AttachNum6,Attach7,AttachNum7,Attach8,AttachNum8,Attach9,AttachNum9,Attach10,AttachNum10,Attach11,AttachNum11) ON hp_game_head.T_MAIL TO '$MYSQL_USER'@'localhost';
 GRANT UPDATE (MALLPOINT,EXP,SKILLPOINT) ON hp_game_head.t_player TO '$MYSQL_USER'@'localhost';
-GRANT EXECUTE ON PROCEDURE hp_game_head.P_CREATE_MAIL_WEB2 TO '$MYSQL_USER'@'localhost';"
+GRANT EXECUTE ON PROCEDURE hp_game_head.P_CREATE_MAIL_WEB2 TO '$MYSQL_USER'@'localhost';
+GRANT EXECUTE ON PROCEDURE hp_game_head.P_UPDATE_PET2 TO '$MYSQL_USER'@'localhost';"
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 if [ -d "$APP_DEST" ]; then cp -a "$APP_DEST" "$APP_DEST.bak-$stamp"; fi
