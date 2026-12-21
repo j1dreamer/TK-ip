@@ -114,7 +114,13 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .hero-grant-panel { display: grid; gap: 10px; padding: 15px 22px; border-bottom: 1px solid var(--line-soft); }
 .hero-grant-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .hero-grant-heading h3 { margin: 0; font: 500 17px/1.2 var(--serif); }
+.hero-grant-meta { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px 9px; }
 .hero-grant-counts { margin: 0; color: var(--quiet); font-size: 10px; text-align: right; }
+.hero-online-status { margin: 0; font-size: 10px; font-weight: 700; }
+.hero-online-status.is-offline { color: var(--teal); }
+.hero-online-status.is-online { color: var(--danger); }
+.hero-online-status.is-unknown { color: var(--brass-bright); }
+.hero-online-refresh { min-height: 27px; padding: 0 8px; font-size: 10px; }
 .hero-grant-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 145px; overflow: auto; }
 .hero-grant-item { padding: 4px 7px; color: #d6dde2; background: #111d29; border: 1px solid var(--line-soft); border-radius: 999px; font-size: 9px; }
 .hero-grant-item.is-owned { color: #add6b5; border-color: rgba(99, 161, 111, .42); }
@@ -367,6 +373,7 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .profile-summary { padding: 11px 16px; }
   .hero-grant-panel { padding: 13px 16px; }
   .hero-grant-heading { align-items: start; flex-direction: column; gap: 4px; }
+  .hero-grant-meta { justify-content: flex-start; }
   .hero-grant-counts { text-align: left; }
   .edit-title { padding: 16px 16px 6px; }
   .field-grid { gap: 10px; padding: 10px 16px 17px; }
