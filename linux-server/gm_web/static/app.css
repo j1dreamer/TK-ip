@@ -377,3 +377,102 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
+/* Vietnamese UI legibility and responsive layouts */
+:root {
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif;
+  --serif: var(--sans);
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font: 15px/1.55 var(--sans); }
+button, input, select, textarea { font-family: var(--sans); line-height: 1.4; }
+input, select, textarea { font-size: 16px; }
+p, small, label, .muted { overflow-wrap: anywhere; }
+small { font-size: 12px; line-height: 1.5; }
+.button { min-height: 42px; }
+.panel-heading h2,
+.event-reward-panel .panel-heading h3,
+.gift-results h3,
+.gift-history-heading h3,
+.edit-title h3,
+.hero-grant-heading h3,
+.gift-intro h2,
+.topbar h1,
+.login-panel h2,
+.login-brand h1 { font-family: var(--sans); letter-spacing: normal; }
+.section-kicker, .brand-kicker { font-size: 11px; letter-spacing: .08em; }
+.gift-form label,
+.event-schedule-fields label,
+.event-item-search label,
+.loot-select-fields label,
+.loot-item-picker label,
+.event-reward-row label { font-size: 13px; line-height: 1.4; }
+.gift-form small,
+.event-item-search small,
+.event-reward-description,
+.event-reward-bonus > small { font-size: 12px; line-height: 1.5; }
+.gm-tabs { flex-wrap: wrap; gap: 4px 8px; }
+.gm-tab { min-height: 44px; padding: 9px 12px; white-space: normal; line-height: 1.3; }
+.gift-item-match,
+.gift-reward-row,
+.gift-code-row,
+.event-reward-badge { overflow-wrap: anywhere; }
+.gift-item-match, .gift-reward-row { align-items: flex-start; font-size: 13px; line-height: 1.45; }
+.loot-group-list { max-height: 380px; }
+.loot-group-card { min-height: 84px; }
+.loot-group-card strong { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.loot-group-card > small { min-height: 0; max-height: none; overflow: visible; font-size: 11px; line-height: 1.4; white-space: normal; }
+.loot-group-card-stats { font-size: 11px; }
+.loot-catalog-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+.loot-catalog-card { min-height: 54px; grid-template-columns: 34px minmax(0, 1fr) auto; padding: 7px; }
+.loot-catalog-icon { width: 32px; height: 32px; }
+.loot-catalog-name { overflow: visible; font-size: 13px; line-height: 1.35; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+.loot-catalog-card small { font-size: 11px; }
+.loot-rows { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+.loot-row { min-height: 145px; gap: 9px; }
+.loot-row-heading { padding: 25px 0 0; grid-template-columns: 32px minmax(0, 1fr); }
+.loot-entry-icon { width: 30px; height: 30px; }
+.loot-entry-title { overflow: visible; font-size: 13px; line-height: 1.35; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+.loot-entry-type { overflow: visible; font-size: 11px; line-height: 1.35; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+.loot-row .loot-rate-field { top: 7px; left: 8px; right: 8px; width: auto; display: grid; grid-template-columns: minmax(0, 1fr) 58px; align-items: center; gap: 7px; font-size: 11px; text-align: left; }
+.loot-row .loot-rate-field input { height: 30px; padding: 0 6px; font-size: 14px; }
+.loot-field { font-size: 11px; line-height: 1.35; }
+.loot-row input { height: 38px; font-size: 15px; }
+.loot-row .loot-description-field input { font-size: 13px; }
+.event-reward-row strong,
+.event-reward-row label,
+.event-item-name { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.event-reward-row input { min-height: 38px; font-size: 15px; }
+.event-reward-badge { font-size: 11px; line-height: 1.4; }
+
+@media (max-width: 850px) {
+  .main-area { padding-right: clamp(16px, 3vw, 28px); padding-left: clamp(16px, 3vw, 28px); }
+}
+@media (max-width: 680px) {
+  .main-area { width: 100%; padding: 18px 14px 24px; }
+  .topbar { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .operator { max-width: 100%; flex-wrap: wrap; }
+  .operator-name { max-width: min(42vw, 180px); font-size: 13px; }
+  .operator .button { min-height: 42px; padding: 0 12px; font-size: 13px; }
+  .gm-tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  .gm-tab { flex: 0 0 auto; white-space: nowrap; }
+  .gift-form, .gift-results { padding: 15px; }
+  .event-reward-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .event-reward-row strong, .event-reward-bonus { grid-column: 1 / -1; }
+  .loot-source-button { min-height: 54px; }
+  .loot-group-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 340px; }
+  .loot-group-card { min-height: 94px; }
+  .loot-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 360px; }
+  .loot-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; overflow: visible; gap: 8px; padding: 10px; }
+  .loot-row { min-width: 0; min-height: 158px; padding: 8px; }
+  .loot-row-heading { grid-template-columns: 28px minmax(0, 1fr); gap: 5px; }
+  .loot-entry-icon { width: 27px; height: 27px; }
+  .loot-row .loot-rate-field { left: 8px; right: 8px; grid-template-columns: minmax(0, 1fr) 50px; }
+  .loot-field { font-size: 11px; }
+  .page-footer { font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .main-area { padding-right: 12px; padding-left: 12px; }
+  .loot-rows { grid-template-columns: minmax(0, 1fr); }
+  .loot-group-list, .loot-catalog-grid { grid-template-columns: minmax(0, 1fr); }
+  .event-reward-row { grid-template-columns: minmax(0, 1fr); }
+}
