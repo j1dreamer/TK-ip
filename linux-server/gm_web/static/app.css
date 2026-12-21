@@ -476,3 +476,64 @@ small { font-size: 12px; line-height: 1.5; }
   .loot-group-list, .loot-catalog-grid { grid-template-columns: minmax(0, 1fr); }
   .event-reward-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+.shops-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 22px; }
+.shop-browser-panel, .shop-rows-panel, .shop-save-form { min-width: 0; }
+.shop-kind-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 4px; }
+.shop-kind-button { min-height: 42px; padding: 8px 14px; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; background: #101b29; border: 1px solid var(--line-soft); border-radius: 6px; cursor: pointer; }
+.shop-kind-button:hover, .shop-kind-button.is-active { color: var(--brass-bright); border-color: var(--brass); background: #26251e; }
+.shop-group-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; max-height: 250px; overflow: auto; padding: 8px 16px 14px; }
+.shop-group-button { display: grid; align-content: center; gap: 5px; min-width: 0; min-height: 62px; padding: 9px 11px; color: var(--paper); text-align: left; background: #101b29; border: 1px solid var(--line-soft); border-radius: 6px; cursor: pointer; }
+.shop-group-button:hover, .shop-group-button.is-active { border-color: var(--brass); background: #26251e; }
+.shop-group-button:disabled { opacity: .55; cursor: not-allowed; }
+.shop-group-button strong { color: var(--brass-bright); font-size: 13px; }
+.shop-group-button small { color: var(--muted); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.shop-group-note { margin: 0; padding: 4px 16px 14px; }
+.shop-no-groups { padding: 12px; }
+.shop-rows-panel { grid-column: 1 / -1; }
+.shop-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; padding: 12px; }
+.shop-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 9px; min-width: 0; padding: 10px; background: #101b29; border: 1px solid var(--line-soft); border-radius: 7px; }
+.shop-row-heading { display: grid; grid-column: 1 / -1; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; min-height: 58px; padding-bottom: 7px; border-bottom: 1px solid var(--line-soft); }
+.shop-game-icon { display: grid; width: 46px; height: 46px; place-items: center; color: #f9e8c0; font-size: 25px; background: linear-gradient(145deg, #a76ad5, #56317b); border: 1px solid #c696e8; border-radius: 8px; }
+.shop-game-icon.is-type-7 { color: #ffe4a4; background: linear-gradient(145deg, #c18c39, #76501f); border-color: #dfb566; }
+.shop-row-title-wrap { display: grid; gap: 3px; min-width: 0; }
+.shop-row-title { color: var(--brass-bright); font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.shop-row-subtitle { color: var(--quiet); font-size: 11px; }
+.shop-field { display: grid; gap: 5px; min-width: 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
+.shop-field input { width: 100%; min-width: 0; height: 38px; padding: 0 8px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 14px; }
+.shop-prize-field { grid-column: 1 / -1; }
+.shop-prize-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.shop-pick-button { min-height: 38px; padding: 0 10px; color: var(--brass-bright); font: inherit; font-size: 11px; font-weight: 700; background: #24251f; border: 1px solid var(--brass); border-radius: 4px; cursor: pointer; }
+.shop-pick-button:disabled { opacity: .5; cursor: not-allowed; }
+.shop-currency-note { grid-column: 1 / -1; align-self: end; padding-top: 4px; color: #f1d38f; font-size: 11px; }
+.shop-item-picker { display: grid; gap: 8px; padding: 0 12px 14px; }
+.shop-item-picker label { color: #c4d0d8; font-size: 13px; font-weight: 700; }
+.shop-item-picker input { min-height: 42px; padding: 0 10px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+.shop-catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 7px; max-height: 340px; overflow: auto; padding: 2px; }
+.shop-catalog-card { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 7px; min-height: 50px; padding: 6px 8px; color: var(--paper); text-align: left; background: #101b29; border: 1px solid var(--line-soft); border-radius: 5px; cursor: pointer; }
+.shop-catalog-card:hover, .shop-catalog-card:focus-visible { border-color: var(--brass); outline: none; }
+.shop-catalog-card strong { min-width: 0; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.shop-catalog-card small { color: var(--quiet); font-size: 10px; }
+.shop-catalog-icon { display: grid; width: 34px; height: 34px; place-items: center; color: #ffe4a4; font-size: 20px; background: linear-gradient(145deg, #c18c39, #76501f); border: 1px solid #dfb566; border-radius: 7px; }
+.shop-catalog-icon.is-hero { color: #f3e5c9; background: linear-gradient(145deg, #536f8c, #273e5a); border-color: #7892ad; }
+.shop-save-form { grid-column: 1 / -1; }
+.game-icon-visual { display: block; width: 100%; height: 100%; overflow: visible; }
+.gift-item-icon { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; color: #ffe4a4; font-size: 18px; background: linear-gradient(145deg, #c18c39, #76501f); border: 1px solid #dfb566; border-radius: 6px; }
+.shop-game-icon .game-icon-visual { width: 100%; height: 100%; }
+.shop-catalog-icon .game-icon-visual, .loot-catalog-icon .game-icon-visual, .loot-entry-icon .game-icon-visual { width: 100%; height: 100%; }
+@media (max-width: 680px) {
+  .shops-view { gap: 12px; padding-top: 15px; }
+  .shop-kind-list { display: grid; grid-template-columns: 1fr; padding: 10px 12px 4px; }
+  .shop-group-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 290px; padding: 8px 12px 12px; }
+  .shop-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 8px; }
+  .shop-row { gap: 7px; padding: 8px; }
+  .shop-row-heading { grid-template-columns: 38px minmax(0, 1fr); gap: 7px; }
+  .shop-game-icon { width: 36px; height: 36px; font-size: 20px; }
+  .gift-item-icon { flex-basis: 30px; width: 30px; height: 30px; }
+  .shop-row-title { font-size: 12px; }
+  .shop-row-subtitle { font-size: 10px; }
+  .shop-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 390px) {
+  .shop-group-list, .shop-rows, .shop-catalog-grid { grid-template-columns: minmax(0, 1fr); }
+}
