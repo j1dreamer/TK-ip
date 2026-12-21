@@ -502,6 +502,16 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
         raise RuntimeError("GM item or hero catalog is unavailable") from exc
     if not item_ids or not item_ids.issubset(item_names):
         raise RuntimeError("GM item catalog does not cover the client item IDs")
+    try:
+        game_icon_map = json.loads((asset_root / "game-icons-map.json").read_text(encoding="utf-8"))
+        if not isinstance(game_icon_map, dict):
+            game_icon_map = {}
+    except (OSError, ValueError):
+        game_icon_map = {}
+    item_icon_ids = game_icon_map.get("items", {}) if isinstance(game_icon_map.get("items", {}), dict) else {}
+    hero_icon_ids = game_icon_map.get("heroes", {}) if isinstance(game_icon_map.get("heroes", {}), dict) else {}
+    for hero in hero_catalog:
+        hero["icon_id"] = hero_icon_ids.get(str(hero["id"]))
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "TKGM"
@@ -830,7 +840,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
         def _read_json(self):
             raw_length = self.headers.get("Content-Length", "0")
             path = urlsplit(self.path).path
-            body_limit = MAX_LOOT_BODY if path == "/gm/api/loot-config" else MAX_BODY
+            body_limit = MAX_LOOT_BODY if path in ("/gm/api/loot-config", "/gm/api/shop-config") else MAX_BODY
             if not raw_length.isdigit() or int(raw_length) > body_limit:
                 raise ValueError("Request body is too large")
             raw = self.rfile.read(int(raw_length))
@@ -861,6 +871,10 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 self._send_static("app.css", "text/css; charset=utf-8")
             elif target.path == "/gm/assets/app.js":
                 self._send_static("app.js", "text/javascript; charset=utf-8")
+            elif target.path == "/gm/assets/game-icons.svg":
+                self._send_static("game-icons.svg", "image/svg+xml; charset=utf-8")
+            elif target.path == "/gm/assets/game-icons.webp":
+                self._send_static("game-icons.webp", "image/webp")
             elif target.path == "/gm/api/session":
                 item = sessions.get(self._cookie_token())
                 if item is None:
@@ -946,8 +960,10 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                             value = int(row["x"])
                             if kind == 7:
                                 row["reward_name"] = item_names.get(value, f"Vật phẩm #{value}")
+                                row["icon_id"] = item_icon_ids.get(str(value))
                             elif kind == 8:
                                 row["reward_name"] = hero_names.get(value, f"Tướng #{value}")
+                                row["icon_id"] = hero_icon_ids.get(str(value))
                             elif kind == 34:
                                 row["reward_name"] = f"Nhóm phần thưởng #{value}"
                             elif kind == 4:
@@ -958,6 +974,45 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                                 row["reward_name"] = f"Loại {kind} · {value}"
                     else:
                         result = _worldboss_helper({"action": "loot_index"})
+                    self._send_json(200, result)
+                except RuntimeError as exc:
+                    self._send_json(503, {"error": str(exc)})
+            elif target.path == "/gm/api/shop-config":
+                session = sessions.get(self._cookie_token())
+                if session is None:
+                    self._send_json(401, {"error": "Login required"})
+                    return
+                if not api_limiter.allow(f"shop-read:{session[0]}", 60, 60):
+                    self._send_json(429, {"error": "Shop config read rate limit reached"})
+                    return
+                raw_group_id = parse_qs(target.query, keep_blank_values=True).get("id", [""])[0]
+                if raw_group_id and not raw_group_id.isdigit():
+                    self._send_json(400, {"error": "Invalid shop group"})
+                    return
+                try:
+                    if raw_group_id:
+                        result = _worldboss_helper({
+                            "action": "shop_group_read", "group_id": int(raw_group_id),
+                        })
+                        hero_names = {int(hero["id"]): hero["name"] for hero in hero_catalog}
+                        for row in result.get("rows", []):
+                            kind, value = int(row["type"]), int(row["x"])
+                            if kind == 7:
+                                row["reward_name"] = item_names.get(value, f"Vật phẩm #{value}")
+                                row["icon_id"] = item_icon_ids.get(str(value))
+                            elif kind == 8:
+                                row["reward_name"] = hero_names.get(value, f"Tướng #{value}")
+                                row["icon_id"] = hero_icon_ids.get(str(value))
+                            elif kind == 1:
+                                row["reward_name"] = f"Vàng × {value}"
+                            elif kind == 4:
+                                row["reward_name"] = f"Kim cương × {value}"
+                            else:
+                                row["reward_name"] = f"Loại {kind} · {value}"
+                            row["currency_name"] = {1: "Vàng", 4: "Điểm cửa hàng"}.get(
+                                int(row["cost"]), f"Loại tiền {row['cost']}")
+                    else:
+                        result = _worldboss_helper({"action": "shop_index"})
                     self._send_json(200, result)
                 except RuntimeError as exc:
                     self._send_json(503, {"error": str(exc)})
@@ -991,12 +1046,14 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     return
                 folded = _search_fold(query)
                 matches = [
-                    {"item_id": item_id, "name": item_names[item_id]}
+                    {"item_id": item_id, "name": item_names[item_id],
+                     "icon_id": item_icon_ids.get(str(item_id))}
                     for item_id in sorted(item_ids)
                     if (not folded or folded in str(item_id) or folded in _search_fold(item_names[item_id]))
                 ]
                 self._send_json(200, {"items": matches if not folded else matches[:100],
-                                      "total": len(matches)})
+                                      "total": len(matches),
+                                      "icons": "game-icons.svg"})
             elif target.path == "/gm/api/players":
                 session = sessions.get(self._cookie_token())
                 if session is None:
@@ -1111,7 +1168,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
         def do_POST(self):
             target = urlsplit(self.path)
             if target.path not in ("/gm/api/login", "/gm/api/logout", "/gm/api/gift-codes",
-                                   "/gm/api/worldboss", "/gm/api/loot-config") and not re.fullmatch(
+                                   "/gm/api/worldboss", "/gm/api/loot-config", "/gm/api/shop-config") and not re.fullmatch(
                                        r"/gm/api/player/[0-9]+/heroes", target.path):
                 self._send_json(404, {"error": "Not found"})
                 return
@@ -1395,6 +1452,28 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     LOG.info("gm_audit admin=%s worldboss_action=%s boss_id=%s restart=%s",
                              session[1], action, payload.get("boss_id", "all"),
                              bool(payload.get("restart_now")) or action == "restart")
+                    self._send_json(200, result)
+                except RuntimeError as exc:
+                    self._send_json(503, {"error": str(exc)})
+                return
+            if target.path == "/gm/api/shop-config":
+                if not api_limiter.allow(f"shop-update:{session[1]}", 20, 3600):
+                    self._send_json(429, {"error": "Shop config change limit reached"})
+                    return
+                restart_now = data.get("restart_now")
+                if data.get("action") == "restart":
+                    payload = {"action": "restart"}
+                elif data.get("action") == "update" and isinstance(restart_now, bool):
+                    payload = {"action": "shop_update", "group_id": data.get("group_id"),
+                               "rows": data.get("rows"), "restart_now": restart_now}
+                else:
+                    self._send_json(400, {"error": "Unsupported shop config action"})
+                    return
+                try:
+                    result = _worldboss_helper(payload)
+                    LOG.info("gm_audit admin=%s shop_action=%s group_id=%s restart=%s",
+                             session[1], data.get("action"), data.get("group_id", "-"),
+                             bool(data.get("restart_now")) or data.get("action") == "restart")
                     self._send_json(200, result)
                 except RuntimeError as exc:
                     self._send_json(503, {"error": str(exc)})
