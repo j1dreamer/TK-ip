@@ -214,50 +214,50 @@
         <div class="gift-intro">
           <p class="section-kicker">Kho thưởng máy chủ</p>
           <h2 id="loot-title">Rương và vòng quay may mắn</h2>
-          <p>Chọn Rương để xem rương tình bạn, vàng và kim cương; chọn Vòng quay để xem các pool gacha. Thẻ nhóm cho biết số dòng và tổng tỉ lệ. Mở một nhóm để chỉnh quà trong lưới bên dưới.</p>
-          <p class="event-warning loot-pool-note" role="note"><strong>Nhóm thưởng là pool riêng.</strong> Mỗi lượt mở chỉ dùng nhóm được cấu hình cho loại lượt và điều kiện hiện tại (thường, lần đầu, mốc 10 lần...). Các nhóm không cộng dồn hay quay chung; tỉ lệ chỉ áp dụng trong nhóm đang dùng.</p>
-          <p class="event-warning">Lưu cấu hình chưa áp dụng vào game cho đến khi khởi động lại game core. Restart sẽ ngắt người chơi đang online.</p>
+          <p>Chọn Rương để xem rương tình bạn, rương vàng và rương kim cương; chọn Vòng quay để xem vòng quay đồng, bạc và sự kiện. Thẻ nhóm cho biết số mục quà và tổng tỉ lệ nhận. Chọn một nhóm để xem quà bên dưới.</p>
+          <p class="event-warning loot-pool-note" role="note"><strong>Mỗi nhóm có danh sách quà riêng.</strong> Trò chơi dùng nhóm phù hợp với loại lượt và điều kiện hiện tại, chẳng hạn lượt thường, lượt đầu hoặc mốc 10 lượt. Các nhóm không cộng dồn với nhau; tỉ lệ chỉ tính trong nhóm đang dùng.</p>
+          <p class="event-warning">Cấu hình chỉ có hiệu lực sau khi khởi động lại máy chủ game. Việc này sẽ ngắt kết nối người đang chơi.</p>
         </div>
         <section class="panel loot-config-panel" aria-labelledby="loot-config-title">
-          <div class="panel-heading"><div><p class="section-kicker">Cấu hình</p><h3 id="loot-config-title">Chọn loại thưởng và pool</h3></div></div>
+          <div class="panel-heading"><div><p class="section-kicker">Cấu hình</p><h3 id="loot-config-title">Chọn loại rương hoặc vòng quay</h3></div></div>
           <div class="loot-source-switch" role="group" aria-label="Nguồn phần thưởng">
             <button class="loot-source-button is-active" type="button" data-file="drop" aria-pressed="true">
               <span><strong>Rương</strong><small>Thưởng mở rương</small></span>
               <span class="loot-source-count" id="loot-source-count-drop">…</span>
             </button>
             <button class="loot-source-button" type="button" data-file="turntableitem" aria-pressed="false">
-              <span><strong>Vòng quay</strong><small>Pool gacha và nội dung hiển thị</small></span>
+              <span><strong>Vòng quay</strong><small>Danh sách quà và tỉ lệ nhận</small></span>
               <span class="loot-source-count" id="loot-source-count-wheel">…</span>
             </button>
           </div>
           <div id="loot-category-tabs" class="loot-category-tabs" role="group" aria-label="Loại rương hoặc vòng quay"></div>
           <div class="loot-group-browser">
-            <div class="loot-group-browser-heading"><strong>Pool đang cấu hình</strong><span>Chọn nhóm để mở danh sách quà</span></div>
+            <div class="loot-group-browser-heading"><strong>Nhóm đang cấu hình</strong><span>Chọn nhóm để xem danh sách quà</span></div>
             <div id="loot-group-list" class="loot-group-list" role="group" aria-label="Các nhóm phần thưởng"></div>
           </div>
           <p id="loot-group-note" class="muted loot-group-note" role="status">Đang tải danh sách nhóm thưởng…</p>
         </section>
         <section id="wheel-settings-panel" class="panel wheel-settings-panel is-hidden" aria-labelledby="wheel-settings-title">
           <div class="panel-heading"><div><p class="section-kicker">Lượt quay</p><h3 id="wheel-settings-title">Vé quay, kim cương và lịch sự kiện</h3></div></div>
-          <p class="wheel-settings-intro">Quay bằng vé dùng một vé cho mỗi lượt; x10 dùng mười vé. Quay kim cương lấy giá x1 trong cấu hình, x10 bằng mười lần giá đó.</p>
+          <p class="wheel-settings-intro">Bảng dưới hiển thị nhóm quà lượt miễn phí (nếu có), chi phí quay bằng kim cương và lịch mở sự kiện. Giá x10 bằng mười lần giá x1 trong cấu hình.</p>
           <div id="wheel-mode-cards" class="wheel-mode-cards" aria-live="polite"></div>
           <form id="wheel-schedule-form" class="event-save-form wheel-schedule-form">
             <div class="wheel-schedule-fields">
-              <label for="wheel-start">Vòng quay sự kiện mở từ · giờ server</label>
+              <label for="wheel-start">Vòng quay sự kiện mở từ · giờ Việt Nam</label>
               <input id="wheel-start" type="datetime-local" required>
-              <label for="wheel-end">Đóng lúc · giờ server</label>
+              <label for="wheel-end">Đóng lúc · giờ Việt Nam</label>
               <input id="wheel-end" type="datetime-local" required>
             </div>
             <label class="event-restart-choice" for="wheel-restart">
               <input id="wheel-restart" type="checkbox">
-              Khởi động lại game core sau khi lưu để áp dụng ngay
+              Khởi động lại máy chủ game sau khi lưu để áp dụng ngay
             </label>
             <button class="button button-primary" type="submit">Lưu lịch vòng quay sự kiện</button>
             <p id="wheel-settings-status" class="muted" role="status">Đang tải cấu hình vòng quay…</p>
           </form>
         </section>
         <section class="panel loot-rows-panel" aria-labelledby="loot-rows-title">
-          <div class="panel-heading"><div><p class="section-kicker">Danh sách gacha</p><h3 id="loot-rows-title">Phần thưởng trong nhóm</h3></div></div>
+          <div class="panel-heading"><div><p class="section-kicker">Danh sách quà</p><h3 id="loot-rows-title">Phần thưởng trong nhóm</h3></div></div>
           <div id="loot-rows" class="loot-rows" aria-live="polite">
             <div class="empty-state">Chọn một nhóm để xem phần thưởng.</div>
           </div>
@@ -270,10 +270,12 @@
         <form id="loot-save-form" class="event-save-form loot-save-form">
           <label class="event-restart-choice" for="loot-restart">
             <input id="loot-restart" type="checkbox">
-            Khởi động lại game core sau khi lưu để áp dụng ngay
+            Khởi động lại máy chủ game sau khi lưu hoặc điều chỉnh để áp dụng ngay
           </label>
           <button class="button button-primary" type="submit">Lưu nhóm thưởng</button>
-          <button id="loot-apply" class="button button-quiet" type="button">Áp dụng cấu hình đã lưu (restart)</button>
+          <button id="loot-hero-rate-reduce" class="button button-quiet" type="button">Giảm 50% tỉ lệ nhận tướng</button>
+          <button id="loot-apply" class="button button-quiet" type="button">Khởi động lại để áp dụng cấu hình đã lưu</button>
+          <p class="muted loot-hero-rate-note">Áp dụng cho phần thưởng tướng trong các nhóm rương và vòng quay đang dùng. Tỉ lệ đã giảm được chia cho các quà khác; mảnh tướng không đổi. Nhóm không đủ điều kiện sẽ được bỏ qua và báo số lượng.</p>
           <p id="loot-status" class="muted" role="status">Chọn nhóm rương hoặc vòng quay.</p>
         </form>
       </section>
