@@ -228,7 +228,18 @@
     const heroCounts = document.createElement('p');
     heroCounts.className = 'hero-grant-counts';
     heroCounts.textContent = 'Đang tải roster…';
-    heroHeading.append(heroTitle, heroCounts);
+    const heroMeta = document.createElement('div');
+    heroMeta.className = 'hero-grant-meta';
+    const heroOnlineStatus = document.createElement('p');
+    heroOnlineStatus.className = 'hero-online-status is-unknown';
+    heroOnlineStatus.textContent = 'Đang kiểm tra trạng thái…';
+    const heroRefresh = document.createElement('button');
+    heroRefresh.type = 'button';
+    heroRefresh.className = 'button button-quiet hero-online-refresh';
+    heroRefresh.textContent = 'Kiểm tra lại';
+    heroRefresh.addEventListener('click', () => loadHeroRoster(player.player_id, heroPanel));
+    heroMeta.append(heroOnlineStatus, heroCounts, heroRefresh);
+    heroHeading.append(heroTitle, heroMeta);
     const heroList = document.createElement('div');
     heroList.className = 'hero-grant-list';
     const evolveTools = document.createElement('div');
@@ -248,7 +259,7 @@
     evolveAllButton.disabled = true;
     const evolveHint = document.createElement('small');
     evolveHint.className = 'hero-evolve-hint';
-    evolveHint.textContent = 'Nâng EV đến bậc cao nhất trong cấu hình game; giữ nguyên cấp, sao, đồ, kỹ năng và skin. Tướng phải offline.';
+    evolveHint.textContent = 'Trạng thái online được suy luận từ login/logout cuối; bấm Kiểm tra lại sau khi người chơi thoát game. Nâng EV giữ nguyên cấp, sao, đồ, kỹ năng và skin.';
     evolveTools.append(evolveSelect, evolveButton, evolveAllButton, evolveHint);
     const heroAction = document.createElement('button');
     heroAction.type = 'button';
@@ -317,9 +328,20 @@
     const evolveSelect = panel.querySelector('.hero-evolve-select');
     const evolveButton = panel.querySelector('.hero-evolve-tools .button-secondary');
     const evolveAllButton = panel.querySelectorAll('.hero-evolve-tools .button-secondary')[1];
+    const onlineStatus = panel.querySelector('.hero-online-status');
+    const refreshButton = panel.querySelector('.hero-online-refresh');
     try {
       const result = await api(`/gm/api/player/${encodeURIComponent(playerId)}/heroes`);
       if (!panel.isConnected) return;
+      const isConfirmedOffline = result.online_status === 'offline';
+      const statusCopy = {
+        offline: 'Offline theo login/logout',
+        online: 'Có vẻ đang online · khóa nâng',
+        unknown: 'Chưa xác nhận offline · khóa nâng',
+      };
+      onlineStatus.textContent = statusCopy[result.online_status] || statusCopy.unknown;
+      onlineStatus.className = `hero-online-status is-${result.online_status || 'unknown'}`;
+      refreshButton.disabled = false;
       counts.textContent = `${result.owned}/${result.total} đã có · ${result.pending} đang chờ trong thư · ${result.missing} còn thiếu`;
       list.replaceChildren();
       for (const hero of result.heroes || []) {
@@ -347,15 +369,16 @@
         option.disabled = !Number.isInteger(cap) || current >= cap;
         evolveSelect.append(option);
       }
-      evolveButton.disabled = upgradeable.length === 0;
+      evolveSelect.disabled = !isConfirmedOffline;
+      evolveButton.disabled = !isConfirmedOffline || upgradeable.length === 0;
       evolveButton.textContent = 'Nâng phẩm tướng này';
-      evolveAllButton.disabled = upgradeable.length === 0;
+      evolveAllButton.disabled = !isConfirmedOffline || upgradeable.length === 0;
       evolveAllButton.textContent = upgradeable.length
         ? `Nâng tất cả tướng đang có (${upgradeable.length})`
         : 'Đã ở bậc EV tối đa';
       evolveSelect.onchange = () => {
         const chosen = ownedHeroes.find(hero => String(hero.id) === evolveSelect.value);
-        evolveButton.disabled = !chosen || !Number.isInteger(Number(chosen.max_evolve))
+        evolveButton.disabled = !isConfirmedOffline || !chosen || !Number.isInteger(Number(chosen.max_evolve))
           || Number(chosen.evolve || 0) >= Number(chosen.max_evolve);
       };
       const runEvolve = async (payload, promptText, pendingButton) => {
@@ -413,6 +436,9 @@
       counts.textContent = 'Không tải được danh sách tướng.';
       button.disabled = true;
       button.textContent = 'Roster chưa sẵn sàng';
+      onlineStatus.textContent = 'Không tải được trạng thái online';
+      onlineStatus.className = 'hero-online-status is-unknown';
+      refreshButton.disabled = false;
       evolveSelect.disabled = true;
       evolveButton.disabled = true;
       evolveAllButton.disabled = true;
