@@ -18,7 +18,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
-from .hero_equipment import equipment_for_hero
+from .hero_equipment import equipment_for_hero, max_evolution_stages
 from xml.etree import ElementTree
 
 LOG = logging.getLogger("gm_web")
@@ -40,6 +40,11 @@ MAIL_TITLE = "Qua tang"
 MAIL_TABLES = ("hp_game_head.T_MAIL_WEB", "hp_game_head.T_MAIL")
 HERO_GRANT_BATCH_SIZE = 12
 HERO_GRANT_PROCESSING_SECONDS = 120
+PET_UPDATE_FIELDS = (
+    "LV", "EXP", "EVOLVE", "STAR", "EQUIP", "SKILL0", "SKILL1", "SKILL2", "SKILL3",
+    "ENCHANT0", "ENCHANT1", "ENCHANT2", "ENCHANT3", "ENCHANT4", "ENCHANT5",
+    "CURSKIN", "SKIN0", "SKIN1", "SKIN2", "SKIN3",
+)
 PASSWORD_ITERATIONS = 310_000
 
 PLAYER_READ_COLUMNS = (
@@ -471,6 +476,81 @@ def make_db_connector(options_file: str, mysql_socket: str):
             autocommit=True,
         )
     return connect
+
+
+def upgrade_player_hero_evolve(connect_db, player_id: int, hero_ids: set[int],
+                               action: str, hero_id: int | None = None) -> dict:
+    """Advance owned heroes to their highest configured EV, preserving other fields."""
+    if action not in {"upgrade_one", "upgrade_all"}:
+        raise ValueError("Unsupported hero upgrade action")
+    caps = max_evolution_stages(hero_ids)
+    lock_name = f"tkgm_evolve_{player_id}"
+    placeholders = ",".join(["%s"] * (len(PET_UPDATE_FIELDS) + 2))
+    updated = []
+    skipped = 0
+    with connect_db() as db:
+        with db.cursor() as cursor:
+            cursor.execute("SELECT GET_LOCK(%s,5) AS acquired", (lock_name,))
+            lock_row = cursor.fetchone()
+            if not lock_row or int(lock_row["acquired"] or 0) != 1:
+                raise RuntimeError("Another pet change is already running for this player")
+            try:
+                cursor.execute(
+                    "SELECT PLAYER_ID,LV,LAST_LOGIN,LAST_LOGOUT FROM hp_game_head.t_player "
+                    "WHERE PLAYER_ID=%s LIMIT 1", (player_id,))
+                player = cursor.fetchone()
+                if player is None:
+                    raise LookupError("Player not found")
+                last_login = int(player.get("LAST_LOGIN") or 0)
+                last_logout = int(player.get("LAST_LOGOUT") or 0)
+                if last_login > 0 and last_login >= last_logout:
+                    raise RuntimeError("Player appears online; log them out before upgrading a hero")
+                columns = ",".join(("SLOT", *PET_UPDATE_FIELDS))
+                cursor.execute(
+                    f"SELECT {columns} FROM hp_game_head.t_player_pet WHERE PLAYER_ID=%s",
+                    (player_id,))
+                rows = {int(row["SLOT"]): row for row in cursor.fetchall()
+                        if row.get("SLOT") is not None and int(row["SLOT"]) in hero_ids}
+                if action == "upgrade_one":
+                    if (isinstance(hero_id, bool) or not isinstance(hero_id, int)
+                            or hero_id not in hero_ids):
+                        raise ValueError("Choose a valid hero")
+                    target_ids = [hero_id]
+                    if hero_id not in rows:
+                        raise LookupError("That player does not own the selected hero")
+                    if hero_id not in caps:
+                        raise ValueError("No evolution stages were found for the selected hero")
+                else:
+                    target_ids = sorted(rows)
+                if not target_ids:
+                    return {"upgraded": [], "skipped": 0, "owned": 0}
+                for slot in target_ids:
+                    row = rows[slot]
+                    cap = caps.get(slot)
+                    if cap is None:
+                        skipped += 1
+                        continue
+                    current_ev = int(row.get("EVOLVE") or 0)
+                    if cap <= current_ev:
+                        skipped += 1
+                        continue
+                    values = [row.get(field) for field in PET_UPDATE_FIELDS]
+                    values[PET_UPDATE_FIELDS.index("EVOLVE")] = cap
+                    args = [player_id, slot, *values]
+                    cursor.execute(
+                        "CALL hp_game_head.P_UPDATE_PET2(" + placeholders + ")", tuple(args))
+                    while cursor.nextset():
+                        pass
+                    cursor.execute(
+                        "SELECT EVOLVE FROM hp_game_head.t_player_pet "
+                        "WHERE PLAYER_ID=%s AND SLOT=%s LIMIT 1", (player_id, slot))
+                    after = cursor.fetchone()
+                    if after is None or int(after.get("EVOLVE") or 0) != cap:
+                        raise RuntimeError(f"Could not verify EV for hero {slot}")
+                    updated.append({"hero_id": slot, "from": current_ev, "to": cap})
+            finally:
+                cursor.execute("SELECT RELEASE_LOCK(%s)", (lock_name,))
+    return {"upgraded": updated, "skipped": skipped, "owned": len(rows)}
 
 
 def create_server(*, bind: str, port: int, origin: str, username: str,
@@ -1120,25 +1200,52 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                                 self._send_json(404, {"error": "Player not found"})
                                 return
                             cursor.execute(
-                                "SELECT SLOT FROM hp_game_head.t_player_pet WHERE PLAYER_ID=%s",
+                                "SELECT SLOT,LV,EXP,EVOLVE,STAR,EQUIP FROM hp_game_head.t_player_pet "
+                                "WHERE PLAYER_ID=%s",
                                 (player_id,))
-                            owned = {int(row["SLOT"]) for row in cursor.fetchall()
-                                     if row.get("SLOT") is not None and int(row["SLOT"]) in hero_ids}
+                            pet_rows = cursor.fetchall()
+                            owned_rows = {int(row["SLOT"]): row for row in pet_rows
+                                          if row.get("SLOT") is not None
+                                          and int(row["SLOT"]) in hero_ids}
+                            owned = set(owned_rows)
+                            cursor.execute(
+                                "SELECT LV FROM hp_game_head.t_player WHERE PLAYER_ID=%s LIMIT 1",
+                                (player_id,))
+                            player_row = cursor.fetchone()
+                            player_level = int(player_row["LV"] or 1) if player_row else 1
                             cursor.execute(
                                 "SELECT hero_id,status FROM hp_gm_head.tk_hero_grant "
                                 "WHERE player_id=%s", (player_id,))
                             grants = cursor.fetchall()
+                    try:
+                        evolve_caps = max_evolution_stages(hero_ids)
+                    except (OSError, ValueError, ElementTree.ParseError):
+                        LOG.exception("Hero evolve caps unavailable")
+                        evolve_caps = {}
                     pending = {int(row["hero_id"]) for row in grants
                                if row["status"] in ("processing", "delivered")
                                and int(row["hero_id"]) not in owned}
                     heroes = [{"id": hero["id"], "name": hero["name"],
+                               "icon_id": hero.get("icon_id"),
                                "status": ("owned" if hero["id"] in owned else
-                                          "pending" if hero["id"] in pending else "missing")}
+                                          "pending" if hero["id"] in pending else "missing"),
+                               "level": (owned_rows[hero["id"]].get("LV")
+                                         if hero["id"] in owned_rows else None),
+                               "exp": (owned_rows[hero["id"]].get("EXP")
+                                       if hero["id"] in owned_rows else None),
+                               "evolve": (owned_rows[hero["id"]].get("EVOLVE")
+                                          if hero["id"] in owned_rows else None),
+                               "star": (owned_rows[hero["id"]].get("STAR")
+                                        if hero["id"] in owned_rows else None),
+                               "equip": (owned_rows[hero["id"]].get("EQUIP")
+                                         if hero["id"] in owned_rows else None),
+                               "max_evolve": evolve_caps.get(hero["id"])}
                               for hero in hero_catalog]
                     self._send_json(200, {
                         "heroes": heroes, "total": len(hero_catalog),
                         "owned": len(owned), "pending": len(pending),
                         "missing": len(hero_catalog) - len(owned | pending),
+                        "player_level": player_level,
                     })
                 except Exception:
                     LOG.exception("GM hero roster lookup failed player_id=%s", player_id)
@@ -1214,13 +1321,47 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                 return
             hero_match = re.fullmatch(r"/gm/api/player/([0-9]+)/heroes", target.path)
             if hero_match:
+                player_id = int(hero_match.group(1))
+                hero_action = data.get("action")
+                if hero_action in ("upgrade_one", "upgrade_all"):
+                    if data.get("confirm") is not True:
+                        self._send_json(400, {"error": "Confirm the hero evolution change"})
+                        return
+                    if hero_action == "upgrade_one":
+                        selected_hero = data.get("hero_id")
+                        if (isinstance(selected_hero, bool) or not isinstance(selected_hero, int)
+                                or selected_hero not in hero_ids):
+                            self._send_json(400, {"error": "Choose a valid hero"})
+                            return
+                    else:
+                        selected_hero = None
+                    if not api_limiter.allow(f"hero-upgrade:{session[1]}", 5, 3600):
+                        self._send_json(429, {"error": "Hero evolution limit reached"})
+                        return
+                    try:
+                        result = upgrade_player_hero_evolve(
+                            connect_db, player_id, hero_ids, hero_action, selected_hero)
+                        LOG.info(
+                            "gm_audit admin=%s player_id=%s hero_evolve_action=%s upgraded=%s skipped=%s",
+                            session[1], player_id, hero_action, len(result["upgraded"]),
+                            result["skipped"])
+                        self._send_json(200, result)
+                    except LookupError as exc:
+                        self._send_json(404, {"error": str(exc)})
+                    except ValueError as exc:
+                        self._send_json(400, {"error": str(exc)})
+                    except RuntimeError as exc:
+                        self._send_json(409, {"error": str(exc)})
+                    except Exception:
+                        LOG.exception("GM hero evolve upgrade failed player_id=%s", player_id)
+                        self._send_json(503, {"error": "Hero evolution update failed; refresh the roster"})
+                    return
                 if data.get("confirm") is not True:
                     self._send_json(400, {"error": "Confirm the hero grant request"})
                     return
                 if not api_limiter.allow(f"hero-grant:{session[1]}", 3, 3600):
                     self._send_json(429, {"error": "Hero grant limit reached"})
                     return
-                player_id = int(hero_match.group(1))
                 lock_name = f"tkgm_heroes_{player_id}"
                 try:
                     with connect_db() as db:
