@@ -174,6 +174,11 @@ editing the icon and label shown to players. Time-limited wheel pools display
 their configured `time` window; editing a pool does not activate a wheel whose
 configured window has expired.
 
+Each opening uses the one drop group selected by its configured draw mode and
+condition, such as a normal draw or a first-draw/ten-draw guarantee. Groups are
+separate pools: their rates are local to each group, and the game does not merge
+or roll all groups together for one opening.
+
 Every save creates a timestamped backup beside the edited XML and preserves its
 owner and mode. The game core reads these settings at startup; choose the restart
 option to apply immediately, which disconnects online players, or save and use
