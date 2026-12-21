@@ -175,7 +175,7 @@
           <p class="section-kicker">Lịch sự kiện máy chủ</p>
           <h2 id="event-title">Boss thế giới</h2>
           <p>Chỉnh lịch Baron và Người Đá theo giờ Việt Nam. Khung giờ có thể qua nửa đêm ở Việt Nam nếu sau khi đổi vẫn nằm trong cùng một ngày UTC. Phần thưởng bên dưới chỉ áp dụng cho Baron.</p>
-          <p class="event-warning">Lưu cấu hình không tự khởi động lại game core. Chọn áp dụng ngay sẽ restart game server và ngắt trận đang chơi.</p>
+          <p class="event-warning">Giờ đóng chỉ được ghi vào cấu hình. Nếu boss vẫn mở khi hết giờ mà không có lượt đánh, cần sửa module sự kiện trong game core; trang GM chỉ sửa lịch và mẫu thưởng.</p>
         </div>
         <section class="panel event-schedule-panel" aria-labelledby="event-schedule-title">
           <div class="panel-heading"><div><p class="section-kicker">Giờ Việt Nam</p><h3 id="event-schedule-title">Lịch boss thế giới</h3></div></div>
@@ -214,33 +214,37 @@
         <div class="gift-intro">
           <p class="section-kicker">Kho thưởng máy chủ</p>
           <h2 id="loot-title">Rương và vòng quay may mắn</h2>
-          <p>Chọn nhóm để xem pool dạng lưới icon; tỉ lệ nằm ngay trên từng ô. Chọn một dòng tướng hoặc vật phẩm để mở danh sách và thay lựa chọn. Nhóm hiển thị vòng quay cho phép sửa biểu tượng và mô tả.</p>
+          <p>Chọn Rương để xem rương tình bạn, vàng và kim cương; chọn Vòng quay để xem các pool gacha. Thẻ nhóm cho biết số dòng và tổng tỉ lệ. Mở một nhóm để chỉnh quà trong lưới bên dưới.</p>
           <p class="event-warning">Lưu cấu hình chưa áp dụng vào game cho đến khi khởi động lại game core. Restart sẽ ngắt người chơi đang online.</p>
         </div>
         <section class="panel loot-config-panel" aria-labelledby="loot-config-title">
-          <div class="panel-heading"><div><p class="section-kicker">Cấu hình</p><h3 id="loot-config-title">Chọn nhóm thưởng</h3></div></div>
-          <div class="loot-select-fields">
-            <label for="loot-file">Loại phần thưởng</label>
-            <select id="loot-file">
-              <option value="drop">Rương</option>
-              <option value="turntableitem">Vòng quay may mắn</option>
-            </select>
-            <label id="loot-category-label" for="loot-category">Loại rương</label>
-            <select id="loot-category"><option value="">Đang tải…</option></select>
-            <label for="loot-group">Nhóm phần thưởng</label>
-            <select id="loot-group"><option value="">Đang tải…</option></select>
+          <div class="panel-heading"><div><p class="section-kicker">Cấu hình</p><h3 id="loot-config-title">Chọn loại thưởng và pool</h3></div></div>
+          <div class="loot-source-switch" role="group" aria-label="Nguồn phần thưởng">
+            <button class="loot-source-button is-active" type="button" data-file="drop" aria-pressed="true">
+              <span><strong>Rương</strong><small>Thưởng mở rương</small></span>
+              <span class="loot-source-count" id="loot-source-count-drop">…</span>
+            </button>
+            <button class="loot-source-button" type="button" data-file="turntableitem" aria-pressed="false">
+              <span><strong>Vòng quay</strong><small>Pool gacha và nội dung hiển thị</small></span>
+              <span class="loot-source-count" id="loot-source-count-wheel">…</span>
+            </button>
+          </div>
+          <div id="loot-category-tabs" class="loot-category-tabs" role="group" aria-label="Loại rương hoặc vòng quay"></div>
+          <div class="loot-group-browser">
+            <div class="loot-group-browser-heading"><strong>Pool đang cấu hình</strong><span>Chọn nhóm để mở danh sách quà</span></div>
+            <div id="loot-group-list" class="loot-group-list" role="group" aria-label="Các nhóm phần thưởng"></div>
           </div>
           <p id="loot-group-note" class="muted loot-group-note" role="status">Đang tải danh sách nhóm thưởng…</p>
+        </section>
+        <section class="panel loot-rows-panel" aria-labelledby="loot-rows-title">
+          <div class="panel-heading"><div><p class="section-kicker">Danh sách gacha</p><h3 id="loot-rows-title">Phần thưởng trong nhóm</h3></div></div>
+          <div id="loot-rows" class="loot-rows" aria-live="polite">
+            <div class="empty-state">Chọn một nhóm để xem phần thưởng.</div>
+          </div>
           <div id="loot-item-picker" class="loot-item-picker is-hidden">
             <label id="loot-catalog-label" for="loot-item-search">Chọn vật phẩm cho dòng đang chọn</label>
             <input id="loot-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Lọc theo tên hoặc ID">
             <div id="loot-item-matches" class="loot-catalog-grid" role="listbox" aria-label="Danh sách vật phẩm"></div>
-          </div>
-        </section>
-        <section class="panel loot-rows-panel" aria-labelledby="loot-rows-title">
-          <div class="panel-heading"><div><p class="section-kicker">Phần thưởng trong nhóm</p><h3 id="loot-rows-title">Pool phần thưởng</h3></div></div>
-          <div id="loot-rows" class="loot-rows" aria-live="polite">
-            <div class="empty-state">Chọn một nhóm để xem phần thưởng.</div>
           </div>
         </section>
         <form id="loot-save-form" class="event-save-form loot-save-form">

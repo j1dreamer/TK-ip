@@ -207,11 +207,38 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .loot-view { display: grid; grid-template-columns: minmax(240px, .7fr) minmax(340px, 1fr); align-items: start; gap: 16px; padding-top: 22px; }
 .loot-view > .gift-intro { padding: 16px 5px; }
 .loot-config-panel, .loot-rows-panel { min-width: 0; overflow: hidden; }
-.loot-select-fields { display: grid; grid-template-columns: 1fr 1.2fr; gap: 9px 12px; padding: 16px; }
-.loot-select-fields label, .loot-item-picker label { align-self: center; color: #c4d0d8; font-size: 11px; font-weight: 600; }
-.loot-select-fields select, .loot-row input { width: 100%; min-width: 0; height: 36px; padding: 0 8px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
-.loot-group-note { margin: 0; padding: 0 16px 14px; font-size: 10px; }
+.loot-source-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 16px 10px; }
+.loot-source-button { display: flex; min-width: 0; min-height: 61px; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; color: var(--paper); text-align: left; background: #101b29; border: 1px solid var(--line-soft); border-radius: 5px; cursor: pointer; }
+.loot-source-button > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.loot-source-button strong { color: #d9e0e4; font-size: 12px; }
+.loot-source-button small { color: var(--quiet); font-size: 9px; }
+.loot-source-button.is-active { background: #29271f; border-color: var(--brass); box-shadow: inset 3px 0 var(--brass); }
+.loot-source-button.is-active strong { color: var(--brass-bright); }
+.loot-source-count { flex: 0 0 auto; padding: 4px 7px; color: #d8c28f; background: rgba(208, 170, 98, .1); border: 1px solid rgba(208, 170, 98, .28); border-radius: 3px; font-size: 9px; }
+.loot-category-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 14px; border-bottom: 1px solid var(--line-soft); }
+.loot-category-button { display: flex; min-height: 33px; align-items: center; gap: 8px; padding: 0 10px; color: #bdc9d1; background: transparent; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; font-size: 10px; }
+.loot-category-button small { display: grid; min-width: 18px; height: 18px; place-items: center; padding: 0 4px; color: var(--muted); background: #0e1722; border-radius: 9px; font-size: 9px; }
+.loot-category-button.is-active { color: var(--brass-bright); background: rgba(208, 170, 98, .1); border-color: var(--brass); }
+.loot-category-button.is-active small { color: #1b2024; background: var(--brass); }
+.loot-category-button:disabled { color: #627586; border-color: var(--line-soft); cursor: default; opacity: .58; }
+.loot-group-browser { padding: 11px 16px 0; }
+.loot-group-browser-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; }
+.loot-group-browser-heading strong { color: #dce3e5; font-size: 11px; }
+.loot-group-browser-heading span { color: var(--quiet); font-size: 9px; }
+.loot-group-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 6px; max-height: 310px; overflow: auto; padding: 2px; }
+.loot-group-card { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 9px; color: var(--paper); text-align: left; background: #101b29; border: 1px solid var(--line-soft); border-radius: 5px; cursor: pointer; }
+.loot-group-card strong { color: #d9e0e4; font-size: 10px; }
+.loot-group-card > small { min-height: 26px; overflow: hidden; color: var(--quiet); font-size: 8px; line-height: 1.45; text-overflow: ellipsis; }
+.loot-group-card-stats { color: #d6c08a; font-size: 9px; }
+.loot-group-card-lock { color: var(--danger) !important; }
+.loot-group-card:hover, .loot-group-card:focus-visible { border-color: var(--brass); outline: none; }
+.loot-group-card.is-selected { background: #29271f; border-color: var(--brass-bright); box-shadow: inset 3px 0 var(--brass); }
+.loot-group-card.is-selected strong { color: var(--brass-bright); }
+.loot-group-card:disabled { cursor: not-allowed; opacity: .64; }
+.loot-group-note { margin: 0; padding: 9px 16px 14px; font-size: 10px; }
 .loot-item-picker { display: grid; gap: 8px; padding: 0 16px 16px; }
+.loot-item-picker label { align-self: center; color: #c4d0d8; font-size: 11px; font-weight: 600; }
+.loot-row input { width: 100%; min-width: 0; height: 36px; padding: 0 8px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
 .loot-item-picker input { height: 37px; padding: 0 9px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
 .loot-catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; max-height: 330px; overflow: auto; padding: 2px; }
 .loot-catalog-card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 7px; min-height: 42px; padding: 5px 7px; color: var(--paper); text-align: left; background: #101b29; border: 1px solid var(--line-soft); border-radius: 5px; cursor: pointer; }
@@ -291,7 +318,12 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
   .event-reward-templates { grid-template-columns: 1fr; }
   .event-schedule-fields { grid-template-columns: 1fr; }
   .event-reward-row { grid-template-columns: minmax(58px, .7fr) minmax(76px, 1.2fr) minmax(55px, .75fr); gap: 6px; padding: 7px; }
-  .loot-select-fields { grid-template-columns: 1fr; }
+  .loot-source-switch { grid-template-columns: 1fr; padding: 11px 12px 8px; }
+  .loot-category-tabs { padding: 4px 12px 11px; }
+  .loot-group-browser { padding: 10px 12px 0; }
+  .loot-group-list { grid-template-columns: 1fr; max-height: 260px; }
+  .loot-group-card > small { min-height: 0; }
+  .loot-group-note { padding: 8px 12px 12px; }
   .loot-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 300px; }
   .loot-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
   .loot-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 7px; padding-top: 9px; }

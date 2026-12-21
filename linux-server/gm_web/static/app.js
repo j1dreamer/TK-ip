@@ -30,6 +30,9 @@
   let lootConfig = null;
   let lootGroupData = null;
   let lootLoaded = false;
+  let selectedLootFile = 'drop';
+  let selectedLootCategory = '';
+  let selectedLootGroupId = '';
   let lootItemSearchTimer = null;
   let lootItemCatalog = null;
   let lootHeroCatalog = null;
@@ -750,20 +753,56 @@
     return file === 'drop' ? (lootConfig.chest_groups || []) : (lootConfig.wheel_groups || []);
   }
 
+  function renderLootSourceButtons() {
+    const chestGroups = lootGroupsForFile('drop');
+    const wheelGroups = lootGroupsForFile('turntableitem');
+    document.getElementById('loot-source-count-drop').textContent = `${chestGroups.length} nhóm`;
+    document.getElementById('loot-source-count-wheel').textContent = `${wheelGroups.length} nhóm`;
+    document.querySelectorAll('.loot-source-button').forEach((button) => {
+      const active = button.dataset.file === selectedLootFile;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
   function renderLootCategoryOptions(preferredCategory = '') {
-    const file = document.getElementById('loot-file').value;
-    const select = document.getElementById('loot-category');
-    const label = document.getElementById('loot-category-label');
-    label.textContent = file === 'drop' ? 'Loại rương' : 'Loại vòng quay';
+    const file = selectedLootFile;
     const groups = lootGroupsForFile(file);
     const present = new Set(groups.map((group) => lootCategoryForGroup(file, group)));
     const definitions = lootCategoryOptions[file] || [];
     const choices = definitions.filter((choice) => choice.id !== 'other' || present.has('other'))
       .filter((choice) => !['activity', 'mixed'].includes(choice.id) || present.has(choice.id));
-    select.replaceChildren(...choices.map((choice) => new Option(choice.label, choice.id)));
+    const target = document.getElementById('loot-category-tabs');
+    target.replaceChildren();
+    for (const choice of choices) {
+      const count = groups.filter((group) => lootCategoryForGroup(file, group) === choice.id).length;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'loot-category-button';
+      button.dataset.category = choice.id;
+      button.setAttribute('aria-pressed', 'false');
+      button.disabled = count === 0;
+      const name = document.createElement('span');
+      name.textContent = choice.label;
+      const total = document.createElement('small');
+      total.textContent = String(count);
+      button.append(name, total);
+      button.addEventListener('click', () => {
+        selectedLootCategory = choice.id;
+        selectedLootGroupId = '';
+        renderLootCategoryOptions(choice.id);
+        renderLootGroupOptions();
+      });
+      target.append(button);
+    }
     const preferred = choices.find((choice) => choice.id === preferredCategory);
     const chosen = preferred || choices.find((choice) => present.has(choice.id)) || choices[0];
-    select.value = chosen ? chosen.id : '';
+    selectedLootCategory = chosen ? chosen.id : '';
+    target.querySelectorAll('.loot-category-button').forEach((button) => {
+      const active = button.dataset.category === selectedLootCategory;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
   }
 
   async function loadLootIndex() {
@@ -772,6 +811,7 @@
     try {
       lootConfig = await api('/gm/api/loot-config');
       lootLoaded = true;
+      renderLootSourceButtons();
       renderLootCategoryOptions();
       renderLootGroupOptions();
       status.textContent = `${lootConfig.game_core_active ? 'Game core đang chạy.' : 'Game core hiện không chạy.'} Thay đổi cấu hình cần restart để áp dụng.`;
@@ -783,51 +823,81 @@
   }
 
   function renderLootGroupOptions(preferredId = '') {
-    const file = document.getElementById('loot-file').value;
-    const select = document.getElementById('loot-group');
-    const category = document.getElementById('loot-category').value;
+    const file = selectedLootFile;
+    const category = selectedLootCategory;
     const allGroups = lootGroupsForFile(file);
     const groups = allGroups.filter((group) => lootCategoryForGroup(file, group) === category);
-    select.replaceChildren(new Option(groups.length ? 'Chọn nhóm phần thưởng' : 'Chưa có nhóm trong mục này', ''));
+    const target = document.getElementById('loot-group-list');
+    target.replaceChildren();
     for (const group of groups) {
-      const suffix = ` · ${group.row_count} dòng · tổng tỉ lệ ${group.rate_total}`;
       const disabled = group.editable === false;
       const reason = disabled ? lootEditReason(group) : '';
-      const option = new Option(`${lootGroupTitle(file, group)}${suffix}${disabled ? ` · ${reason}` : ''}`, String(group.id));
-      if (disabled) option.title = reason;
-      option.disabled = disabled;
-      select.add(option);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'loot-group-card';
+      button.dataset.groupId = String(group.id);
+      button.disabled = disabled;
+      button.title = disabled ? reason : lootGroupTitle(file, group);
+      button.setAttribute('aria-pressed', 'false');
+      const name = document.createElement('strong');
+      name.textContent = file === 'drop' ? `Nhóm rương ${group.id}` : `${({display: 'Hiển thị', pool: 'Tỉ lệ', reward: 'Quà'})[group.role] || 'Pool'} ${group.id}`;
+      const details = document.createElement('small');
+      details.textContent = lootGroupTitle(file, group);
+      const counts = document.createElement('span');
+      counts.className = 'loot-group-card-stats';
+      counts.textContent = `${group.row_count} dòng · tổng tỉ lệ ${group.rate_total}`;
+      button.append(name, details, counts);
+      if (disabled) {
+        const lock = document.createElement('small');
+        lock.className = 'loot-group-card-lock';
+        lock.textContent = 'Đang khóa chỉnh sửa an toàn';
+        button.append(lock);
+      }
+      button.addEventListener('click', () => {
+        if (button.disabled) return;
+        selectedLootGroupId = String(group.id);
+        renderLootGroupOptions(selectedLootGroupId);
+      });
+      target.append(button);
     }
     const preferred = groups.find((group) => String(group.id) === String(preferredId) && group.editable !== false);
-    const chosen = preferred || groups.find((group) => group.editable !== false);
-    select.value = chosen ? String(chosen.id) : '';
-    if (chosen) loadLootGroup(chosen.id);
-    else {
+    const selected = groups.find((group) => String(group.id) === selectedLootGroupId && group.editable !== false);
+    const chosen = preferred || selected || groups.find((group) => group.editable !== false);
+    selectedLootGroupId = chosen ? String(chosen.id) : '';
+    target.querySelectorAll('.loot-group-card').forEach((button) => {
+      const active = button.dataset.groupId === selectedLootGroupId;
+      button.classList.toggle('is-selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    if (chosen) {
+      if (String(chosen.id) !== String(lootGroupData?.id) || file !== lootGroupData?.file) loadLootGroup(chosen.id);
+    } else {
       lootGroupData = null;
       document.getElementById('loot-rows').replaceChildren();
+      document.getElementById('loot-item-picker').classList.add('is-hidden');
       const blocked = allGroups.find((group) => lootCategoryForGroup(file, group) === category);
       const note = blocked
         ? `Nhóm đang hiển thị nhưng chưa hỗ trợ chỉnh sửa an toàn. ${lootEditReason(blocked)}`
-        : 'Chưa tìm thấy nhóm cấu hình đang hoạt động trong mục này.';
+        : file === 'drop'
+          ? 'Loại rương này chưa có pool đang hoạt động trong cấu hình.'
+          : 'Chưa tìm thấy nhóm vòng quay đang hoạt động trong mục này.';
       document.getElementById('loot-group-note').textContent = note;
     }
   }
 
   async function loadLootGroup(groupId) {
-    const file = document.getElementById('loot-file').value;
+    const file = selectedLootFile;
     const selectedId = String(groupId);
     const status = document.getElementById('loot-group-note');
     status.textContent = 'Đang tải phần thưởng…';
     activeLootRow = null;
     try {
       const result = await api(`/gm/api/loot-config?file=${encodeURIComponent(file)}&id=${encodeURIComponent(groupId)}`);
-      if (document.getElementById('loot-file').value !== file ||
-          document.getElementById('loot-group').value !== selectedId) return;
+      if (selectedLootFile !== file || selectedLootGroupId !== selectedId) return;
       lootGroupData = result;
       renderLootRows();
     } catch (error) {
-      if (document.getElementById('loot-file').value !== file ||
-          document.getElementById('loot-group').value !== selectedId) return;
+      if (selectedLootFile !== file || selectedLootGroupId !== selectedId) return;
       lootGroupData = null;
       document.getElementById('loot-rows').replaceChildren();
       status.textContent = error.message;
@@ -856,7 +926,7 @@
       return;
     }
     const displayOnly = lootGroupData.role === 'display';
-    const file = lootGroupData.file || document.getElementById('loot-file').value;
+    const file = lootGroupData.file || selectedLootFile;
     const groupMeta = lootGroupsForFile(file).find((group) => Number(group.id) === Number(lootGroupData.id)) || lootGroupData;
     const title = lootGroupTitle(file, {...groupMeta, ...lootGroupData});
     note.textContent = displayOnly
@@ -1048,8 +1118,8 @@
     try {
       const result = await api('/gm/api/loot-config', {method: 'POST', body: JSON.stringify(body)});
       status.textContent = result.message || 'Đã cập nhật cấu hình.';
-      if (result.saved && savedFile && document.getElementById('loot-file').value === savedFile &&
-          document.getElementById('loot-group').value === savedGroupId) {
+      if (result.saved && savedFile && selectedLootFile === savedFile &&
+          selectedLootGroupId === savedGroupId) {
         await loadLootGroup(savedGroupId);
       }
       if (typeof result.game_core_active === 'boolean' && lootConfig) lootConfig.game_core_active = result.game_core_active;
@@ -1255,13 +1325,15 @@
   });
   document.getElementById('worldboss-apply').addEventListener('click', () => submitWorldboss('restart'));
 
-  document.getElementById('loot-file').addEventListener('change', () => {
-    renderLootCategoryOptions();
-    renderLootGroupOptions();
-  });
-  document.getElementById('loot-category').addEventListener('change', () => renderLootGroupOptions());
-  document.getElementById('loot-group').addEventListener('change', (event) => {
-    if (event.currentTarget.value) loadLootGroup(event.currentTarget.value);
+  document.querySelectorAll('.loot-source-button').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (selectedLootFile === button.dataset.file) return;
+      selectedLootFile = button.dataset.file;
+      selectedLootGroupId = '';
+      renderLootSourceButtons();
+      renderLootCategoryOptions();
+      renderLootGroupOptions();
+    });
   });
   document.getElementById('loot-item-search').addEventListener('input', (event) => {
     clearTimeout(lootItemSearchTimer);

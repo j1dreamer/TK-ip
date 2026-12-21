@@ -22,9 +22,10 @@ unsafe SQL construction.
   update the existing rank and kill reward rows with catalog-verified items.
   Saving creates a timestamped backup; applying the edit restarts the Wine game
   core and disconnects players currently online.
-- Edit configured chest draw pools and lucky-wheel pools, including item
-  IDs, quantities, rates, and wheel display icons/descriptions. Saves preserve
-  each pool's total rate and create timestamped backups.
+- Browse the three chest categories (friendship, gold, and diamond) and the
+  configured lucky-wheel categories through visible pool cards. Edit item IDs,
+  quantities, rates, and wheel display icons/descriptions. Saves preserve each
+  pool's total rate and create timestamped backups.
 - New gift bundles send VIP diamonds as mail attachment type 51 and regular
   diamonds as type 4. Existing diamond bundles retain their old behavior.
 
@@ -139,7 +140,10 @@ are Vietnam local time (UTC+7); the helper converts them to the XML's UTC
 `hHH;nMM` daily format, independent of the VPS timezone. The converted UTC window must stay within one UTC day; its Vietnam-time display may cross midnight (for example, 16:00–00:00 is 09:00–17:00 UTC). Gold and item ID/quantity are the only reward attributes
 changed; other XML attributes and comments are retained. Item IDs must exist in
 the Vietnamese client catalog. Each save creates a `worldboss.xml.bak-gm-*`
-copy and preserves the original file owner and mode.
+copy and preserves the original file owner and mode. The editor writes the
+schedule and reward templates only. If the boss stays open after closing time
+when no player entered, fixing that runtime behavior requires the game-core
+event module; this repo does not contain that module.
 
 The helper accepts only JSON over standard input, hard-codes the event, chest,
 and wheel config files, the item and hero catalogs, allowed IDs, and systemd
@@ -160,7 +164,9 @@ only public web entry point.
 The `Rương & vòng quay` tab reads the chest draw groups 10–32 from
 `servermanager/config/drop.xml` and follows the configured `dg`, `dg1`–`dg4`,
 and `dgjp1`–`dgjp4` references in `turntable.xml` into `turntableitem.xml`. It
-also includes nested wheel reward groups reachable from those pools. For each
+also includes nested wheel reward groups reachable from those pools. The page
+shows the three chest categories and configured wheel types as visible filters,
+then lists each pool with its row count and rate total. For each
 reward row, it can change the configured value and quantity or hero level; item
 and hero IDs must exist in the installed catalogs. Pool row counts and total
 rates stay fixed, and reward types cannot be changed. Wheel display groups allow
