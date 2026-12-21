@@ -53,6 +53,8 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .login-submit { margin-top: 14px; height: 46px; }
 .button-quiet { color: var(--muted); background: transparent; border-color: var(--line); }
 .button-quiet:hover { color: var(--paper); border-color: #8192a0; }
+.button-secondary { min-height: 36px; color: #dce5eb; background: #1b2b3b; border-color: #40566a; }
+.button-secondary:hover { background: #24394d; border-color: #66829a; }
 .form-error { min-height: 20px; margin: 0; color: var(--danger); font-size: 12px; }
 .login-footnote { margin: 38px 0 0; padding-top: 14px; color: var(--quiet); border-top: 1px solid var(--line-soft); font-size: 11px; }
 
@@ -118,6 +120,10 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 .hero-grant-item.is-owned { color: #add6b5; border-color: rgba(99, 161, 111, .42); }
 .hero-grant-item.is-pending { color: #efc48f; border-color: rgba(207, 153, 82, .42); }
 .hero-grant-panel .button { justify-self: start; min-height: 34px; font-size: 11px; }
+.hero-evolve-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hero-evolve-select { flex: 1 1 220px; min-width: 0; min-height: 36px; padding: 0 10px; color: var(--paper); background: #0e1722; border: 1px solid var(--line); border-radius: 4px; }
+.hero-evolve-tools .button { min-height: 36px; }
+.hero-evolve-hint { flex-basis: 100%; color: var(--quiet); font-size: 10px; line-height: 1.5; }
 .summary-chip { padding: 5px 9px; color: #c3d0d8; background: #102031; border: 1px solid #2d4357; border-radius: 3px; font-size: 11px; }
 .summary-chip b { color: var(--brass-bright); font-weight: 600; }
 .edit-title { display: flex; justify-content: space-between; gap: 12px; padding: 18px 22px 8px; }
@@ -385,6 +391,7 @@ input { min-width: 0; color: var(--paper); background: #0e1722; border: 1px soli
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { font: 15px/1.55 var(--sans); }
 button, input, select, textarea { font-family: var(--sans); line-height: 1.4; }
+select:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 3px; }
 input, select, textarea { font-size: 16px; }
 p, small, label, .muted { overflow-wrap: anywhere; }
 small { font-size: 12px; line-height: 1.5; }
