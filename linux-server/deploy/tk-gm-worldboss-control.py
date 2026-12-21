@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Narrow privileged editor for the three existing Baron schedules/rewards."""
+"""Privileged editor for game events, loot pools, wheels, and shops."""
 from __future__ import annotations
 
 import datetime as dt
@@ -36,6 +36,7 @@ MAX_STACK = 32_767
 MAX_ITEM_ID = 65_535
 MAX_POOL_ROWS = 512
 SHOP_DEFINITIONS = {
+    0: {"tag": "mall0", "label": "Shop thường"},
     3: {"tag": "mall3", "label": "Shop Xếp Hạng"},
     4: {"tag": "mall4", "label": "Shop Băng Vương"},
     7: {"tag": "mall7", "label": "Shop Đỉnh Cao"},
