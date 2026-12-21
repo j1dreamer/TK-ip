@@ -21,6 +21,8 @@ CONFIG = CONFIG_DIR / "worldboss.xml"
 DROP_CONFIG = CONFIG_DIR / "drop.xml"
 TURNTABLE_CONFIG = CONFIG_DIR / "turntable.xml"
 TURNTABLE_ITEM_CONFIG = CONFIG_DIR / "turntableitem.xml"
+MALL_CONFIG = CONFIG_DIR / "mall.xml"
+MALL_ITEM_CONFIG = CONFIG_DIR / "mallitem.xml"
 ITEM_IDS = Path("/opt/loltk/linux-server/gm_web/item-ids.json")
 ITEM_CATALOG = Path("/opt/loltk/linux-server/gm_web/item-catalog-vi.json")
 HERO_CATALOG = Path("/opt/loltk/linux-server/gm_web/hero-catalog-vi.json")
@@ -33,6 +35,11 @@ MAX_AMOUNT = 2_147_483_647
 MAX_STACK = 32_767
 MAX_ITEM_ID = 65_535
 MAX_POOL_ROWS = 512
+SHOP_DEFINITIONS = {
+    3: {"tag": "mall3", "label": "Shop Xếp Hạng"},
+    4: {"tag": "mall4", "label": "Shop Băng Vương"},
+    7: {"tag": "mall7", "label": "Shop Đỉnh Cao"},
+}
 CHEST_GROUP_IDS = set(range(10, 33))
 CHEST_GROUP_CATEGORIES = {
     **{group_id: "friend" for group_id in (10, 17, 20)},
@@ -885,6 +892,200 @@ def update_loot(request: dict) -> dict:
             "message": message}
 
 
+def shop_row_data(block: str) -> tuple[list[dict], str | None]:
+    comments = comment_ranges(block)
+    rows = []
+    try:
+        for match in re.finditer(r"<drop\b[^>]*>", block):
+            if is_commented(match.start(), comments):
+                continue
+            tag = match.group(0)
+            values = {key: attr(tag, key) for key in
+                      ("rate", "t", "x", "y", "count", "cost", "costx")}
+            if any(value is None for value in values.values()):
+                return rows, "A shop row is missing rate, type, prize, quantity, stock or price"
+            rows.append({"rate": int(values["rate"]), "type": int(values["t"]),
+                         "x": int(values["x"]), "y": int(values["y"]),
+                         "count": int(values["count"]), "cost": int(values["cost"]),
+                         "costx": int(values["costx"])})
+    except ValueError:
+        return rows, "A shop row contains a non-numeric value"
+    if not rows:
+        return rows, "Shop group has no rows"
+    if len(rows) > MAX_POOL_ROWS:
+        return rows, "Group exceeds the safe editor row limit"
+    return rows, None
+
+
+def shop_group_refs() -> tuple[dict[int, dict], dict[int, dict[int, set[str]]]]:
+    mall_text = MALL_CONFIG.read_bytes().decode("utf-8")
+    item_text = MALL_ITEM_CONFIG.read_bytes().decode("utf-8")
+    mall_root = ElementTree.fromstring(mall_text)
+    ElementTree.fromstring(item_text)
+    active_item_groups = {
+        int(attr(match.group(0).split(">", 1)[0] + ">", "id"))
+        for match in active_group_matches(item_text)
+        if (attr(match.group(0).split(">", 1)[0] + ">", "id") or "").isdigit()
+    }
+    shops: dict[int, dict] = {}
+    refs: dict[int, dict[int, set[str]]] = {shop_id: {} for shop_id in SHOP_DEFINITIONS}
+    for shop_id, definition in SHOP_DEFINITIONS.items():
+        shop_tag = definition["tag"]
+        for vip in mall_root:
+            if not re.fullmatch(r"vip\d+", vip.tag):
+                continue
+            shop = vip.find(shop_tag)
+            if shop is None:
+                continue
+            for row in shop.findall("a"):
+                raw_group = row.get("id", "")
+                if not raw_group.isdigit():
+                    continue
+                group_id = int(raw_group)
+                if group_id in active_item_groups:
+                    refs[shop_id].setdefault(group_id, set()).add(vip.tag)
+        groups = []
+        for group_id, vip_levels in sorted(refs[shop_id].items()):
+            block = group_match(item_text, group_id).group(0)
+            rows, issue = shop_row_data(block)
+            groups.append({"id": group_id, "row_count": len(rows),
+                           "vip_levels": sorted(vip_levels, key=lambda value: int(value[3:])),
+                           "editable": issue is None, "edit_reason": issue or ""})
+        shops[shop_id] = {"id": shop_id, "tag": shop_tag,
+                          "label": definition["label"], "groups": groups}
+    return shops, refs
+
+
+def shop_index() -> dict:
+    shops, _refs = shop_group_refs()
+    return {"ok": True, "shops": list(shops.values()),
+            "game_core_active": service_active()}
+
+
+def allowed_shop_group(group_id: object) -> tuple[str, list[dict]]:
+    if isinstance(group_id, bool) or not isinstance(group_id, int):
+        raise RequestError("Select a valid shop group")
+    shops, refs = shop_group_refs()
+    contexts = [(shop_id, vip_levels) for shop_id, group_map in refs.items()
+                if (vip_levels := group_map.get(group_id))]
+    if not contexts:
+        raise RequestError("That group is not connected to one of the supported shops")
+    item_text = MALL_ITEM_CONFIG.read_bytes().decode("utf-8")
+    rows, issue = shop_row_data(group_match(item_text, group_id).group(0))
+    if issue:
+        raise RequestError(issue)
+    shop_labels = [shops[shop_id]["label"] for shop_id, _vip_levels in contexts]
+    return " · ".join(shop_labels), rows
+
+
+def shop_group_read(group_id: object) -> dict:
+    label, rows = allowed_shop_group(group_id)
+    return {"ok": True, "id": int(group_id), "label": label,
+            "rows": rows, "game_core_active": service_active()}
+
+
+def validate_shop_update(group_id: object, updates: object) -> tuple[str, list[dict]]:
+    label, original = allowed_shop_group(group_id)
+    if not isinstance(updates, list) or len(updates) != len(original):
+        raise RequestError("Keep every configured row in the selected shop group")
+    normalized = []
+    seen = set()
+    item_ids = None
+    hero_ids = None
+    for entry in updates:
+        if not isinstance(entry, dict):
+            raise RequestError("Shop row is invalid")
+        index = entry.get("index")
+        if (isinstance(index, bool) or not isinstance(index, int)
+                or not 0 <= index < len(original) or index in seen):
+            raise RequestError("Shop row index is invalid or repeated")
+        seen.add(index)
+        before = original[index]
+        if entry.get("type") != before["type"] or entry.get("cost") != before["cost"]:
+            raise RequestError("Prize type and currency type cannot be changed in place")
+        rate, value, quantity = entry.get("rate"), entry.get("x"), entry.get("y")
+        stock, price = entry.get("count"), entry.get("costx")
+        for field, number, minimum, maximum in (
+                ("rate", rate, 0, MAX_AMOUNT), ("prize", value, 0, MAX_ITEM_ID),
+                ("quantity", quantity, 0, MAX_STACK), ("stock", stock, 0, MAX_STACK),
+                ("price", price, 0, MAX_AMOUNT)):
+            if (isinstance(number, bool) or not isinstance(number, int)
+                    or number < minimum or number > maximum):
+                raise RequestError(f"Shop {field} must be a valid non-negative number")
+        if before["type"] == 7:
+            if item_ids is None:
+                item_ids = load_item_ids()
+            if value not in item_ids:
+                raise RequestError("Choose an item from the game item catalog")
+            if quantity < 1:
+                raise RequestError("Item quantity must be from 1 to 32767")
+        elif before["type"] == 8:
+            if hero_ids is None:
+                hero_ids = load_hero_ids()
+            if value not in hero_ids:
+                raise RequestError("Choose a hero from the game hero catalog")
+            if not 1 <= quantity <= 255:
+                raise RequestError("Hero star level must be from 1 to 255")
+        normalized.append({"index": index, "rate": rate, "x": value,
+                           "y": quantity, "count": stock, "costx": price,
+                           "type": before["type"], "cost": before["cost"]})
+    if seen != set(range(len(original))):
+        raise RequestError("Include each existing shop row exactly once")
+    if sum(row["rate"] for row in normalized) != sum(row["rate"] for row in original):
+        raise RequestError("Keep the group's total rate unchanged when redistributing chances")
+    return label, normalized
+
+
+def apply_shop_update(current: str, group_id: int, updates: list[dict]) -> str:
+    match = group_match(current, group_id)
+    block = match.group(0)
+    comments = comment_ranges(block)
+    index = 0
+
+    def update_row(row_match: re.Match[str]) -> str:
+        nonlocal index
+        if is_commented(row_match.start(), comments):
+            return row_match.group(0)
+        if index >= len(updates):
+            raise RequestError("Shop group changed while applying edits")
+        values = updates[index]
+        tag = row_match.group(0)
+        index += 1
+        for key in ("rate", "x", "y", "count", "costx"):
+            tag = set_attr(tag, key, str(values[key]))
+        return tag
+
+    updated = re.sub(r"<drop\b[^>]*>", update_row, block)
+    if index != len(updates):
+        raise RequestError("Shop group changed while applying edits")
+    result = current[:match.start()] + updated + current[match.end():]
+    try:
+        ElementTree.fromstring(result)
+    except ElementTree.ParseError as exc:
+        raise RequestError("Generated shop XML is invalid") from exc
+    return result
+
+
+def update_shop(request: dict) -> dict:
+    group_id = request.get("group_id")
+    restart_now = request.get("restart_now")
+    if not isinstance(restart_now, bool):
+        raise RequestError("Restart choice must be explicit")
+    label, normalized = validate_shop_update(group_id, request.get("rows"))
+    current = MALL_ITEM_CONFIG.read_bytes().decode("utf-8")
+    updated = apply_shop_update(current, int(group_id), normalized)
+    backup = save_atomically(MALL_ITEM_CONFIG, updated)
+    if restart_now:
+        active = restart_core()
+        message = ("Đã lưu và khởi động lại game core." if active else
+                   "Đã lưu cấu hình; game core chưa khởi động lại. Có thể bấm Áp dụng để thử lại.")
+    else:
+        active = service_active()
+        message = "Đã lưu cấu hình shop. Cần khởi động lại game core để áp dụng."
+    return {"ok": True, "saved": True, "group_label": label, "backup": backup,
+            "restart_now": restart_now, "game_core_active": active, "message": message}
+
+
 def wheel_schedule_value(value: object, field: str) -> tuple[dt.datetime, str]:
     if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", value):
         raise RequestError(f"Enter a valid event-wheel {field} date and time")
@@ -954,6 +1155,15 @@ def main() -> int:
             return 0
         if action == "loot_update":
             reply(**update_loot(request))
+            return 0
+        if action == "shop_index":
+            reply(**shop_index())
+            return 0
+        if action == "shop_group_read":
+            reply(**shop_group_read(request.get("group_id")))
+            return 0
+        if action == "shop_update":
+            reply(**update_shop(request))
             return 0
         if action == "wheel_schedule_update":
             reply(**update_wheel_schedule(request))
