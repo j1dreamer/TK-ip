@@ -44,7 +44,7 @@ an older checkout:
 ```sh
 set -e
 WORK="$(mktemp -d /root/tk-gm-deploy.XXXXXX)"
-curl -fL "https://github.com/j1dreamer/TK-ip/archive/refs/heads/linux-client-work-20261214.tar.gz" \
+curl -fL "https://github.com/j1dreamer/TK-ip/archive/refs/heads/update-webgm-gacha-vi-20261221.tar.gz" \
   -o "$WORK/repo.tar.gz"
 tar -xzf "$WORK/repo.tar.gz" --strip-components=1 -C "$WORK"
 bash "$WORK/linux-server/deploy/install-gm-web.sh"
@@ -183,12 +183,22 @@ then lists each pool with its row count and rate total. For each reward row, it
 can change the configured value and quantity or hero level; item and hero IDs
 must exist in the installed catalogs. Pool row counts and total rates stay
 fixed, and reward types cannot be changed. Wheel display groups allow editing
-the icon and label shown to players. The wheel panel separates ticket x1/x10
-from diamond x1/x10, shows the ticket pool (`dg1`), paid-draw pools (`dg2`–`dg4`)
-and their configured draw-count thresholds, and lists jackpot pools when jackpot
-is enabled. Ticket draws use one ticket per pull; diamond x10 is ten times the
-configured per-pull cost. The event-wheel start/end schedule updates both `time`
-and `showtime`, so an expired event wheel can be opened from the GM page.
+the icon and label shown to players. The wheel panel shows the configured
+free-spin group (`dg1`), paid-draw pools (`dg2`–`dg4`) and their configured
+draw-count thresholds, and lists jackpot pools when jackpot is enabled. The
+diamond draw price comes from `cost`/`costx` in `turntable.xml`; the display
+does not infer a ticket item ID from the free-spin group. The event-wheel
+start/end schedule is entered in
+Vietnam time (UTC+7). The server converts it to UTC for the game's `time`
+field and keeps `showtime` in Vietnam time for the client, so an expired event
+wheel can be opened from the GM page.
+
+The bulk hero-rate action halves direct hero rewards (`t="8"`) in editable
+chest groups and reachable wheel pool/reward groups. Each affected group's
+removed rate is redistributed proportionally across its non-hero rows, keeping
+that group's total rate unchanged. Display-only groups, hero shards, and
+uneditable groups are left alone; skipped groups are returned with a reason.
+Applying the saved rates still requires a game-core restart.
 
 Each opening uses the one drop group selected by its configured draw mode and
 condition, such as a normal draw or a first-draw/ten-draw guarantee. Groups are
