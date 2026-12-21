@@ -182,7 +182,8 @@ db_password=$(openssl rand -hex 32)
     printf "GRANT SELECT, INSERT, UPDATE ON hp_gm_head.tk_gift_claim TO '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT SELECT (MailID, RecverID, SenderName, Title, SendTime, Content, Attach0, AttachNum0, Attach1, AttachNum1, Attach2, AttachNum2, Attach3, AttachNum3, Attach4, AttachNum4, Attach5, AttachNum5, Attach6, AttachNum6, Attach7, AttachNum7, Attach8, AttachNum8, Attach9, AttachNum9, Attach10, AttachNum10, Attach11, AttachNum11) ON hp_game_head.T_MAIL_WEB TO '%s'@'localhost';\n" "$MYSQL_USER"
     printf "GRANT SELECT (MailID, RecverID, SenderName, Title, SendTime, Content, Attach0, AttachNum0, Attach1, AttachNum1, Attach2, AttachNum2, Attach3, AttachNum3, Attach4, AttachNum4, Attach5, AttachNum5, Attach6, AttachNum6, Attach7, AttachNum7, Attach8, AttachNum8, Attach9, AttachNum9, Attach10, AttachNum10, Attach11, AttachNum11) ON hp_game_head.T_MAIL TO '%s'@'localhost';\n" "$MYSQL_USER"
-    printf "GRANT EXECUTE ON PROCEDURE hp_game_head.P_CREATE_MAIL_WEB2 TO '%s'@'localhost';\n    printf "GRANT EXECUTE ON PROCEDURE hp_game_head.P_UPDATE_PET2 TO '%s'@'localhost';\n" "$MYSQL_USER"\n" "$MYSQL_USER"
+    printf "GRANT EXECUTE ON PROCEDURE hp_game_head.P_CREATE_MAIL_WEB2 TO '%s'@'localhost';\n" "$MYSQL_USER"
+    printf "GRANT EXECUTE ON PROCEDURE hp_game_head.P_UPDATE_PET2 TO '%s'@'localhost';\n" "$MYSQL_USER"
 } | "$DBCLI" --protocol=socket --user=root
 
 install -d -m 0750 -o root -g www-data /etc/loltk
