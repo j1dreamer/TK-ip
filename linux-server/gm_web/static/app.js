@@ -260,7 +260,14 @@
     const evolveHint = document.createElement('small');
     evolveHint.className = 'hero-evolve-hint';
     evolveHint.textContent = 'Trạng thái online được suy luận từ login/logout cuối; bấm Kiểm tra lại sau khi người chơi thoát game. Nâng EV giữ nguyên cấp, sao, đồ, kỹ năng và skin.';
-    evolveTools.append(evolveSelect, evolveButton, evolveAllButton, evolveHint);
+    const refreshControl = document.createElement('label');
+    refreshControl.className = 'hero-refresh-control';
+    const refreshCheckbox = document.createElement('input');
+    refreshCheckbox.type = 'checkbox';
+    const refreshLabel = document.createElement('span');
+    refreshLabel.textContent = 'Khởi động lại game core sau khi nâng để nạp ngay (ngắt kết nối toàn máy chủ)';
+    refreshControl.append(refreshCheckbox, refreshLabel);
+    evolveTools.append(evolveSelect, evolveButton, evolveAllButton, evolveHint, refreshControl);
     const heroAction = document.createElement('button');
     heroAction.type = 'button';
     heroAction.className = 'button button-primary hero-grant-action';
@@ -382,15 +389,27 @@
           || Number(chosen.evolve || 0) >= Number(chosen.max_evolve);
       };
       const runEvolve = async (payload, promptText, pendingButton) => {
-        if (!window.confirm(promptText)) return;
+        const refreshNow = refreshCheckbox.checked;
+        const confirmText = refreshNow
+          ? `${promptText}\n\nGame core sẽ khởi động lại và ngắt kết nối TẤT CẢ người chơi để nạp dữ liệu mới. Chỉ tiếp tục nếu chấp nhận việc ngắt kết nối toàn máy chủ.`
+          : promptText;
+        if (!window.confirm(confirmText)) return;
         evolveButton.disabled = true;
         evolveAllButton.disabled = true;
         pendingButton.textContent = 'Đang nâng…';
         try {
           const changed = await api(`/gm/api/player/${encodeURIComponent(playerId)}/heroes`, {
-            method: 'POST', body: JSON.stringify({ ...payload, confirm: true }),
+            method: 'POST', body: JSON.stringify({ ...payload, confirm: true, refresh_now: refreshNow }),
           });
-          showToast(`Đã nâng ${changed.upgraded.length} tướng lên bậc EV tối đa; bỏ qua ${changed.skipped}.`);
+          const refreshed = changed.refresh_status === 'restarted'
+            ? ' Game core đã nạp lại dữ liệu.'
+            : changed.refresh_status === 'failed'
+              ? ' Chưa nạp lại được ngay; thay đổi đã lưu trong DB.'
+              : changed.refresh_status === 'no_changes'
+                ? ' Không có thay đổi nên không restart.'
+                : '';
+          showToast(`Đã nâng ${changed.upgraded.length} tướng lên bậc EV tối đa; bỏ qua ${changed.skipped}.${refreshed}`,
+            changed.refresh_status === 'failed');
           await loadHeroRoster(playerId, panel);
         } catch (error) {
           showToast(error.message, true);

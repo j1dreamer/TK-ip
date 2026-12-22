@@ -1344,6 +1344,16 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     if data.get("confirm") is not True:
                         self._send_json(400, {"error": "Confirm the hero evolution change"})
                         return
+                    refresh_now = data.get("refresh_now", False)
+                    if not isinstance(refresh_now, bool):
+                        self._send_json(400, {"error": "Refresh choice must be explicit"})
+                        return
+                    if refresh_now and not api_limiter.allow(
+                            f"hero-refresh:{session[1]}", 1, 300):
+                        self._send_json(429, {
+                            "error": "Chờ 5 phút trước khi yêu cầu nạp lại game core lần nữa"
+                        })
+                        return
                     if hero_action == "upgrade_one":
                         selected_hero = data.get("hero_id")
                         if (isinstance(selected_hero, bool) or not isinstance(selected_hero, int)
@@ -1358,10 +1368,30 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     try:
                         result = upgrade_player_hero_evolve(
                             connect_db, player_id, hero_ids, hero_action, selected_hero)
+                        refresh_status = "not_requested"
+                        refresh_message = ""
+                        if refresh_now:
+                            if result["upgraded"]:
+                                try:
+                                    refresh = _worldboss_helper({"action": "restart"})
+                                    if refresh.get("game_core_active"):
+                                        refresh_status = "restarted"
+                                        refresh_message = "Game core đã khởi động lại để nạp dữ liệu mới."
+                                    else:
+                                        refresh_status = "failed"
+                                        refresh_message = "Đã nâng phẩm nhưng game core chưa khởi động lại."
+                                except RuntimeError:
+                                    refresh_status = "failed"
+                                    refresh_message = "Đã nâng phẩm nhưng không khởi động lại được game core."
+                            else:
+                                refresh_status = "no_changes"
+                                refresh_message = "Không có thay đổi nên game core không khởi động lại."
+                        result["refresh_status"] = refresh_status
+                        result["refresh_message"] = refresh_message
                         LOG.info(
-                            "gm_audit admin=%s player_id=%s hero_evolve_action=%s upgraded=%s skipped=%s",
+                            "gm_audit admin=%s player_id=%s hero_evolve_action=%s upgraded=%s skipped=%s refresh=%s",
                             session[1], player_id, hero_action, len(result["upgraded"]),
-                            result["skipped"])
+                            result["skipped"], refresh_status)
                         self._send_json(200, result)
                     except LookupError as exc:
                         self._send_json(404, {"error": str(exc)})

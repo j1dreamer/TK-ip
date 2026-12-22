@@ -97,6 +97,30 @@ most 12. A GM-owned InnoDB ledger records each pending mail so retries do not
 send duplicates. The player claims each mail in game; claimed heroes then show
 as owned in the GM roster. New heroes absent from the client catalog are not
 created by this control.
+Hero evolution edits are blocked unless the player is confirmed offline. The
+change is written to `t_player_pet`; it is visible when the game next reads that
+row. To make every connected player pick up fresh game state immediately, a GM
+can select **Khởi động lại game core sau khi nâng để nạp ngay** before upgrading.
+That option asks the installed root-owned helper to restart the game core, so it
+disconnects every player. It is off by default, requires a second browser
+confirmation, and is limited to one request per GM every five minutes. A failed
+restart does not roll back the database update; the page reports that separately.
+
+### Deploy the GM hero refresh update
+
+Run this on the VPS as root after the `update-webgm-hero-refresh-20261222`
+branch is available. It backs up the current GM app, refreshes the readable
+`mob.xml` snapshot, restarts only `tk-gm-web.service`, and checks the local web
+assets. It does not restart the game core.
+
+```sh
+set -e
+WORK="$(mktemp -d /root/tk-gm-refresh.XXXXXX)"
+curl -fL "https://github.com/j1dreamer/TK-ip/archive/refs/heads/update-webgm-hero-refresh-20261222.tar.gz" \
+  -o "$WORK/repo.tar.gz"
+tar -xzf "$WORK/repo.tar.gz" --strip-components=1 -C "$WORK"
+sudo bash "$WORK/linux-server/deploy/update-gm-hero-refresh.sh"
+```
 The redemption endpoint is
 `/loginproxy/gift.php?user=<PLAYER_ID>&code=<CODE>`. The supplied game resources
 include gift-code success/error strings and this endpoint preserves the legacy
