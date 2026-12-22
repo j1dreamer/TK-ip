@@ -121,6 +121,7 @@ curl -fL "https://github.com/j1dreamer/TK-ip/archive/refs/heads/update-webgm-her
 tar -xzf "$WORK/repo.tar.gz" --strip-components=1 -C "$WORK"
 sudo bash "$WORK/linux-server/deploy/update-gm-hero-refresh.sh"
 ```
+
 The redemption endpoint is
 `/loginproxy/gift.php?user=<PLAYER_ID>&code=<CODE>`. The supplied game resources
 include gift-code success/error strings and this endpoint preserves the legacy
