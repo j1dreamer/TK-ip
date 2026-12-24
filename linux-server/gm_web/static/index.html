@@ -136,9 +136,12 @@
           <label for="gift-custom-code">Mã tùy chỉnh (để trống để tạo mã ngẫu nhiên)</label>
           <input id="gift-custom-code" name="custom_code" type="text" minlength="4" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{3,31}" autocomplete="off" placeholder="VD: TANGQUA2026">
           <small>4–32 ký tự: chữ, số, gạch dưới hoặc gạch ngang. Mã được đổi thành chữ hoa.</small>
+          <button id="gift-preset-tanthulol" class="button button-quiet" type="button">Nạp gói TANTHULOL</button>
+          <small>Gói gồm 15.000 VIP EXP, 88.000 kim cương qua thư (100 lượt bạc theo giá 880/lượt), Garen, Jarvan IV, Xin Zhao, 1.000 đá hồn mỗi tướng và vật phẩm đầu game. Tướng nhận qua thư; dùng đá hồn để nâng sao trong game. Cấp nhân vật cũng cộng VIP EXP theo công thức máy chủ.</small>
           <label for="gift-reward-type">Loại phần thưởng</label>
           <select id="gift-reward-type">
             <option value="item">Vật phẩm</option>
+            <option value="hero">Tướng</option>
             <option value="mail_diamonds">Kim cương qua thư</option>
             <option value="player_exp">Kinh nghiệm người chơi</option>
             <option value="skill_points">Điểm kỹ năng</option>
@@ -149,6 +152,10 @@
             <label for="gift-item-search">Tìm vật phẩm theo tên hoặc ID</label>
             <input id="gift-item-search" type="search" maxlength="64" autocomplete="off" placeholder="Nhập tên hoặc ID vật phẩm">
             <div id="gift-item-matches" class="gift-item-matches" role="listbox" aria-label="Kết quả vật phẩm"></div>
+          </div>
+          <div id="gift-hero-picker" class="is-hidden">
+            <label for="gift-hero-select">Chọn tướng</label>
+            <select id="gift-hero-select"><option value="">Chọn tướng</option></select>
           </div>
           <label for="gift-reward-amount">Số lượng</label>
           <input id="gift-reward-amount" type="number" min="1" max="32767" value="1" step="1" required>
