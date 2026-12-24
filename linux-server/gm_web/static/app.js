@@ -21,6 +21,8 @@
   let itemCatalogQuery = '';
   let itemSearchTimer = null;
   let selectedGiftItem = null;
+  let selectedGiftHero = null;
+  let giftHeroCatalog = null;
   let giftRewards = [];
   let equipmentStages = [];
   let worldbossConfig = null;
@@ -578,6 +580,7 @@
         const detail = document.createElement('span');
         const rewardText = (code.rewards || []).map((reward) => {
           if (reward.type === 'item') return `${reward.name || `#${reward.item_id}`} × ${reward.quantity}`;
+          if (reward.type === 'hero') return `Tướng ${reward.name || `#${reward.hero_id}`}`;
           if (reward.type === 'diamonds') return `Kim cương × ${reward.amount}`;
           if (reward.type === 'mail_diamonds') return `Kim cương qua thư × ${reward.amount}`;
           if (reward.type === 'vip_exp') return `Kim cương tăng VIP × ${reward.amount}`;
@@ -660,7 +663,9 @@
       const label = document.createElement('span');
       label.textContent = reward.type === 'item'
         ? `#${reward.item_id} · ${reward.name} × ${reward.quantity}`
-        : `${({ diamonds: 'Kim cương', mail_diamonds: 'Kim cương qua thư', vip_exp: 'Kim cương tăng VIP', player_exp: 'Kinh nghiệm người chơi', skill_points: 'Điểm kỹ năng' })[reward.type] || 'Phần thưởng'} × ${reward.amount}`;
+        : reward.type === 'hero'
+          ? `Tướng · ${reward.name || `#${reward.hero_id}`}`
+          : `${({ diamonds: 'Kim cương', mail_diamonds: 'Kim cương qua thư', vip_exp: 'Kim cương tăng VIP', player_exp: 'Kinh nghiệm người chơi', skill_points: 'Điểm kỹ năng' })[reward.type] || 'Phần thưởng'} × ${reward.amount}`;
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'button button-quiet';
@@ -1802,13 +1807,36 @@
   });
   const giftType = document.getElementById('gift-reward-type');
   const giftItemPicker = document.getElementById('gift-item-picker');
+  const giftHeroPicker = document.getElementById('gift-hero-picker');
+  const giftHeroSelect = document.getElementById('gift-hero-select');
   const giftRewardAmount = document.getElementById('gift-reward-amount');
   const giftCodeCount = document.getElementById('gift-code-count');
-  giftType.addEventListener('change', () => {
+  const giftRewardAmountLabel = document.querySelector('label[for="gift-reward-amount"]');
+  async function loadGiftHeroes() {
+    if (giftHeroCatalog) return giftHeroCatalog;
+    const data = await api('/gm/api/hero-equipment');
+    giftHeroCatalog = data.heroes || [];
+    giftHeroSelect.replaceChildren(new Option('Chọn tướng', ''));
+    for (const hero of giftHeroCatalog) giftHeroSelect.add(new Option(hero.name, hero.id));
+    return giftHeroCatalog;
+  }
+  giftType.addEventListener('change', async () => {
     const isItem = giftType.value === 'item';
+    const isHero = giftType.value === 'hero';
     giftItemPicker.classList.toggle('is-hidden', !isItem);
+    giftHeroPicker.classList.toggle('is-hidden', !isHero);
+    giftRewardAmountLabel.classList.toggle('is-hidden', isHero);
+    giftRewardAmount.classList.toggle('is-hidden', isHero);
     giftRewardAmount.max = isItem || giftType.value === 'skill_points' ? '32767' : '2147483647';
     giftRewardAmount.value = '1';
+    if (isHero) {
+      try { await loadGiftHeroes(); }
+      catch (error) { showToast(error.message, true); }
+    }
+  });
+  giftHeroSelect.addEventListener('change', () => {
+    const hero = giftHeroCatalog?.find((entry) => String(entry.id) === giftHeroSelect.value);
+    selectedGiftHero = hero ? { hero_id: Number(hero.id), name: hero.name } : null;
   });
   document.getElementById('gift-item-search').addEventListener('input', (event) => {
     selectedGiftItem = null;
@@ -1818,7 +1846,8 @@
   });
   document.getElementById('gift-add-reward').addEventListener('click', () => {
     const amount = Number(giftRewardAmount.value);
-    if (!Number.isSafeInteger(amount) || amount < 1 || giftRewards.length >= 12) {
+    if ((giftType.value !== 'hero' && (!Number.isSafeInteger(amount) || amount < 1))
+        || giftRewards.length >= 12) {
       showToast('Số lượng không hợp lệ hoặc đã đủ 12 phần thưởng.', true);
       return;
     }
@@ -1838,6 +1867,16 @@
         giftRewards.push({ type: 'item', item_id: selectedGiftItem.item_id,
           name: selectedGiftItem.name, quantity: amount });
       }
+    } else if (giftType.value === 'hero') {
+      if (!selectedGiftHero) {
+        showToast('Hãy chọn tướng.', true);
+        return;
+      }
+      if (giftRewards.some((reward) => reward.type === 'hero' && reward.hero_id === selectedGiftHero.hero_id)) {
+        showToast('Tướng này đã có trong gói quà.', true);
+        return;
+      }
+      giftRewards.push({ type: 'hero', ...selectedGiftHero });
     } else {
       const type = giftType.value;
       if (!['diamonds', 'mail_diamonds', 'vip_exp', 'player_exp', 'skill_points'].includes(type)) {
@@ -1857,6 +1896,33 @@
       }
     }
     renderGiftRewards();
+  });
+  document.getElementById('gift-preset-tanthulol').addEventListener('click', () => {
+    const presetItems = [
+      [180, 'Đá Hồn Garen', 1000],
+      [196, 'Đá Hồn Jarvan IV', 1000],
+      [200, 'Đá Hồn Xin Zhao', 1000],
+      [168, 'Cuộn Sách Kinh Nghiệm Nhỏ', 10],
+      [169, 'Cuộn Sách Kinh Nghiệm Vừa', 5],
+      [173, 'Thỏi Vàng', 10],
+    ];
+    giftRewards = [
+      { type: 'hero', hero_id: 1, name: 'Garen' },
+      { type: 'hero', hero_id: 17, name: 'Jarvan IV' },
+      { type: 'hero', hero_id: 21, name: 'Xin Zhao' },
+      ...presetItems.map(([item_id, name, quantity]) => ({
+        type: 'item', item_id, name, quantity,
+      })),
+      { type: 'vip_exp', amount: 15000 },
+      { type: 'mail_diamonds', amount: 88000 },
+    ];
+    document.getElementById('gift-custom-code').value = 'TANTHULOL';
+    giftCodeCount.value = '1';
+    giftCodeCount.disabled = true;
+    document.getElementById('gift-max-claims').value = '1000000';
+    document.getElementById('gift-expiry').value = '0';
+    renderGiftRewards();
+    showToast('Đã nạp gói. Kiểm tra phần thưởng rồi bấm “Tạo mã”.');
   });
   document.getElementById('gift-custom-code').addEventListener('input', (event) => {
     if (event.currentTarget.value.trim()) giftCodeCount.value = '1';
@@ -1941,8 +2007,11 @@
       count: Number(giftCodeCount.value),
       max_claims: Number(form.elements.max_claims.value),
       expires_in_days: Number(form.elements.expires_in_days.value),
-      rewards: giftRewards.map(({ type, item_id, quantity, amount }) =>
-        type === 'item' ? { type, item_id, quantity } : { type, amount }),
+      rewards: giftRewards.map(({ type, item_id, quantity, amount, hero_id }) => {
+        if (type === 'item') return { type, item_id, quantity };
+        if (type === 'hero') return { type, hero_id };
+        return { type, amount };
+      }),
     };
     button.disabled = true;
     button.textContent = 'Đang tạo…';
