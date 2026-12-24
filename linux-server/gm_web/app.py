@@ -145,7 +145,7 @@ def _parse_reward_bundle(raw, legacy_item_id=None, legacy_quantity=None, *, stri
     return []
 
 
-def _validate_rewards(raw, item_ids):
+def _validate_rewards(raw, item_ids, hero_ids=None):
     if not isinstance(raw, list) or not 1 <= len(raw) <= MAX_GIFT_REWARDS:
         raise ValueError("Add from 1 to 12 rewards")
     rewards = []
@@ -161,6 +161,12 @@ def _validate_rewards(raw, item_ids):
                     or not 1 <= quantity <= 32_767):
                 raise ValueError("Choose a valid item and quantity")
             rewards.append({"type": "item", "item_id": item_id, "quantity": quantity})
+        elif kind == "hero":
+            hero_id = entry.get("hero_id")
+            if (isinstance(hero_id, bool) or not isinstance(hero_id, int)
+                    or hero_ids is None or hero_id not in hero_ids):
+                raise ValueError("Choose a valid hero")
+            rewards.append({"type": "hero", "hero_id": hero_id})
         elif kind == "skill_points":
             amount = entry.get("amount")
             if (isinstance(amount, bool) or not isinstance(amount, int)
@@ -186,21 +192,27 @@ def _validate_rewards(raw, item_ids):
 
 
 def _mail_attachment_pairs(rewards: list[dict]) -> list[tuple[int, int]]:
-    pairs = [(7, int(reward["quantity"]) * 65_536 + int(reward["item_id"]))
-             for reward in rewards if reward["type"] == "item"]
+    pairs = [(8, int(reward["hero_id"])) for reward in rewards if reward["type"] == "hero"]
+    pairs.extend((7, int(reward["quantity"]) * 65_536 + int(reward["item_id"]))
+                 for reward in rewards if reward["type"] == "item")
     pairs.extend((51, int(reward["amount"])) for reward in rewards if reward["type"] == "vip_exp")
     pairs.extend((4, int(reward["amount"])) for reward in rewards if reward["type"] == "mail_diamonds")
     pairs.extend([(0, 0)] * (MAIL_ATTACHMENT_SLOTS - len(pairs)))
     return pairs
 
 
-def _gift_mail_body(rewards: list[dict], item_names: dict[int, str], code_id: int) -> str:
+def _gift_mail_body(rewards: list[dict], item_names: dict[int, str], code_id: int,
+                    hero_names: dict[int, str] | None = None) -> str:
     attached = []
     for reward in rewards:
         if reward["type"] == "item":
             item_id = reward["item_id"]
             item_name = item_names.get(item_id, f"Vat pham #{item_id}")
             attached.append(f"{item_name} × {reward['quantity']}")
+        elif reward["type"] == "hero":
+            hero_id = reward["hero_id"]
+            hero_name = (hero_names or {}).get(hero_id, f"Tướng #{hero_id}")
+            attached.append(hero_name)
         elif reward["type"] == "vip_exp":
             attached.append(f"Kim cuong tang VIP × {reward['amount']}")
         elif reward["type"] == "mail_diamonds":
@@ -595,6 +607,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
             raise ValueError("hero catalog must contain 61 unique named player heroes")
         hero_catalog = sorted(hero_catalog, key=lambda hero: hero["id"])
         hero_ids = {hero["id"] for hero in hero_catalog}
+        hero_names = {int(hero["id"]): str(hero["name"]) for hero in hero_catalog}
     except (OSError, ValueError, TypeError) as exc:
         raise RuntimeError("GM item or hero catalog is unavailable") from exc
     if not item_ids or not item_ids.issubset(item_names):
@@ -686,7 +699,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                             rewards = _validate_rewards(
                                 _parse_reward_bundle(gift.get("reward_bundle"), gift.get("item_id"),
                                                      gift.get("quantity"), strict=True),
-                                item_ids)
+                                item_ids, hero_ids)
                         except (TypeError, ValueError):
                             db.rollback()
                             respond("error=1;code=1", "invalid_bundle")
@@ -741,7 +754,8 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                                 if attempt_at is not None:
                                     candidate, ambiguous = _mail_candidate(
                                         cursor, player_id, attachment_pairs, attempt_at,
-                                        _gift_mail_body(rewards, item_names, int(gift["code_id"])))
+                                        _gift_mail_body(rewards, item_names, int(gift["code_id"]),
+                                                        hero_names))
                             if ambiguous:
                                 db.rollback()
                                 respond("error=1;code=1", "mail_recovery_ambiguous")
@@ -809,7 +823,8 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
 
                         mail_id = recovered_mail_id
                         if should_send_mail and mail_id is None:
-                            content = _gift_mail_body(rewards, item_names, int(gift["code_id"]))
+                            content = _gift_mail_body(rewards, item_names, int(gift["code_id"]),
+                                                      hero_names)
                             args = [player_id, MAIL_SENDER, MAIL_TITLE, content, 1_296_000]
                             for attachment_type, packed_value in attachment_pairs:
                                 args.extend((attachment_type, packed_value))
@@ -1006,6 +1021,9 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                                     if reward.get("type") == "item":
                                         reward["name"] = item_names.get(int(reward["item_id"]),
                                                                        f"Vat pham #{reward['item_id']}")
+                                    elif reward.get("type") == "hero":
+                                        reward["name"] = hero_names.get(int(reward["hero_id"]),
+                                                                        f"Tướng #{reward['hero_id']}")
                                 codes.append({
                                     "code_hint": row["code_hint"], "item_id": row["item_id"],
                                     "quantity": row["quantity"], "rewards": rewards,
@@ -1572,7 +1590,7 @@ def create_server(*, bind: str, port: int, origin: str, username: str,
                     raw_rewards = [{"type": "item", "item_id": data.get("item_id"),
                                     "quantity": data.get("quantity")}]
                 try:
-                    rewards = _validate_rewards(raw_rewards, item_ids)
+                    rewards = _validate_rewards(raw_rewards, item_ids, hero_ids)
                 except ValueError as exc:
                     self._send_json(400, {"error": str(exc)})
                     return
